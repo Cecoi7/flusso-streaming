@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Flusso</title>
+  <meta name="description" content="Flusso: piattaforma di streaming di film e serie classici, gratis e legali. Progetto di database 5G.">
+  <meta name="theme-color" content="#141414">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="sfondo-vivo" aria-hidden="true"><i></i><i></i><i></i></div>
+  <header class="top">
+    <span class="top-linea" aria-hidden="true"></span>
+    <a class="logo" href="#/" data-azione="filtro-tipo" data-t="tutti" aria-label="Flusso, home">FLUSSO</a>
+    <nav class="nav" aria-label="Navigazione principale">
+      <a href="#/" data-nav="home" data-azione="filtro-tipo" data-t="tutti"><span class="ni">🏠</span><span>Home</span></a>
+      <a href="#/" data-nav="serie" data-azione="filtro-tipo" data-t="serie" class="solo-pc"><span class="ni">📺</span><span>Serie TV</span></a>
+      <a href="#/" data-nav="film" data-azione="filtro-tipo" data-t="film" class="solo-pc"><span class="ni">🎬</span><span>Film</span></a>
+      <a href="#/cerca" data-nav="cerca"><span class="ni">🔍</span><span>Cerca</span></a>
+      <a href="#/playlist" data-nav="playlist"><span class="ni">🎶</span><span>Playlist</span></a>
+      <a href="#/cronologia" data-nav="cronologia" class="solo-pc"><span class="ni">🕘</span><span>Attività</span></a>
+      <a href="#/sql" data-nav="sql"><span class="ni">⌨️</span><span>SQL Lab</span></a>
+      <a href="#/statistiche" data-nav="statistiche"><span class="ni">📊</span><span>Statistiche</span></a>
+      <a href="#/db" data-nav="db"><span class="ni">🗄️</span><span>Database</span></a>
+      <a href="#/er" data-nav="er" class="solo-pc"><span class="ni">🧩</span><span>E/R</span></a>
+      <a href="#/account" data-nav="account" class="solo-mobile"><span class="ni">👤</span><span>Account</span></a>
+    </nav>
+    <div class="top-dx">
+      <button id="guida-btn" class="guida-btn" data-guida aria-label="Come funziona: guide animate" title="Come funziona">?</button>
+      <button id="installa" class="btn piccolo" hidden>⬇ Installa</button>
+      <div class="menu-profilo">
+        <a id="profilo-corrente" href="#/chi" title="Cambia profilo" hidden></a>
+        <div class="menu-tendina">
+          <a href="#/chi">Cambia profilo</a>
+          <a href="#/account">Account e abbonamento</a>
+          <a href="#/cronologia">Attività</a>
+        </div>
+      </div>
+    </div>
+  </header>
+  <main id="app" tabindex="-1">
+    <!-- skeleton mostrato mentre l'app si avvia: viene sostituito dai contenuti veri -->
+    <div class="skel-pagina" aria-label="Caricamento" role="status">
+      <div class="skel skel-hero"></div>
+      <div class="skel-riga"><div class="skel skel-titolo"></div><div class="skel-carte"><i class="skel"></i><i class="skel"></i><i class="skel"></i><i class="skel"></i><i class="skel"></i><i class="skel"></i></div></div>
+      <div class="skel-riga"><div class="skel skel-titolo"></div><div class="skel-carte"><i class="skel"></i><i class="skel"></i><i class="skel"></i><i class="skel"></i><i class="skel"></i><i class="skel"></i></div></div>
+    </div>
+  </main>
+  <div id="intro" aria-hidden="true">
+    <div class="intro-logo">
+      <span style="--k:0">F</span><span style="--k:1">L</span><span style="--k:2">U</span><span style="--k:3">S</span><span style="--k:4">S</span><span style="--k:5">O</span>
+      <i class="intro-onda" style="--k:0"></i><i class="intro-onda" style="--k:1"></i><i class="intro-onda" style="--k:2"></i>
+    </div>
+  </div>
+  <footer class="footer">
+    <div class="footer-link"><a href="#" data-guida>❓ Come funziona</a><a href="presentazione.html">🎤 Presentazione del progetto</a><a href="#/er">Diagramma E/R</a><a href="#/db">Database</a><a href="#/account">Account</a><a href="#/cerca">Cerca</a></div>
+    <p>Flusso · Progetto di database · Classe 5G · Informatica · Video in streaming gratuito dall'<a href="https://archive.org" target="_blank" rel="noopener">Internet Archive</a>: film e serie di pubblico dominio, più i cortometraggi della Blender Foundation (licenza CC BY) · Locandine: Wikimedia Commons · Utenti, profili, voti e abbonamenti sono inventati · Ritratti dei profili: randomuser.me, DiceBear</p>
+  </footer>
+  <script src="js/data.js"></script>
+  <script src="js/arte.js"></script>
+  <script src="js/sql.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/effetti.js"></script>
+  <script src="js/guide.js"></script>
+</body>
+</html>

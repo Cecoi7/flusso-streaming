@@ -1,0 +1,2324 @@
+{
+ "version": 1,
+ "kind": "er-studio-schema",
+ "savedAt": "2026-11-26T09:37:05.330698+00:00",
+ "diagram": {
+  "meta": {
+   "name": "Flusso - schema a orbite",
+   "version": 1
+  },
+  "notes": "CONTENUTO al centro; anelli: 1 relazioni dirette, 2 entità collegate, 3-5 entità più lontane.",
+  "nodes": [
+   {
+    "id": "CONTENUTO",
+    "type": "entity",
+    "label": "CONTENUTO",
+    "x": 2070,
+    "y": 1556,
+    "width": 140,
+    "height": 64,
+    "isWeak": false,
+    "relationshipParticipations": [
+     {
+      "id": "participation-5cbeec11-8688-4143-bf91-533b59efa48c",
+      "relationshipId": "RIPRODUCE",
+      "cardinality": "(0,N)"
+     },
+     {
+      "id": "participation-5ed9fd34-8a6a-4ef9-b2af-edc5b6a4a132",
+      "relationshipId": "CLASSIFICATO",
+      "cardinality": "(1,N)"
+     },
+     {
+      "id": "participation-73a01bc5-2a26-418a-8f8e-f0e05de2dcc8",
+      "relationshipId": "PARTECIPA",
+      "cardinality": "(0,N)"
+     },
+     {
+      "id": "participation-6a437652-b910-48ff-b42d-f918f55a1771",
+      "relationshipId": "CONTIENE",
+      "cardinality": "(0,N)"
+     },
+     {
+      "id": "participation-04c00c2c-6136-4042-8898-f401ee22bbb7",
+      "relationshipId": "VALUTA",
+      "cardinality": "(0,N)"
+     }
+    ],
+    "internalIdentifiers": [
+     {
+      "id": "internalIdentifier-ers-CONTENUTO-1",
+      "attributeIds": [
+       "CONTENUTO__id_contenuto"
+      ]
+     }
+    ]
+   },
+   {
+    "id": "FILM",
+    "type": "entity",
+    "label": "FILM",
+    "x": 2377,
+    "y": 2316,
+    "width": 140,
+    "height": 64,
+    "isWeak": false,
+    "relationshipParticipations": []
+   },
+   {
+    "id": "SERIE",
+    "type": "entity",
+    "label": "SERIE",
+    "x": 1723,
+    "y": 2299,
+    "width": 140,
+    "height": 64,
+    "isWeak": false,
+    "relationshipParticipations": [
+     {
+      "id": "participation-800ad6a4-c960-4630-ad18-9b0f475318ac",
+      "relationshipId": "COMPOSTA_DA",
+      "cardinality": "(1,N)"
+     }
+    ]
+   },
+   {
+    "id": "GENERE",
+    "type": "entity",
+    "label": "GENERE",
+    "x": 2813,
+    "y": 1902,
+    "width": 140,
+    "height": 64,
+    "isWeak": false,
+    "relationshipParticipations": [
+     {
+      "id": "participation-346a50de-a8fa-4883-aeb7-7cde3b448c3e",
+      "relationshipId": "CLASSIFICATO",
+      "cardinality": "(0,N)"
+     }
+    ],
+    "internalIdentifiers": [
+     {
+      "id": "internalIdentifier-ers-GENERE-1",
+      "attributeIds": [
+       "GENERE__id_genere"
+      ]
+     }
+    ]
+   },
+   {
+    "id": "PERSONA",
+    "type": "entity",
+    "label": "PERSONA",
+    "x": 2877,
+    "y": 1413,
+    "width": 140,
+    "height": 64,
+    "isWeak": false,
+    "relationshipParticipations": [
+     {
+      "id": "participation-721d39c1-73fa-4c9f-8540-df7b6543b842",
+      "relationshipId": "PARTECIPA",
+      "cardinality": "(1,N)"
+     }
+    ],
+    "internalIdentifiers": [
+     {
+      "id": "internalIdentifier-ers-PERSONA-1",
+      "attributeIds": [
+       "PERSONA__id_persona"
+      ]
+     }
+    ]
+   },
+   {
+    "id": "PLAYLIST",
+    "type": "entity",
+    "label": "PLAYLIST",
+    "x": 1998,
+    "y": 739,
+    "width": 140,
+    "height": 64,
+    "isWeak": false,
+    "relationshipParticipations": [
+     {
+      "id": "participation-0d4c0347-8bf5-4578-87fb-9bb6294a1623",
+      "relationshipId": "CONTIENE",
+      "cardinality": "(0,N)"
+     },
+     {
+      "id": "participation-392cddec-2148-4252-9ba6-9a3b3b167b54",
+      "relationshipId": "CREA",
+      "cardinality": "(1,1)"
+     }
+    ],
+    "internalIdentifiers": [
+     {
+      "id": "internalIdentifier-ers-PLAYLIST-1",
+      "attributeIds": [
+       "PLAYLIST__id_playlist"
+      ]
+     }
+    ]
+   },
+   {
+    "id": "RIPRODUZIONE",
+    "type": "entity",
+    "label": "RIPRODUZIONE",
+    "x": 1299,
+    "y": 1836,
+    "width": 140,
+    "height": 64,
+    "isWeak": false,
+    "relationshipParticipations": [
+     {
+      "id": "participation-dc6e03a0-692a-45e4-9e3d-aca6d3418704",
+      "relationshipId": "RIPRODUCE",
+      "cardinality": "(1,1)"
+     },
+     {
+      "id": "participation-9edf746d-2534-40cc-8e65-35c6e3e3068b",
+      "relationshipId": "EFFETTUA",
+      "cardinality": "(1,1)"
+     },
+     {
+      "id": "participation-7c3c17ce-88ca-4f6e-ae9a-cdcfec81de1f",
+      "relationshipId": "RIF_EPISODIO",
+      "cardinality": "(0,1)"
+     }
+    ],
+    "internalIdentifiers": [
+     {
+      "id": "internalIdentifier-ers-RIPRODUZIONE-1",
+      "attributeIds": [
+       "RIPRODUZIONE__id_riproduzione"
+      ]
+     }
+    ]
+   },
+   {
+    "id": "PROFILO",
+    "type": "entity",
+    "label": "PROFILO",
+    "x": 1360,
+    "y": 1146,
+    "width": 140,
+    "height": 64,
+    "isWeak": true,
+    "relationshipParticipations": [
+     {
+      "id": "participation-a2811d13-6f6a-42cb-b6b1-e7e898ec1dd7",
+      "relationshipId": "VALUTA",
+      "cardinality": "(0,N)"
+     },
+     {
+      "id": "participation-34a11f50-3856-4b1e-9d93-06ec5a20e709",
+      "relationshipId": "CREA",
+      "cardinality": "(0,N)"
+     },
+     {
+      "id": "participation-649ef626-1079-440d-a131-b14a2d2b654e",
+      "relationshipId": "EFFETTUA",
+      "cardinality": "(0,N)"
+     },
+     {
+      "id": "participation-fd1732cc-77fa-419e-b4ad-38aaade57f4d",
+      "relationshipId": "POSSIEDE",
+      "cardinality": "(1,1)"
+     }
+    ],
+    "externalIdentifiers": [
+     {
+      "id": "externalIdentifier-designer-PROFILO-1",
+      "importedParts": [
+       {
+        "id": "externalIdentifierPart-designer-PROFILO-1-1",
+        "relationshipId": "POSSIEDE",
+        "sourceEntityId": "UTENTE",
+        "importedIdentifierId": "internalIdentifier-ers-UTENTE-1"
+       }
+      ],
+      "localAttributeIds": [
+       "PROFILO__nome_profilo"
+      ]
+     }
+    ]
+   },
+   {
+    "id": "EPISODIO",
+    "type": "entity",
+    "label": "EPISODIO",
+    "x": 1085,
+    "y": 2325,
+    "width": 140,
+    "height": 64,
+    "isWeak": false,
+    "relationshipParticipations": [
+     {
+      "id": "participation-c9c624eb-20b2-46db-b1f5-c3022186b306",
+      "relationshipId": "COMPOSTA_DA",
+      "cardinality": "(1,1)"
+     },
+     {
+      "id": "participation-00fd24eb-6bd1-41d6-b5dc-a5977d95859c",
+      "relationshipId": "RIF_EPISODIO",
+      "cardinality": "(0,N)"
+     }
+    ],
+    "internalIdentifiers": [
+     {
+      "id": "internalIdentifier-ers-EPISODIO-1",
+      "attributeIds": [
+       "EPISODIO__id_episodio"
+      ]
+     }
+    ]
+   },
+   {
+    "id": "UTENTE",
+    "type": "entity",
+    "label": "UTENTE",
+    "x": 987,
+    "y": 931,
+    "width": 140,
+    "height": 64,
+    "isWeak": false,
+    "relationshipParticipations": [
+     {
+      "id": "participation-d4d13395-892c-4639-a735-749286cb4b19",
+      "relationshipId": "POSSIEDE",
+      "cardinality": "(1,N)"
+     },
+     {
+      "id": "participation-150451be-2dde-4ee3-ab81-58cd2b81933b",
+      "relationshipId": "SOTTOSCRIVE",
+      "cardinality": "(0,N)"
+     }
+    ],
+    "internalIdentifiers": [
+     {
+      "id": "internalIdentifier-ers-UTENTE-1",
+      "attributeIds": [
+       "UTENTE__id_utente"
+      ]
+     }
+    ]
+   },
+   {
+    "id": "ABBONAMENTO",
+    "type": "entity",
+    "label": "ABBONAMENTO",
+    "x": 641,
+    "y": 731,
+    "width": 140,
+    "height": 64,
+    "isWeak": false,
+    "relationshipParticipations": [
+     {
+      "id": "participation-d5a344a0-6bb3-491d-9c10-659d0a6be2bc",
+      "relationshipId": "SOTTOSCRIVE",
+      "cardinality": "(1,1)"
+     },
+     {
+      "id": "participation-56f9467a-9b52-4645-bc7e-75aed9a5834e",
+      "relationshipId": "RIF_PIANO",
+      "cardinality": "(1,1)"
+     },
+     {
+      "id": "participation-5d00e6e5-81e5-4bf1-88bd-1542218d8b20",
+      "relationshipId": "SALDATO_DA",
+      "cardinality": "(0,N)"
+     }
+    ],
+    "internalIdentifiers": [
+     {
+      "id": "internalIdentifier-ers-ABBONAMENTO-1",
+      "attributeIds": [
+       "ABBONAMENTO__id_abbonamento"
+      ]
+     }
+    ]
+   },
+   {
+    "id": "PIANO",
+    "type": "entity",
+    "label": "PIANO",
+    "x": 120,
+    "y": 922,
+    "width": 140,
+    "height": 64,
+    "isWeak": false,
+    "relationshipParticipations": [
+     {
+      "id": "participation-8e2472e8-860b-4a0e-9c10-e0d8e524eccd",
+      "relationshipId": "RIF_PIANO",
+      "cardinality": "(0,N)"
+     }
+    ],
+    "internalIdentifiers": [
+     {
+      "id": "internalIdentifier-ers-PIANO-1",
+      "attributeIds": [
+       "PIANO__id_piano"
+      ]
+     }
+    ]
+   },
+   {
+    "id": "PAGAMENTO",
+    "type": "entity",
+    "label": "PAGAMENTO",
+    "x": 546,
+    "y": 184,
+    "width": 140,
+    "height": 64,
+    "isWeak": false,
+    "relationshipParticipations": [
+     {
+      "id": "participation-4e699585-e240-4e66-a532-0112a7ade37f",
+      "relationshipId": "SALDATO_DA",
+      "cardinality": "(1,1)"
+     }
+    ],
+    "internalIdentifiers": [
+     {
+      "id": "internalIdentifier-ers-PAGAMENTO-1",
+      "attributeIds": [
+       "PAGAMENTO__id_pagamento"
+      ]
+     }
+    ]
+   },
+   {
+    "id": "RIPRODUCE",
+    "type": "relationship",
+    "label": "RIPRODUCE",
+    "x": 1671,
+    "y": 1696,
+    "width": 130,
+    "height": 78
+   },
+   {
+    "id": "CLASSIFICATO",
+    "type": "relationship",
+    "label": "CLASSIFICATO",
+    "x": 2464,
+    "y": 1730,
+    "width": 130,
+    "height": 78
+   },
+   {
+    "id": "PARTECIPA",
+    "type": "relationship",
+    "label": "PARTECIPA",
+    "x": 2498,
+    "y": 1474,
+    "width": 130,
+    "height": 78
+   },
+   {
+    "id": "CONTIENE",
+    "type": "relationship",
+    "label": "CONTIENE",
+    "x": 2037,
+    "y": 1120,
+    "width": 130,
+    "height": 78
+   },
+   {
+    "id": "VALUTA",
+    "type": "relationship",
+    "label": "VALUTA",
+    "x": 1702,
+    "y": 1334,
+    "width": 130,
+    "height": 78
+   },
+   {
+    "id": "CREA",
+    "type": "relationship",
+    "label": "CREA",
+    "x": 1665,
+    "y": 906,
+    "width": 130,
+    "height": 78
+   },
+   {
+    "id": "EFFETTUA",
+    "type": "relationship",
+    "label": "EFFETTUA",
+    "x": 1299,
+    "y": 1481,
+    "width": 130,
+    "height": 78
+   },
+   {
+    "id": "COMPOSTA_DA",
+    "type": "relationship",
+    "label": "COMPOSTA_DA",
+    "x": 1409,
+    "y": 2305,
+    "width": 130,
+    "height": 78
+   },
+   {
+    "id": "RIF_EPISODIO",
+    "type": "relationship",
+    "label": "RIF_EPISODIO",
+    "x": 1197,
+    "y": 2074,
+    "width": 130,
+    "height": 78
+   },
+   {
+    "id": "POSSIEDE",
+    "type": "relationship",
+    "label": "POSSIEDE",
+    "x": 1178,
+    "y": 1031,
+    "width": 130,
+    "height": 78
+   },
+   {
+    "id": "SOTTOSCRIVE",
+    "type": "relationship",
+    "label": "SOTTOSCRIVE",
+    "x": 819,
+    "y": 824,
+    "width": 130,
+    "height": 78
+   },
+   {
+    "id": "RIF_PIANO",
+    "type": "relationship",
+    "label": "RIF_PIANO",
+    "x": 385,
+    "y": 819,
+    "width": 130,
+    "height": 78
+   },
+   {
+    "id": "SALDATO_DA",
+    "type": "relationship",
+    "label": "SALDATO_DA",
+    "x": 598,
+    "y": 450,
+    "width": 130,
+    "height": 78
+   },
+   {
+    "id": "CONTENUTO__id_contenuto",
+    "type": "attribute",
+    "label": "id_contenuto",
+    "x": 2240,
+    "y": 1258,
+    "width": 150,
+    "height": 28,
+    "isIdentifier": true,
+    "isCompositeInternal": false,
+    "isMultivalued": false
+   },
+   {
+    "id": "CONTENUTO__titolo",
+    "type": "attribute",
+    "label": "titolo",
+    "x": 2240,
+    "y": 1292,
+    "width": 150,
+    "height": 28,
+    "isIdentifier": false,
+    "isCompositeInternal": false,
+    "isMultivalued": false
+   },
+   {
+    "id": "CONTENUTO__anno_uscita",
+    "type": "attribute",
+    "label": "anno_uscita",
+    "x": 2240,
+    "y": 1326,
+    "width": 150,
+    "height": 28,
+    "isIdentifier": false,
+    "isCompositeInternal": false,
+    "isMultivalued": false
+   },
+   {
+    "id": "CONTENUTO__trama",
+    "type": "attribute",
+    "label": "trama",
+    "x": 2240,
+    "y": 1360,
+    "width": 150,
+    "height": 28,
+    "isIdentifier": false,
+    "isCompositeInternal": false,
+    "isMultivalued": false,
+    "cardinality": "(0,1)"
+   },
+   {
+    "id": "CONTENUTO__classificazione_eta",
+    "type": "attribute",
+    "label": "classificazione_eta",
+    "x": 2240,
+    "y": 1394,
+    "width": 150,
+    "height": 28,
+    "isIdentifier": false,
+    "isCompositeInternal": false,
+    "isMultivalued": false
+   },
+   {
+    "id": "CONTENUTO__lingua_originale",
+    "type": "attribute",
+    "label": "lingua_originale",
+    "x": 2240,
+    "y": 1428,
+    "width": 150,
+    "height": 28,
+    "isIdentifier": false,
+    "isCompositeInternal": false,
+    "isMultivalued": false
+   },
+   {
+    "id": "CONTENUTO__data_aggiunta",
+    "type": "attribute",
+    "label": "data_aggiunta",
+    "x": 2240,
+    "y": 1462,
+    "width": 150,
+    "height": 28,
+    "isIdentifier": false,
+    "isCompositeInternal": false,
+    "isMultivalued": false
+   },
+   {
+    "id": "CONTENUTO__id_archivio",
+    "type": "attribute",
+    "label": "id_archivio",
+    "x": 2240,
+    "y": 1496,
+    "width": 150,
+    "height": 28,
+    "isIdentifier": false,
+    "isCompositeInternal": false,
+    "isMultivalued": false
+   },
+   {
+    "id": "CONTENUTO__copertina",
+    "type": "attribute",
+    "label": "copertina",
+    "x": 2240,
+    "y": 1530,
+    "width": 150,
+    "height": 28,
+    "isIdentifier": false,
+    "isCompositeInternal": false,
+    "isMultivalued": false,
+    "cardinality": "(0,1)"
+   },
+   {
+    "id": "UTENTE__id_utente",
+    "type": "attribute",
+    "label": "id_utente",
+    "x": 1157,
+    "y": 693,
+    "width": 150,
+    "height": 28,
+    "isIdentifier": true,
+    "isCompositeInternal": false,
+    "isMultivalued": false
+   },
+   {
+    "id": "UTENTE__email",
+    "type": "attribute",
+    "label": "email",
+    "x": 1157,
+    "y": 727,
+    "width": 150,
+    "height": 28,
+    "isIdentifier": false,
+    "isCompositeInternal": false,
+    "isMultivalued": false
+   },
+   {
+    "id": "UTENTE__password_hash",
+    "type": "attribute",
+    "label": "password_hash",
+    "x": 1157,
+    "y": 761,
+    "width": 150,
+    "height": 28,
+    "isIdentifier": false,
+    "isCompositeInternal": false,
+    "isMultivalued": false
+   },
+   {
+    "id": "UTENTE__nome",
+    "type": "attribute",
+    "label": "nome",
+    "x": 1157,
+    "y": 795,
+    "width": 150,
+    "height": 28,
+    "isIdentifier": false,
+    "isCompositeInternal": false,
+    "isMultivalued": false
+   },
+   {
+    "id": "UTENTE__cognome",
+    "type": "attribute",
+    "label": "cognome",
+    "x": 1157,
+    "y": 829,
+    "width": 150,
+    "height": 28,
+    "isIdentifier": false,
+    "isCompositeInternal": false,
+    "isMultivalued": false
+   },
+   {
+    "id": "UTENTE__data_nascita",
+    "type": "attribute",
+    "label": "data_nascita",
+    "x": 1157,
+    "y": 863,
+    "width": 150,
+    "height": 28,
+    "isIdentifier": false,
+    "isCompositeInternal": false,
+    "isMultivalued": false
+   },
+   {
+    "id": "UTENTE__paese",
+    "type": "attribute",
+    "label": "paese",
+    "x": 1157,
+    "y": 897,
+    "width": 150,
+    "height": 28,
+    "isIdentifier": false,
+    "isCompositeInternal": false,
+    "isMultivalued": false
+   },
+   {
+    "id": "UTENTE__telefono",
+    "type": "attribute",
+    "label": "telefono",
+    "x": 1157,
+    "y": 931,
+    "width": 150,
+    "height": 28,
+    "isIdentifier": false,
+    "isCompositeInternal": false,
+    "isMultivalued": false,
+    "cardinality": "(0,1)"
+   },
+   {
+    "id": "UTENTE__data_registrazione",
+    "type": "attribute",
+    "label": "data_registrazione",
+    "x": 1157,
+    "y": 965,
+    "width": 150,
+    "height": 28,
+    "isIdentifier": false,
+    "isCompositeInternal": false,
+    "isMultivalued": false
+   },
+   {
+    "id": "EPISODIO__id_episodio",
+    "type": "attribute",
+    "label": "id_episodio",
+    "x": 1255,
+    "y": 2361,
+    "width": 150,
+    "height": 28,
+    "isIdentifier": true,
+    "isCompositeInternal": false,
+    "isMultivalued": false
+   },
+   {
+    "id": "EPISODIO__n_stagione",
+    "type": "attribute",
+    "label": "n_stagione",
+    "x": 1255,
+    "y": 2395,
+    "width": 150,
+    "height": 28,
+    "isIdentifier": false,
+    "isCompositeInternal": false,
+    "isMultivalued": false
+   },
+   {
+    "id": "EPISODIO__n_episodio",
+    "type": "attribute",
+    "label": "n_episodio",
+    "x": 1255,
+    "y": 2429,
+    "width": 150,
+    "height": 28,
+    "isIdentifier": false,
+    "isCompositeInternal": false,
+    "isMultivalued": false
+   },
+   {
+    "id": "EPISODIO__titolo",
+    "type": "attribute",
+    "label": "titolo",
+    "x": 1255,
+    "y": 2463,
+    "width": 150,
+    "height": 28,
+    "isIdentifier": false,
+    "isCompositeInternal": false,
+    "isMultivalued": false
+   },
+   {
+    "id": "EPISODIO__durata_min",
+    "type": "attribute",
+    "label": "durata_min",
+    "x": 1255,
+    "y": 2497,
+    "width": 150,
+    "height": 28,
+    "isIdentifier": false,
+    "isCompositeInternal": false,
+    "isMultivalued": false
+   },
+   {
+    "id": "EPISODIO__trama",
+    "type": "attribute",
+    "label": "trama",
+    "x": 1255,
+    "y": 2531,
+    "width": 150,
+    "height": 28,
+    "isIdentifier": false,
+    "isCompositeInternal": false,
+    "isMultivalued": false,
+    "cardinality": "(0,1)"
+   },
+   {
+    "id": "EPISODIO__file_video",
+    "type": "attribute",
+    "label": "file_video",
+    "x": 1255,
+    "y": 2565,
+    "width": 150,
+    "height": 28,
+    "isIdentifier": false,
+    "isCompositeInternal": false,
+    "isMultivalued": false
+   },
+   {
+    "id": "PIANO__id_piano",
+    "type": "attribute",
+    "label": "id_piano",
+    "x": 290,
+    "y": 958,
+    "width": 150,
+    "height": 28,
+    "isIdentifier": true,
+    "isCompositeInternal": false,
+    "isMultivalued": false
+   },
+   {
+    "id": "PIANO__nome",
+    "type": "attribute",
+    "label": "nome",
+    "x": 290,
+    "y": 992,
+    "width": 150,
+    "height": 28,
+    "isIdentifier": false,
+    "isCompositeInternal": false,
+    "isMultivalued": false
+   },
+   {
+    "id": "PIANO__prezzo_mensile",
+    "type": "attribute",
+    "label": "prezzo_mensile",
+    "x": 290,
+    "y": 1026,
+    "width": 150,
+    "height": 28,
+    "isIdentifier": false,
+    "isCompositeInternal": false,
+    "isMultivalued": false
+   },
+   {
+    "id": "PIANO__qualita_max",
+    "type": "attribute",
+    "label": "qualita_max",
+    "x": 290,
+    "y": 1060,
+    "width": 150,
+    "height": 28,
+    "isIdentifier": false,
+    "isCompositeInternal": false,
+    "isMultivalued": false
+   },
+   {
+    "id": "PIANO__schermi_max",
+    "type": "attribute",
+    "label": "schermi_max",
+    "x": 290,
+    "y": 1094,
+    "width": 150,
+    "height": 28,
+    "isIdentifier": false,
+    "isCompositeInternal": false,
+    "isMultivalued": false
+   },
+   {
+    "id": "PIANO__download",
+    "type": "attribute",
+    "label": "download",
+    "x": 290,
+    "y": 1128,
+    "width": 150,
+    "height": 28,
+    "isIdentifier": false,
+    "isCompositeInternal": false,
+    "isMultivalued": false
+   },
+   {
+    "id": "PIANO__pubblicita",
+    "type": "attribute",
+    "label": "pubblicita",
+    "x": 290,
+    "y": 1162,
+    "width": 150,
+    "height": 28,
+    "isIdentifier": false,
+    "isCompositeInternal": false,
+    "isMultivalued": false
+   },
+   {
+    "id": "PAGAMENTO__id_pagamento",
+    "type": "attribute",
+    "label": "id_pagamento",
+    "x": 716,
+    "y": 117,
+    "width": 150,
+    "height": 28,
+    "isIdentifier": true,
+    "isCompositeInternal": false,
+    "isMultivalued": false
+   },
+   {
+    "id": "PAGAMENTO__data_ora",
+    "type": "attribute",
+    "label": "data_ora",
+    "x": 716,
+    "y": 151,
+    "width": 150,
+    "height": 28,
+    "isIdentifier": false,
+    "isCompositeInternal": false,
+    "isMultivalued": false
+   },
+   {
+    "id": "PAGAMENTO__importo",
+    "type": "attribute",
+    "label": "importo",
+    "x": 716,
+    "y": 185,
+    "width": 150,
+    "height": 28,
+    "isIdentifier": false,
+    "isCompositeInternal": false,
+    "isMultivalued": false
+   },
+   {
+    "id": "PAGAMENTO__metodo",
+    "type": "attribute",
+    "label": "metodo",
+    "x": 716,
+    "y": 219,
+    "width": 150,
+    "height": 28,
+    "isIdentifier": false,
+    "isCompositeInternal": false,
+    "isMultivalued": false
+   },
+   {
+    "id": "PAGAMENTO__esito",
+    "type": "attribute",
+    "label": "esito",
+    "x": 716,
+    "y": 253,
+    "width": 150,
+    "height": 28,
+    "isIdentifier": false,
+    "isCompositeInternal": false,
+    "isMultivalued": false
+   },
+   {
+    "id": "PAGAMENTO__codice_transazione",
+    "type": "attribute",
+    "label": "codice_transazione",
+    "x": 716,
+    "y": 287,
+    "width": 150,
+    "height": 28,
+    "isIdentifier": false,
+    "isCompositeInternal": false,
+    "isMultivalued": false,
+    "cardinality": "(0,1)"
+   },
+   {
+    "id": "PERSONA__id_persona",
+    "type": "attribute",
+    "label": "id_persona",
+    "x": 3047,
+    "y": 1363,
+    "width": 150,
+    "height": 28,
+    "isIdentifier": true,
+    "isCompositeInternal": false,
+    "isMultivalued": false
+   },
+   {
+    "id": "PERSONA__nome",
+    "type": "attribute",
+    "label": "nome",
+    "x": 3047,
+    "y": 1397,
+    "width": 150,
+    "height": 28,
+    "isIdentifier": false,
+    "isCompositeInternal": false,
+    "isMultivalued": false
+   },
+   {
+    "id": "PERSONA__cognome",
+    "type": "attribute",
+    "label": "cognome",
+    "x": 3047,
+    "y": 1431,
+    "width": 150,
+    "height": 28,
+    "isIdentifier": false,
+    "isCompositeInternal": false,
+    "isMultivalued": false,
+    "cardinality": "(0,1)"
+   },
+   {
+    "id": "PERSONA__data_nascita",
+    "type": "attribute",
+    "label": "data_nascita",
+    "x": 3047,
+    "y": 1465,
+    "width": 150,
+    "height": 28,
+    "isIdentifier": false,
+    "isCompositeInternal": false,
+    "isMultivalued": false,
+    "cardinality": "(0,1)"
+   },
+   {
+    "id": "PERSONA__nazionalita",
+    "type": "attribute",
+    "label": "nazionalita",
+    "x": 3047,
+    "y": 1499,
+    "width": 150,
+    "height": 28,
+    "isIdentifier": false,
+    "isCompositeInternal": false,
+    "isMultivalued": false,
+    "cardinality": "(0,1)"
+   },
+   {
+    "id": "PLAYLIST__id_playlist",
+    "type": "attribute",
+    "label": "id_playlist",
+    "x": 2168,
+    "y": 689,
+    "width": 150,
+    "height": 28,
+    "isIdentifier": true,
+    "isCompositeInternal": false,
+    "isMultivalued": false
+   },
+   {
+    "id": "PLAYLIST__nome",
+    "type": "attribute",
+    "label": "nome",
+    "x": 2168,
+    "y": 723,
+    "width": 150,
+    "height": 28,
+    "isIdentifier": false,
+    "isCompositeInternal": false,
+    "isMultivalued": false
+   },
+   {
+    "id": "PLAYLIST__descrizione",
+    "type": "attribute",
+    "label": "descrizione",
+    "x": 2168,
+    "y": 757,
+    "width": 150,
+    "height": 28,
+    "isIdentifier": false,
+    "isCompositeInternal": false,
+    "isMultivalued": false,
+    "cardinality": "(0,1)"
+   },
+   {
+    "id": "PLAYLIST__pubblica",
+    "type": "attribute",
+    "label": "pubblica",
+    "x": 2168,
+    "y": 791,
+    "width": 150,
+    "height": 28,
+    "isIdentifier": false,
+    "isCompositeInternal": false,
+    "isMultivalued": false
+   },
+   {
+    "id": "PLAYLIST__data_creazione",
+    "type": "attribute",
+    "label": "data_creazione",
+    "x": 2168,
+    "y": 825,
+    "width": 150,
+    "height": 28,
+    "isIdentifier": false,
+    "isCompositeInternal": false,
+    "isMultivalued": false
+   },
+   {
+    "id": "RIPRODUZIONE__id_riproduzione",
+    "type": "attribute",
+    "label": "id_riproduzione",
+    "x": 1469,
+    "y": 1846,
+    "width": 150,
+    "height": 28,
+    "isIdentifier": true,
+    "isCompositeInternal": false,
+    "isMultivalued": false
+   },
+   {
+    "id": "RIPRODUZIONE__data_ora_inizio",
+    "type": "attribute",
+    "label": "data_ora_inizio",
+    "x": 1469,
+    "y": 1880,
+    "width": 150,
+    "height": 28,
+    "isIdentifier": false,
+    "isCompositeInternal": false,
+    "isMultivalued": false
+   },
+   {
+    "id": "RIPRODUZIONE__secondi_riprodotti",
+    "type": "attribute",
+    "label": "secondi_riprodotti",
+    "x": 1469,
+    "y": 1914,
+    "width": 150,
+    "height": 28,
+    "isIdentifier": false,
+    "isCompositeInternal": false,
+    "isMultivalued": false
+   },
+   {
+    "id": "RIPRODUZIONE__completata",
+    "type": "attribute",
+    "label": "completata",
+    "x": 1469,
+    "y": 1948,
+    "width": 150,
+    "height": 28,
+    "isIdentifier": false,
+    "isCompositeInternal": false,
+    "isMultivalued": false
+   },
+   {
+    "id": "RIPRODUZIONE__dispositivo",
+    "type": "attribute",
+    "label": "dispositivo",
+    "x": 1469,
+    "y": 1982,
+    "width": 150,
+    "height": 28,
+    "isIdentifier": false,
+    "isCompositeInternal": false,
+    "isMultivalued": false
+   },
+   {
+    "id": "PROFILO__nome_profilo",
+    "type": "attribute",
+    "label": "nome_profilo",
+    "x": 1620,
+    "y": 1096,
+    "width": 150,
+    "height": 28,
+    "isIdentifier": false,
+    "isCompositeInternal": false,
+    "isMultivalued": false
+   },
+   {
+    "id": "PROFILO__avatar",
+    "type": "attribute",
+    "label": "avatar",
+    "x": 1620,
+    "y": 1130,
+    "width": 150,
+    "height": 28,
+    "isIdentifier": false,
+    "isCompositeInternal": false,
+    "isMultivalued": false,
+    "cardinality": "(0,1)"
+   },
+   {
+    "id": "PROFILO__tipo",
+    "type": "attribute",
+    "label": "tipo",
+    "x": 1620,
+    "y": 1164,
+    "width": 150,
+    "height": 28,
+    "isIdentifier": false,
+    "isCompositeInternal": false,
+    "isMultivalued": false
+   },
+   {
+    "id": "PROFILO__lingua",
+    "type": "attribute",
+    "label": "lingua",
+    "x": 1620,
+    "y": 1198,
+    "width": 150,
+    "height": 28,
+    "isIdentifier": false,
+    "isCompositeInternal": false,
+    "isMultivalued": false
+   },
+   {
+    "id": "PROFILO__pin",
+    "type": "attribute",
+    "label": "pin",
+    "x": 1620,
+    "y": 1232,
+    "width": 150,
+    "height": 28,
+    "isIdentifier": false,
+    "isCompositeInternal": false,
+    "isMultivalued": false,
+    "cardinality": "(0,1)"
+   },
+   {
+    "id": "ABBONAMENTO__id_abbonamento",
+    "type": "attribute",
+    "label": "id_abbonamento",
+    "x": 811,
+    "y": 621,
+    "width": 150,
+    "height": 28,
+    "isIdentifier": true,
+    "isCompositeInternal": false,
+    "isMultivalued": false
+   },
+   {
+    "id": "ABBONAMENTO__data_inizio",
+    "type": "attribute",
+    "label": "data_inizio",
+    "x": 811,
+    "y": 655,
+    "width": 150,
+    "height": 28,
+    "isIdentifier": false,
+    "isCompositeInternal": false,
+    "isMultivalued": false
+   },
+   {
+    "id": "ABBONAMENTO__data_fine",
+    "type": "attribute",
+    "label": "data_fine",
+    "x": 811,
+    "y": 689,
+    "width": 150,
+    "height": 28,
+    "isIdentifier": false,
+    "isCompositeInternal": false,
+    "isMultivalued": false,
+    "cardinality": "(0,1)"
+   },
+   {
+    "id": "ABBONAMENTO__stato",
+    "type": "attribute",
+    "label": "stato",
+    "x": 811,
+    "y": 723,
+    "width": 150,
+    "height": 28,
+    "isIdentifier": false,
+    "isCompositeInternal": false,
+    "isMultivalued": false
+   },
+   {
+    "id": "ABBONAMENTO__rinnovo_auto",
+    "type": "attribute",
+    "label": "rinnovo_auto",
+    "x": 811,
+    "y": 757,
+    "width": 150,
+    "height": 28,
+    "isIdentifier": false,
+    "isCompositeInternal": false,
+    "isMultivalued": false
+   },
+   {
+    "id": "FILM__durata_min",
+    "type": "attribute",
+    "label": "durata_min",
+    "x": 2547,
+    "y": 2300,
+    "width": 150,
+    "height": 28,
+    "isIdentifier": false,
+    "isCompositeInternal": false,
+    "isMultivalued": false
+   },
+   {
+    "id": "FILM__paese_produzione",
+    "type": "attribute",
+    "label": "paese_produzione",
+    "x": 2547,
+    "y": 2334,
+    "width": 150,
+    "height": 28,
+    "isIdentifier": false,
+    "isCompositeInternal": false,
+    "isMultivalued": false,
+    "cardinality": "(0,1)"
+   },
+   {
+    "id": "FILM__file_video",
+    "type": "attribute",
+    "label": "file_video",
+    "x": 2547,
+    "y": 2368,
+    "width": 150,
+    "height": 28,
+    "isIdentifier": false,
+    "isCompositeInternal": false,
+    "isMultivalued": false
+   },
+   {
+    "id": "GENERE__id_genere",
+    "type": "attribute",
+    "label": "id_genere",
+    "x": 2983,
+    "y": 1886,
+    "width": 150,
+    "height": 28,
+    "isIdentifier": true,
+    "isCompositeInternal": false,
+    "isMultivalued": false
+   },
+   {
+    "id": "GENERE__nome",
+    "type": "attribute",
+    "label": "nome",
+    "x": 2983,
+    "y": 1920,
+    "width": 150,
+    "height": 28,
+    "isIdentifier": false,
+    "isCompositeInternal": false,
+    "isMultivalued": false
+   },
+   {
+    "id": "GENERE__ambito",
+    "type": "attribute",
+    "label": "ambito",
+    "x": 2983,
+    "y": 1954,
+    "width": 150,
+    "height": 28,
+    "isIdentifier": false,
+    "isCompositeInternal": false,
+    "isMultivalued": false
+   },
+   {
+    "id": "PARTECIPA__ruolo",
+    "type": "attribute",
+    "label": "ruolo",
+    "x": 2623,
+    "y": 1422,
+    "width": 150,
+    "height": 28,
+    "isIdentifier": false,
+    "isCompositeInternal": false,
+    "isMultivalued": false
+   },
+   {
+    "id": "PARTECIPA__personaggio",
+    "type": "attribute",
+    "label": "personaggio",
+    "x": 2628,
+    "y": 1388,
+    "width": 150,
+    "height": 28,
+    "isIdentifier": false,
+    "isCompositeInternal": false,
+    "isMultivalued": false,
+    "cardinality": "(0,1)"
+   },
+   {
+    "id": "CONTIENE__posizione",
+    "type": "attribute",
+    "label": "posizione",
+    "x": 2197,
+    "y": 1128,
+    "width": 150,
+    "height": 28,
+    "isIdentifier": false,
+    "isCompositeInternal": false,
+    "isMultivalued": false
+   },
+   {
+    "id": "CONTIENE__data_aggiunta",
+    "type": "attribute",
+    "label": "data_aggiunta",
+    "x": 2197,
+    "y": 1162,
+    "width": 150,
+    "height": 28,
+    "isIdentifier": false,
+    "isCompositeInternal": false,
+    "isMultivalued": false
+   },
+   {
+    "id": "VALUTA__voto",
+    "type": "attribute",
+    "label": "voto",
+    "x": 1862,
+    "y": 1342,
+    "width": 150,
+    "height": 28,
+    "isIdentifier": false,
+    "isCompositeInternal": false,
+    "isMultivalued": false
+   },
+   {
+    "id": "VALUTA__data",
+    "type": "attribute",
+    "label": "data",
+    "x": 1862,
+    "y": 1376,
+    "width": 150,
+    "height": 28,
+    "isIdentifier": false,
+    "isCompositeInternal": false,
+    "isMultivalued": false
+   },
+   {
+    "id": "SERIE__stato",
+    "type": "attribute",
+    "label": "stato",
+    "x": 1801,
+    "y": 2387,
+    "width": 150,
+    "height": 28,
+    "isIdentifier": false,
+    "isCompositeInternal": false,
+    "isMultivalued": false
+   }
+  ],
+  "edges": [
+   {
+    "id": "attribute-CONTENUTO__id_contenuto-CONTENUTO-1",
+    "type": "attribute",
+    "sourceId": "CONTENUTO__id_contenuto",
+    "targetId": "CONTENUTO",
+    "label": "",
+    "lineStyle": "solid"
+   },
+   {
+    "id": "attribute-CONTENUTO__titolo-CONTENUTO-1",
+    "type": "attribute",
+    "sourceId": "CONTENUTO__titolo",
+    "targetId": "CONTENUTO",
+    "label": "",
+    "lineStyle": "solid"
+   },
+   {
+    "id": "attribute-CONTENUTO__anno_uscita-CONTENUTO-1",
+    "type": "attribute",
+    "sourceId": "CONTENUTO__anno_uscita",
+    "targetId": "CONTENUTO",
+    "label": "",
+    "lineStyle": "solid"
+   },
+   {
+    "id": "attribute-CONTENUTO__trama-CONTENUTO-1",
+    "type": "attribute",
+    "sourceId": "CONTENUTO__trama",
+    "targetId": "CONTENUTO",
+    "label": "",
+    "lineStyle": "solid"
+   },
+   {
+    "id": "attribute-CONTENUTO__classificazione_eta-CONTENUTO-1",
+    "type": "attribute",
+    "sourceId": "CONTENUTO__classificazione_eta",
+    "targetId": "CONTENUTO",
+    "label": "",
+    "lineStyle": "solid"
+   },
+   {
+    "id": "attribute-CONTENUTO__lingua_originale-CONTENUTO-1",
+    "type": "attribute",
+    "sourceId": "CONTENUTO__lingua_originale",
+    "targetId": "CONTENUTO",
+    "label": "",
+    "lineStyle": "solid"
+   },
+   {
+    "id": "attribute-CONTENUTO__data_aggiunta-CONTENUTO-1",
+    "type": "attribute",
+    "sourceId": "CONTENUTO__data_aggiunta",
+    "targetId": "CONTENUTO",
+    "label": "",
+    "lineStyle": "solid"
+   },
+   {
+    "id": "attribute-CONTENUTO__id_archivio-CONTENUTO-1",
+    "type": "attribute",
+    "sourceId": "CONTENUTO__id_archivio",
+    "targetId": "CONTENUTO",
+    "label": "",
+    "lineStyle": "solid"
+   },
+   {
+    "id": "attribute-CONTENUTO__copertina-CONTENUTO-1",
+    "type": "attribute",
+    "sourceId": "CONTENUTO__copertina",
+    "targetId": "CONTENUTO",
+    "label": "",
+    "lineStyle": "solid"
+   },
+   {
+    "id": "attribute-UTENTE__id_utente-UTENTE-1",
+    "type": "attribute",
+    "sourceId": "UTENTE__id_utente",
+    "targetId": "UTENTE",
+    "label": "",
+    "lineStyle": "solid"
+   },
+   {
+    "id": "attribute-UTENTE__email-UTENTE-1",
+    "type": "attribute",
+    "sourceId": "UTENTE__email",
+    "targetId": "UTENTE",
+    "label": "",
+    "lineStyle": "solid"
+   },
+   {
+    "id": "attribute-UTENTE__password_hash-UTENTE-1",
+    "type": "attribute",
+    "sourceId": "UTENTE__password_hash",
+    "targetId": "UTENTE",
+    "label": "",
+    "lineStyle": "solid"
+   },
+   {
+    "id": "attribute-UTENTE__nome-UTENTE-1",
+    "type": "attribute",
+    "sourceId": "UTENTE__nome",
+    "targetId": "UTENTE",
+    "label": "",
+    "lineStyle": "solid"
+   },
+   {
+    "id": "attribute-UTENTE__cognome-UTENTE-1",
+    "type": "attribute",
+    "sourceId": "UTENTE__cognome",
+    "targetId": "UTENTE",
+    "label": "",
+    "lineStyle": "solid"
+   },
+   {
+    "id": "attribute-UTENTE__data_nascita-UTENTE-1",
+    "type": "attribute",
+    "sourceId": "UTENTE__data_nascita",
+    "targetId": "UTENTE",
+    "label": "",
+    "lineStyle": "solid"
+   },
+   {
+    "id": "attribute-UTENTE__paese-UTENTE-1",
+    "type": "attribute",
+    "sourceId": "UTENTE__paese",
+    "targetId": "UTENTE",
+    "label": "",
+    "lineStyle": "solid"
+   },
+   {
+    "id": "attribute-UTENTE__telefono-UTENTE-1",
+    "type": "attribute",
+    "sourceId": "UTENTE__telefono",
+    "targetId": "UTENTE",
+    "label": "",
+    "lineStyle": "solid"
+   },
+   {
+    "id": "attribute-UTENTE__data_registrazione-UTENTE-1",
+    "type": "attribute",
+    "sourceId": "UTENTE__data_registrazione",
+    "targetId": "UTENTE",
+    "label": "",
+    "lineStyle": "solid"
+   },
+   {
+    "id": "attribute-EPISODIO__id_episodio-EPISODIO-1",
+    "type": "attribute",
+    "sourceId": "EPISODIO__id_episodio",
+    "targetId": "EPISODIO",
+    "label": "",
+    "lineStyle": "solid"
+   },
+   {
+    "id": "attribute-EPISODIO__n_stagione-EPISODIO-1",
+    "type": "attribute",
+    "sourceId": "EPISODIO__n_stagione",
+    "targetId": "EPISODIO",
+    "label": "",
+    "lineStyle": "solid"
+   },
+   {
+    "id": "attribute-EPISODIO__n_episodio-EPISODIO-1",
+    "type": "attribute",
+    "sourceId": "EPISODIO__n_episodio",
+    "targetId": "EPISODIO",
+    "label": "",
+    "lineStyle": "solid"
+   },
+   {
+    "id": "attribute-EPISODIO__titolo-EPISODIO-1",
+    "type": "attribute",
+    "sourceId": "EPISODIO__titolo",
+    "targetId": "EPISODIO",
+    "label": "",
+    "lineStyle": "solid"
+   },
+   {
+    "id": "attribute-EPISODIO__durata_min-EPISODIO-1",
+    "type": "attribute",
+    "sourceId": "EPISODIO__durata_min",
+    "targetId": "EPISODIO",
+    "label": "",
+    "lineStyle": "solid"
+   },
+   {
+    "id": "attribute-EPISODIO__trama-EPISODIO-1",
+    "type": "attribute",
+    "sourceId": "EPISODIO__trama",
+    "targetId": "EPISODIO",
+    "label": "",
+    "lineStyle": "solid"
+   },
+   {
+    "id": "attribute-EPISODIO__file_video-EPISODIO-1",
+    "type": "attribute",
+    "sourceId": "EPISODIO__file_video",
+    "targetId": "EPISODIO",
+    "label": "",
+    "lineStyle": "solid"
+   },
+   {
+    "id": "attribute-PIANO__id_piano-PIANO-1",
+    "type": "attribute",
+    "sourceId": "PIANO__id_piano",
+    "targetId": "PIANO",
+    "label": "",
+    "lineStyle": "solid"
+   },
+   {
+    "id": "attribute-PIANO__nome-PIANO-1",
+    "type": "attribute",
+    "sourceId": "PIANO__nome",
+    "targetId": "PIANO",
+    "label": "",
+    "lineStyle": "solid"
+   },
+   {
+    "id": "attribute-PIANO__prezzo_mensile-PIANO-1",
+    "type": "attribute",
+    "sourceId": "PIANO__prezzo_mensile",
+    "targetId": "PIANO",
+    "label": "",
+    "lineStyle": "solid"
+   },
+   {
+    "id": "attribute-PIANO__qualita_max-PIANO-1",
+    "type": "attribute",
+    "sourceId": "PIANO__qualita_max",
+    "targetId": "PIANO",
+    "label": "",
+    "lineStyle": "solid"
+   },
+   {
+    "id": "attribute-PIANO__schermi_max-PIANO-1",
+    "type": "attribute",
+    "sourceId": "PIANO__schermi_max",
+    "targetId": "PIANO",
+    "label": "",
+    "lineStyle": "solid"
+   },
+   {
+    "id": "attribute-PIANO__download-PIANO-1",
+    "type": "attribute",
+    "sourceId": "PIANO__download",
+    "targetId": "PIANO",
+    "label": "",
+    "lineStyle": "solid"
+   },
+   {
+    "id": "attribute-PIANO__pubblicita-PIANO-1",
+    "type": "attribute",
+    "sourceId": "PIANO__pubblicita",
+    "targetId": "PIANO",
+    "label": "",
+    "lineStyle": "solid"
+   },
+   {
+    "id": "attribute-PAGAMENTO__id_pagamento-PAGAMENTO-1",
+    "type": "attribute",
+    "sourceId": "PAGAMENTO__id_pagamento",
+    "targetId": "PAGAMENTO",
+    "label": "",
+    "lineStyle": "solid"
+   },
+   {
+    "id": "attribute-PAGAMENTO__data_ora-PAGAMENTO-1",
+    "type": "attribute",
+    "sourceId": "PAGAMENTO__data_ora",
+    "targetId": "PAGAMENTO",
+    "label": "",
+    "lineStyle": "solid"
+   },
+   {
+    "id": "attribute-PAGAMENTO__importo-PAGAMENTO-1",
+    "type": "attribute",
+    "sourceId": "PAGAMENTO__importo",
+    "targetId": "PAGAMENTO",
+    "label": "",
+    "lineStyle": "solid"
+   },
+   {
+    "id": "attribute-PAGAMENTO__metodo-PAGAMENTO-1",
+    "type": "attribute",
+    "sourceId": "PAGAMENTO__metodo",
+    "targetId": "PAGAMENTO",
+    "label": "",
+    "lineStyle": "solid"
+   },
+   {
+    "id": "attribute-PAGAMENTO__esito-PAGAMENTO-1",
+    "type": "attribute",
+    "sourceId": "PAGAMENTO__esito",
+    "targetId": "PAGAMENTO",
+    "label": "",
+    "lineStyle": "solid"
+   },
+   {
+    "id": "attribute-PAGAMENTO__codice_transazione-PAGAMENTO-1",
+    "type": "attribute",
+    "sourceId": "PAGAMENTO__codice_transazione",
+    "targetId": "PAGAMENTO",
+    "label": "",
+    "lineStyle": "solid"
+   },
+   {
+    "id": "attribute-PERSONA__id_persona-PERSONA-1",
+    "type": "attribute",
+    "sourceId": "PERSONA__id_persona",
+    "targetId": "PERSONA",
+    "label": "",
+    "lineStyle": "solid"
+   },
+   {
+    "id": "attribute-PERSONA__nome-PERSONA-1",
+    "type": "attribute",
+    "sourceId": "PERSONA__nome",
+    "targetId": "PERSONA",
+    "label": "",
+    "lineStyle": "solid"
+   },
+   {
+    "id": "attribute-PERSONA__cognome-PERSONA-1",
+    "type": "attribute",
+    "sourceId": "PERSONA__cognome",
+    "targetId": "PERSONA",
+    "label": "",
+    "lineStyle": "solid"
+   },
+   {
+    "id": "attribute-PERSONA__data_nascita-PERSONA-1",
+    "type": "attribute",
+    "sourceId": "PERSONA__data_nascita",
+    "targetId": "PERSONA",
+    "label": "",
+    "lineStyle": "solid"
+   },
+   {
+    "id": "attribute-PERSONA__nazionalita-PERSONA-1",
+    "type": "attribute",
+    "sourceId": "PERSONA__nazionalita",
+    "targetId": "PERSONA",
+    "label": "",
+    "lineStyle": "solid"
+   },
+   {
+    "id": "attribute-PLAYLIST__id_playlist-PLAYLIST-1",
+    "type": "attribute",
+    "sourceId": "PLAYLIST__id_playlist",
+    "targetId": "PLAYLIST",
+    "label": "",
+    "lineStyle": "solid"
+   },
+   {
+    "id": "attribute-PLAYLIST__nome-PLAYLIST-1",
+    "type": "attribute",
+    "sourceId": "PLAYLIST__nome",
+    "targetId": "PLAYLIST",
+    "label": "",
+    "lineStyle": "solid"
+   },
+   {
+    "id": "attribute-PLAYLIST__descrizione-PLAYLIST-1",
+    "type": "attribute",
+    "sourceId": "PLAYLIST__descrizione",
+    "targetId": "PLAYLIST",
+    "label": "",
+    "lineStyle": "solid"
+   },
+   {
+    "id": "attribute-PLAYLIST__pubblica-PLAYLIST-1",
+    "type": "attribute",
+    "sourceId": "PLAYLIST__pubblica",
+    "targetId": "PLAYLIST",
+    "label": "",
+    "lineStyle": "solid"
+   },
+   {
+    "id": "attribute-PLAYLIST__data_creazione-PLAYLIST-1",
+    "type": "attribute",
+    "sourceId": "PLAYLIST__data_creazione",
+    "targetId": "PLAYLIST",
+    "label": "",
+    "lineStyle": "solid"
+   },
+   {
+    "id": "attribute-RIPRODUZIONE__id_riproduzione-RIPRODUZIONE-1",
+    "type": "attribute",
+    "sourceId": "RIPRODUZIONE__id_riproduzione",
+    "targetId": "RIPRODUZIONE",
+    "label": "",
+    "lineStyle": "solid"
+   },
+   {
+    "id": "attribute-RIPRODUZIONE__data_ora_inizio-RIPRODUZIONE-1",
+    "type": "attribute",
+    "sourceId": "RIPRODUZIONE__data_ora_inizio",
+    "targetId": "RIPRODUZIONE",
+    "label": "",
+    "lineStyle": "solid"
+   },
+   {
+    "id": "attribute-RIPRODUZIONE__secondi_riprodotti-RIPRODUZIONE-1",
+    "type": "attribute",
+    "sourceId": "RIPRODUZIONE__secondi_riprodotti",
+    "targetId": "RIPRODUZIONE",
+    "label": "",
+    "lineStyle": "solid"
+   },
+   {
+    "id": "attribute-RIPRODUZIONE__completata-RIPRODUZIONE-1",
+    "type": "attribute",
+    "sourceId": "RIPRODUZIONE__completata",
+    "targetId": "RIPRODUZIONE",
+    "label": "",
+    "lineStyle": "solid"
+   },
+   {
+    "id": "attribute-RIPRODUZIONE__dispositivo-RIPRODUZIONE-1",
+    "type": "attribute",
+    "sourceId": "RIPRODUZIONE__dispositivo",
+    "targetId": "RIPRODUZIONE",
+    "label": "",
+    "lineStyle": "solid"
+   },
+   {
+    "id": "attribute-PROFILO__nome_profilo-PROFILO-1",
+    "type": "attribute",
+    "sourceId": "PROFILO__nome_profilo",
+    "targetId": "PROFILO",
+    "label": "",
+    "lineStyle": "solid"
+   },
+   {
+    "id": "attribute-PROFILO__avatar-PROFILO-1",
+    "type": "attribute",
+    "sourceId": "PROFILO__avatar",
+    "targetId": "PROFILO",
+    "label": "",
+    "lineStyle": "solid"
+   },
+   {
+    "id": "attribute-PROFILO__tipo-PROFILO-1",
+    "type": "attribute",
+    "sourceId": "PROFILO__tipo",
+    "targetId": "PROFILO",
+    "label": "",
+    "lineStyle": "solid"
+   },
+   {
+    "id": "attribute-PROFILO__lingua-PROFILO-1",
+    "type": "attribute",
+    "sourceId": "PROFILO__lingua",
+    "targetId": "PROFILO",
+    "label": "",
+    "lineStyle": "solid"
+   },
+   {
+    "id": "attribute-PROFILO__pin-PROFILO-1",
+    "type": "attribute",
+    "sourceId": "PROFILO__pin",
+    "targetId": "PROFILO",
+    "label": "",
+    "lineStyle": "solid"
+   },
+   {
+    "id": "attribute-ABBONAMENTO__id_abbonamento-ABBONAMENTO-1",
+    "type": "attribute",
+    "sourceId": "ABBONAMENTO__id_abbonamento",
+    "targetId": "ABBONAMENTO",
+    "label": "",
+    "lineStyle": "solid"
+   },
+   {
+    "id": "attribute-ABBONAMENTO__data_inizio-ABBONAMENTO-1",
+    "type": "attribute",
+    "sourceId": "ABBONAMENTO__data_inizio",
+    "targetId": "ABBONAMENTO",
+    "label": "",
+    "lineStyle": "solid"
+   },
+   {
+    "id": "attribute-ABBONAMENTO__data_fine-ABBONAMENTO-1",
+    "type": "attribute",
+    "sourceId": "ABBONAMENTO__data_fine",
+    "targetId": "ABBONAMENTO",
+    "label": "",
+    "lineStyle": "solid"
+   },
+   {
+    "id": "attribute-ABBONAMENTO__stato-ABBONAMENTO-1",
+    "type": "attribute",
+    "sourceId": "ABBONAMENTO__stato",
+    "targetId": "ABBONAMENTO",
+    "label": "",
+    "lineStyle": "solid"
+   },
+   {
+    "id": "attribute-ABBONAMENTO__rinnovo_auto-ABBONAMENTO-1",
+    "type": "attribute",
+    "sourceId": "ABBONAMENTO__rinnovo_auto",
+    "targetId": "ABBONAMENTO",
+    "label": "",
+    "lineStyle": "solid"
+   },
+   {
+    "id": "attribute-FILM__durata_min-FILM-1",
+    "type": "attribute",
+    "sourceId": "FILM__durata_min",
+    "targetId": "FILM",
+    "label": "",
+    "lineStyle": "solid"
+   },
+   {
+    "id": "attribute-FILM__paese_produzione-FILM-1",
+    "type": "attribute",
+    "sourceId": "FILM__paese_produzione",
+    "targetId": "FILM",
+    "label": "",
+    "lineStyle": "solid"
+   },
+   {
+    "id": "attribute-FILM__file_video-FILM-1",
+    "type": "attribute",
+    "sourceId": "FILM__file_video",
+    "targetId": "FILM",
+    "label": "",
+    "lineStyle": "solid"
+   },
+   {
+    "id": "attribute-GENERE__id_genere-GENERE-1",
+    "type": "attribute",
+    "sourceId": "GENERE__id_genere",
+    "targetId": "GENERE",
+    "label": "",
+    "lineStyle": "solid"
+   },
+   {
+    "id": "attribute-GENERE__nome-GENERE-1",
+    "type": "attribute",
+    "sourceId": "GENERE__nome",
+    "targetId": "GENERE",
+    "label": "",
+    "lineStyle": "solid"
+   },
+   {
+    "id": "attribute-GENERE__ambito-GENERE-1",
+    "type": "attribute",
+    "sourceId": "GENERE__ambito",
+    "targetId": "GENERE",
+    "label": "",
+    "lineStyle": "solid"
+   },
+   {
+    "id": "attribute-PARTECIPA__ruolo-PARTECIPA-1",
+    "type": "attribute",
+    "sourceId": "PARTECIPA__ruolo",
+    "targetId": "PARTECIPA",
+    "label": "",
+    "lineStyle": "solid"
+   },
+   {
+    "id": "attribute-PARTECIPA__personaggio-PARTECIPA-1",
+    "type": "attribute",
+    "sourceId": "PARTECIPA__personaggio",
+    "targetId": "PARTECIPA",
+    "label": "",
+    "lineStyle": "solid"
+   },
+   {
+    "id": "attribute-CONTIENE__posizione-CONTIENE-1",
+    "type": "attribute",
+    "sourceId": "CONTIENE__posizione",
+    "targetId": "CONTIENE",
+    "label": "",
+    "lineStyle": "solid"
+   },
+   {
+    "id": "attribute-CONTIENE__data_aggiunta-CONTIENE-1",
+    "type": "attribute",
+    "sourceId": "CONTIENE__data_aggiunta",
+    "targetId": "CONTIENE",
+    "label": "",
+    "lineStyle": "solid"
+   },
+   {
+    "id": "attribute-VALUTA__voto-VALUTA-1",
+    "type": "attribute",
+    "sourceId": "VALUTA__voto",
+    "targetId": "VALUTA",
+    "label": "",
+    "lineStyle": "solid"
+   },
+   {
+    "id": "attribute-VALUTA__data-VALUTA-1",
+    "type": "attribute",
+    "sourceId": "VALUTA__data",
+    "targetId": "VALUTA",
+    "label": "",
+    "lineStyle": "solid"
+   },
+   {
+    "id": "attribute-SERIE__stato-SERIE-1",
+    "type": "attribute",
+    "sourceId": "SERIE__stato",
+    "targetId": "SERIE",
+    "label": "",
+    "lineStyle": "solid"
+   },
+   {
+    "id": "connector-RIPRODUCE-CONTENUTO-1",
+    "type": "connector",
+    "sourceId": "RIPRODUCE",
+    "targetId": "CONTENUTO",
+    "label": "",
+    "lineStyle": "solid",
+    "participationId": "participation-5cbeec11-8688-4143-bf91-533b59efa48c"
+   },
+   {
+    "id": "connector-RIPRODUCE-RIPRODUZIONE-1",
+    "type": "connector",
+    "sourceId": "RIPRODUCE",
+    "targetId": "RIPRODUZIONE",
+    "label": "",
+    "lineStyle": "solid",
+    "participationId": "participation-dc6e03a0-692a-45e4-9e3d-aca6d3418704"
+   },
+   {
+    "id": "connector-CLASSIFICATO-CONTENUTO-1",
+    "type": "connector",
+    "sourceId": "CLASSIFICATO",
+    "targetId": "CONTENUTO",
+    "label": "",
+    "lineStyle": "solid",
+    "participationId": "participation-5ed9fd34-8a6a-4ef9-b2af-edc5b6a4a132"
+   },
+   {
+    "id": "connector-CLASSIFICATO-GENERE-1",
+    "type": "connector",
+    "sourceId": "CLASSIFICATO",
+    "targetId": "GENERE",
+    "label": "",
+    "lineStyle": "solid",
+    "participationId": "participation-346a50de-a8fa-4883-aeb7-7cde3b448c3e"
+   },
+   {
+    "id": "connector-PARTECIPA-PERSONA-1",
+    "type": "connector",
+    "sourceId": "PARTECIPA",
+    "targetId": "PERSONA",
+    "label": "",
+    "lineStyle": "solid",
+    "participationId": "participation-721d39c1-73fa-4c9f-8540-df7b6543b842"
+   },
+   {
+    "id": "connector-PARTECIPA-CONTENUTO-1",
+    "type": "connector",
+    "sourceId": "PARTECIPA",
+    "targetId": "CONTENUTO",
+    "label": "",
+    "lineStyle": "solid",
+    "participationId": "participation-73a01bc5-2a26-418a-8f8e-f0e05de2dcc8"
+   },
+   {
+    "id": "connector-CONTIENE-PLAYLIST-1",
+    "type": "connector",
+    "sourceId": "CONTIENE",
+    "targetId": "PLAYLIST",
+    "label": "",
+    "lineStyle": "solid",
+    "participationId": "participation-0d4c0347-8bf5-4578-87fb-9bb6294a1623"
+   },
+   {
+    "id": "connector-CONTIENE-CONTENUTO-1",
+    "type": "connector",
+    "sourceId": "CONTIENE",
+    "targetId": "CONTENUTO",
+    "label": "",
+    "lineStyle": "solid",
+    "participationId": "participation-6a437652-b910-48ff-b42d-f918f55a1771"
+   },
+   {
+    "id": "connector-VALUTA-PROFILO-1",
+    "type": "connector",
+    "sourceId": "VALUTA",
+    "targetId": "PROFILO",
+    "label": "",
+    "lineStyle": "solid",
+    "participationId": "participation-a2811d13-6f6a-42cb-b6b1-e7e898ec1dd7"
+   },
+   {
+    "id": "connector-VALUTA-CONTENUTO-1",
+    "type": "connector",
+    "sourceId": "VALUTA",
+    "targetId": "CONTENUTO",
+    "label": "",
+    "lineStyle": "solid",
+    "participationId": "participation-04c00c2c-6136-4042-8898-f401ee22bbb7"
+   },
+   {
+    "id": "connector-CREA-PROFILO-1",
+    "type": "connector",
+    "sourceId": "CREA",
+    "targetId": "PROFILO",
+    "label": "",
+    "lineStyle": "solid",
+    "participationId": "participation-34a11f50-3856-4b1e-9d93-06ec5a20e709"
+   },
+   {
+    "id": "connector-CREA-PLAYLIST-1",
+    "type": "connector",
+    "sourceId": "CREA",
+    "targetId": "PLAYLIST",
+    "label": "",
+    "lineStyle": "solid",
+    "participationId": "participation-392cddec-2148-4252-9ba6-9a3b3b167b54"
+   },
+   {
+    "id": "connector-EFFETTUA-PROFILO-1",
+    "type": "connector",
+    "sourceId": "EFFETTUA",
+    "targetId": "PROFILO",
+    "label": "",
+    "lineStyle": "solid",
+    "participationId": "participation-649ef626-1079-440d-a131-b14a2d2b654e"
+   },
+   {
+    "id": "connector-EFFETTUA-RIPRODUZIONE-1",
+    "type": "connector",
+    "sourceId": "EFFETTUA",
+    "targetId": "RIPRODUZIONE",
+    "label": "",
+    "lineStyle": "solid",
+    "participationId": "participation-9edf746d-2534-40cc-8e65-35c6e3e3068b"
+   },
+   {
+    "id": "connector-COMPOSTA_DA-SERIE-1",
+    "type": "connector",
+    "sourceId": "COMPOSTA_DA",
+    "targetId": "SERIE",
+    "label": "",
+    "lineStyle": "solid",
+    "participationId": "participation-800ad6a4-c960-4630-ad18-9b0f475318ac"
+   },
+   {
+    "id": "connector-COMPOSTA_DA-EPISODIO-1",
+    "type": "connector",
+    "sourceId": "COMPOSTA_DA",
+    "targetId": "EPISODIO",
+    "label": "",
+    "lineStyle": "solid",
+    "participationId": "participation-c9c624eb-20b2-46db-b1f5-c3022186b306"
+   },
+   {
+    "id": "connector-RIF_EPISODIO-EPISODIO-1",
+    "type": "connector",
+    "sourceId": "RIF_EPISODIO",
+    "targetId": "EPISODIO",
+    "label": "",
+    "lineStyle": "solid",
+    "participationId": "participation-00fd24eb-6bd1-41d6-b5dc-a5977d95859c"
+   },
+   {
+    "id": "connector-RIF_EPISODIO-RIPRODUZIONE-1",
+    "type": "connector",
+    "sourceId": "RIF_EPISODIO",
+    "targetId": "RIPRODUZIONE",
+    "label": "",
+    "lineStyle": "solid",
+    "participationId": "participation-7c3c17ce-88ca-4f6e-ae9a-cdcfec81de1f"
+   },
+   {
+    "id": "connector-POSSIEDE-UTENTE-1",
+    "type": "connector",
+    "sourceId": "POSSIEDE",
+    "targetId": "UTENTE",
+    "label": "",
+    "lineStyle": "solid",
+    "participationId": "participation-d4d13395-892c-4639-a735-749286cb4b19"
+   },
+   {
+    "id": "connector-POSSIEDE-PROFILO-1",
+    "type": "connector",
+    "sourceId": "POSSIEDE",
+    "targetId": "PROFILO",
+    "label": "",
+    "lineStyle": "solid",
+    "participationId": "participation-fd1732cc-77fa-419e-b4ad-38aaade57f4d"
+   },
+   {
+    "id": "connector-SOTTOSCRIVE-UTENTE-1",
+    "type": "connector",
+    "sourceId": "SOTTOSCRIVE",
+    "targetId": "UTENTE",
+    "label": "",
+    "lineStyle": "solid",
+    "participationId": "participation-150451be-2dde-4ee3-ab81-58cd2b81933b"
+   },
+   {
+    "id": "connector-SOTTOSCRIVE-ABBONAMENTO-1",
+    "type": "connector",
+    "sourceId": "SOTTOSCRIVE",
+    "targetId": "ABBONAMENTO",
+    "label": "",
+    "lineStyle": "solid",
+    "participationId": "participation-d5a344a0-6bb3-491d-9c10-659d0a6be2bc"
+   },
+   {
+    "id": "connector-RIF_PIANO-PIANO-1",
+    "type": "connector",
+    "sourceId": "RIF_PIANO",
+    "targetId": "PIANO",
+    "label": "",
+    "lineStyle": "solid",
+    "participationId": "participation-8e2472e8-860b-4a0e-9c10-e0d8e524eccd"
+   },
+   {
+    "id": "connector-RIF_PIANO-ABBONAMENTO-1",
+    "type": "connector",
+    "sourceId": "RIF_PIANO",
+    "targetId": "ABBONAMENTO",
+    "label": "",
+    "lineStyle": "solid",
+    "participationId": "participation-56f9467a-9b52-4645-bc7e-75aed9a5834e"
+   },
+   {
+    "id": "connector-SALDATO_DA-ABBONAMENTO-1",
+    "type": "connector",
+    "sourceId": "SALDATO_DA",
+    "targetId": "ABBONAMENTO",
+    "label": "",
+    "lineStyle": "solid",
+    "participationId": "participation-5d00e6e5-81e5-4bf1-88bd-1542218d8b20"
+   },
+   {
+    "id": "connector-SALDATO_DA-PAGAMENTO-1",
+    "type": "connector",
+    "sourceId": "SALDATO_DA",
+    "targetId": "PAGAMENTO",
+    "label": "",
+    "lineStyle": "solid",
+    "participationId": "participation-4e699585-e240-4e66-a532-0112a7ade37f"
+   },
+   {
+    "id": "inheritance-FILM-CONTENUTO-1",
+    "type": "inheritance",
+    "sourceId": "FILM",
+    "targetId": "CONTENUTO",
+    "label": "",
+    "lineStyle": "solid",
+    "isaDisjointness": "disjoint",
+    "isaCompleteness": "total",
+    "generalizationGroupId": "TIPO_CONTENUTO"
+   },
+   {
+    "id": "inheritance-SERIE-CONTENUTO-1",
+    "type": "inheritance",
+    "sourceId": "SERIE",
+    "targetId": "CONTENUTO",
+    "label": "",
+    "lineStyle": "solid",
+    "isaDisjointness": "disjoint",
+    "isaCompleteness": "total",
+    "generalizationGroupId": "TIPO_CONTENUTO"
+   }
+  ],
+  "generalizationGroups": [
+   {
+    "id": "TIPO_CONTENUTO",
+    "supertypeId": "CONTENUTO",
+    "subtypeIds": [
+     "FILM",
+     "SERIE"
+    ],
+    "isaCompleteness": "total",
+    "isaDisjointness": "disjoint"
+   }
+  ]
+ },
+ "view": {
+  "current": "er",
+  "erViewport": {
+   "x": 0,
+   "y": 0,
+   "zoom": 0.2
+  }
+ }
+}

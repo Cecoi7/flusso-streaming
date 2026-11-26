@@ -1,0 +1,156 @@
+<!doctype html><html lang="it"><head><meta charset="utf-8"><title>Flusso — Progetto database</title>
+<style>
+@page { size: A4; margin: 16mm 15mm; }
+body { font: 10.5pt/1.45 "Segoe UI", Arial, sans-serif; color: #1a1a1a; }
+h1 { font-size: 22pt; margin: 0 0 4mm; color: #b20710; }
+h2 { font-size: 15pt; color: #b20710; border-bottom: 2px solid #e50914; padding-bottom: 2px; margin: 8mm 0 3mm; page-break-after: avoid; }
+h3 { font-size: 12pt; margin: 5mm 0 2mm; page-break-after: avoid; }
+h4 { font-size: 11pt; margin: 4mm 0 1.5mm; page-break-after: avoid; }
+table { width: 100%; border-collapse: collapse; margin: 2mm 0 3mm; font-size: 9pt; page-break-inside: avoid; }
+th, td { border: 1px solid #ccc; padding: 3px 6px; text-align: left; vertical-align: top; }
+th { background: #f3f3f3; }
+code { font-family: Consolas, monospace; font-size: 9pt; background: #f4f4f4; padding: 0 3px; }
+.cover { height: 255mm; display: flex; flex-direction: column; justify-content: center; page-break-after: always; }
+.cover .logo { font-size: 54pt; font-weight: 900; color: #e50914; letter-spacing: 2px; }
+.cover .sub { font-size: 16pt; color: #444; margin-top: 2mm; }
+.cover .info { margin-top: 30mm; font-size: 12pt; line-height: 1.8; }
+.cover .bar { height: 6px; width: 60mm; background: #e50914; margin: 8mm 0; }
+.er { page-break-before: always; }
+.er img { width: 100%; border: 1px solid #ddd; }
+.shot { margin: 0 0 6mm; page-break-inside: avoid; }
+.shot img { width: 100%; border: 1px solid #ccc; border-radius: 4px; }
+figcaption { font-size: 9pt; color: #555; margin-top: 1.5mm; }
+.mob { display: flex; gap: 8mm; page-break-inside: avoid; }
+.mob figure { margin: 0; width: 70mm; }
+.mob img { width: 100%; border: 1px solid #ccc; border-radius: 4px; }
+.break { page-break-before: always; }
+</style></head><body>
+<section class="cover">
+  <div class="logo">FLUSSO</div>
+  <div class="sub">Piattaforma di streaming di film e serie TV veri, gratis e legali</div>
+  <div class="bar"></div>
+  <div style="font-size:14pt"><b>Progetto individuale: progettare un database</b><br>Tema B — Piattaforma di streaming</div>
+  <div class="info">Studente: ______________________<br>Classe 5G · Informatica · prof. Buccino<br>A.S. 2026/2027<br>
+  App: https://______.github.io/flusso-streaming/<br>GitHub: https://github.com/______/flusso-streaming</div>
+</section>
+
+<h1>1. Descrizione del tema</h1>
+<p><b>Tema scelto:</b> B. Piattaforma di streaming <b>Classe:</b> 5G · Informatica · prof. Buccino</p>
+<h3>Che cosa è Flusso</h3>
+<p>Flusso è una piattaforma di streaming (tipo Netflix) che offre <b>film e serie TV</b>. Il catalogo è vero: sono film e serie classici di <b>pubblico dominio</b> (più i cortometraggi Creative Commons della Blender Foundation) che si guardano davvero, gratis e legalmente, in streaming dall'<b>Internet Archive</b> (archive.org). Una persona si registra creando un <b>account (utente)</b>, sceglie un <b>piano di abbonamento</b> e paga ogni mese. Dentro lo stesso account si possono creare più <b>profili</b> (per esempio uno per ogni componente della famiglia, anche profili "bambino").</p>
+<p>Ogni profilo può:</p>
+<ul><li>sfogliare il catalogo dei <b>contenuti</b>, filtrandoli per <b>genere</b>;</li><li>vedere chi ha partecipato a un contenuto (attori e registi → <b>persone</b>);</li><li><b>guardare</b> film ed episodi delle serie (ogni riproduzione viene registrata con i secondi guardati);</li><li>creare <b>playlist</b> personali con i contenuti preferiti;</li><li><b>valutare</b> i contenuti con un voto da 1 a 5.</li></ul>
+<h3>Che cosa deve gestire il database</h3>
+<ol><li>Gli <b>account</b> degli utenti e i loro <b>profili</b>.</li><li>I <b>piani</b> offerti (Base, Standard, Premium…) e gli <b>abbonamenti</b> sottoscritti nel tempo.</li><li>I <b>pagamenti</b> mensili di ogni abbonamento, con esito e metodo.</li><li>Il <b>catalogo</b>: ogni contenuto è un <b>film</b> o una <b>serie</b>, con l'indirizzo del suo video e la locandina.</li><li>Gli <b>episodi</b> di ogni serie, organizzati per stagione.</li><li>I <b>generi</b> e le <b>persone</b> (cast e registi) collegati ai contenuti.</li><li>Le <b>riproduzioni</b>: chi ha guardato cosa, quando, per quanto e da quale dispositivo.</li><li>Le <b>playlist</b> dei profili e il loro contenuto ordinato.</li><li>Le <b>valutazioni</b> dei profili sui contenuti.</li></ol>
+<h3>Entità candidate</h3>
+<table><thead><tr><th>#</th><th>Entità</th><th>Descrizione breve</th></tr></thead><tbody><tr><td>1</td><td>UTENTE</td><td>L'account registrato che paga l'abbonamento</td></tr><tr><td>2</td><td>PROFILO</td><td>Profilo personale dentro un account (entità <b>debole</b>)</td></tr><tr><td>3</td><td>PIANO</td><td>Tipo di abbonamento offerto (prezzo, qualità, schermi)</td></tr><tr><td>4</td><td>ABBONAMENTO</td><td>Sottoscrizione di un piano da parte di un utente in un periodo</td></tr><tr><td>5</td><td>PAGAMENTO</td><td>Singolo addebito relativo a un abbonamento</td></tr><tr><td>6</td><td>CONTENUTO</td><td>Elemento del catalogo (superclasse della <b>generalizzazione</b>)</td></tr><tr><td>7</td><td>FILM</td><td>Sottotipo di contenuto</td></tr><tr><td>8</td><td>SERIE</td><td>Sottotipo di contenuto, composta da episodi</td></tr><tr><td>9</td><td>EPISODIO</td><td>Episodio di una serie (stagione, numero, titolo, durata)</td></tr><tr><td>10</td><td>GENERE</td><td>Genere di un contenuto (Horror, Commedia, Fantascienza…)</td></tr><tr><td>11</td><td>PERSONA</td><td>Attore o regista</td></tr><tr><td>12</td><td>PLAYLIST</td><td>Raccolta ordinata di contenuti creata da un profilo</td></tr><tr><td>13</td><td>RIPRODUZIONE</td><td>Visione di un contenuto da parte di un profilo</td></tr></tbody></table>
+<p>Requisiti richiesti e come sono soddisfatti:</p>
+<ul><li><b>Almeno 10 entità</b> → 13 entità.</li><li><b>Almeno 2 relazioni N:M</b> → 4: CLASSIFICATO (contenuto–genere), PARTECIPA (persona–contenuto), CONTIENE (playlist–contenuto), VALUTA (profilo–contenuto).</li><li><b>1 generalizzazione</b> → CONTENUTO ⟶ FILM / SERIE (totale ed esclusiva).</li><li><b>1 entità debole</b> → PROFILO (dipende da UTENTE: è identificato da utente + nome del profilo).</li></ul>
+
+<h1 class="break">2. Entità e attributi</h1>
+<p>Legenda: <b>PK</b> = chiave primaria · <b>PK parz.</b> = chiave parziale (entità debole) · <b>FK</b> = chiave esterna (solo nello schema logico) · <b>Obbl.</b> = obbligatorio (1,1) · <b>Opz.</b> = opzionale (0,1) · <b>Derivato</b> = calcolabile da altri dati.</p>
+<h3>1. UTENTE</h3>
+<p>L'account registrato sulla piattaforma (la persona che paga).</p>
+<table><thead><tr><th>Attributo</th><th>Tipo</th><th>Chiave</th><th>Obbl./Opz.</th><th>Note</th></tr></thead><tbody><tr><td>id_utente</td><td>INT (auto)</td><td><b>PK</b></td><td>Obbl.</td><td></td></tr><tr><td>email</td><td>VARCHAR(100)</td><td>UNIQUE</td><td>Obbl.</td><td>usata per il login</td></tr><tr><td>password_hash</td><td>CHAR(60)</td><td></td><td>Obbl.</td><td>mai salvata in chiaro</td></tr><tr><td>nome</td><td>VARCHAR(50)</td><td></td><td>Obbl.</td><td></td></tr><tr><td>cognome</td><td>VARCHAR(50)</td><td></td><td>Obbl.</td><td></td></tr><tr><td>data_nascita</td><td>DATE</td><td></td><td>Obbl.</td><td>serve per verificare la maggiore età</td></tr><tr><td>paese</td><td>CHAR(2)</td><td></td><td>Obbl.</td><td>codice ISO (IT, FR…)</td></tr><tr><td>telefono</td><td>VARCHAR(20)</td><td></td><td>Opz.</td><td></td></tr><tr><td>data_registrazione</td><td>DATETIME</td><td></td><td>Obbl.</td><td></td></tr></tbody></table>
+<h3>2. PROFILO — <i>entità debole</i></h3>
+<p>Profilo personale dentro un account. Non esiste senza il suo UTENTE: è identificato da <b>id_utente + nome_profilo</b> (due utenti diversi possono avere entrambi un profilo "Marco").</p>
+<table><thead><tr><th>Attributo</th><th>Tipo</th><th>Chiave</th><th>Obbl./Opz.</th><th>Note</th></tr></thead><tbody><tr><td>nome_profilo</td><td>VARCHAR(30)</td><td><b>PK parz.</b></td><td>Obbl.</td><td>unico solo all'interno dell'utente</td></tr><tr><td>avatar</td><td>VARCHAR(30)</td><td></td><td>Opz.</td><td>emoji o immagine</td></tr><tr><td>tipo</td><td>ENUM('standard','bambino')</td><td></td><td>Obbl.</td><td>i profili bambino vedono solo contenuti fino a 12+</td></tr><tr><td>lingua</td><td>CHAR(2)</td><td></td><td>Obbl.</td><td>lingua dell'interfaccia</td></tr><tr><td>pin</td><td>CHAR(4)</td><td></td><td>Opz.</td><td>blocco del profilo</td></tr></tbody></table>
+<h3>3. PIANO</h3>
+<p>Tipo di abbonamento offerto.</p>
+<table><thead><tr><th>Attributo</th><th>Tipo</th><th>Chiave</th><th>Obbl./Opz.</th><th>Note</th></tr></thead><tbody><tr><td>id_piano</td><td>INT</td><td><b>PK</b></td><td>Obbl.</td><td></td></tr><tr><td>nome</td><td>VARCHAR(30)</td><td>UNIQUE</td><td>Obbl.</td><td>Base, Standard, Premium…</td></tr><tr><td>prezzo_mensile</td><td>DECIMAL(5,2)</td><td></td><td>Obbl.</td><td>in euro</td></tr><tr><td>qualita_max</td><td>ENUM('SD','HD','4K')</td><td></td><td>Obbl.</td><td></td></tr><tr><td>schermi_max</td><td>TINYINT</td><td></td><td>Obbl.</td><td>visioni contemporanee</td></tr><tr><td>download</td><td>BOOLEAN</td><td></td><td>Obbl.</td><td>permette il download offline</td></tr><tr><td>pubblicita</td><td>BOOLEAN</td><td></td><td>Obbl.</td><td>piano con pubblicità</td></tr></tbody></table>
+<h3>4. ABBONAMENTO</h3>
+<p>Sottoscrizione di un piano da parte di un utente in un certo periodo. Un utente nel tempo può avere più abbonamenti (es. passa da Base a Premium), ma uno solo attivo.</p>
+<table><thead><tr><th>Attributo</th><th>Tipo</th><th>Chiave</th><th>Obbl./Opz.</th><th>Note</th></tr></thead><tbody><tr><td>id_abbonamento</td><td>INT (auto)</td><td><b>PK</b></td><td>Obbl.</td><td></td></tr><tr><td>data_inizio</td><td>DATE</td><td></td><td>Obbl.</td><td></td></tr><tr><td>data_fine</td><td>DATE</td><td></td><td>Opz.</td><td>vuota finché l'abbonamento è attivo</td></tr><tr><td>stato</td><td>ENUM('attivo','sospeso','cancellato','scaduto')</td><td></td><td>Obbl.</td><td></td></tr><tr><td>rinnovo_auto</td><td>BOOLEAN</td><td></td><td>Obbl.</td><td></td></tr></tbody></table>
+<h3>5. PAGAMENTO</h3>
+<p>Singolo addebito relativo a un abbonamento.</p>
+<table><thead><tr><th>Attributo</th><th>Tipo</th><th>Chiave</th><th>Obbl./Opz.</th><th>Note</th></tr></thead><tbody><tr><td>id_pagamento</td><td>INT (auto)</td><td><b>PK</b></td><td>Obbl.</td><td></td></tr><tr><td>data_ora</td><td>DATETIME</td><td></td><td>Obbl.</td><td></td></tr><tr><td>importo</td><td>DECIMAL(6,2)</td><td></td><td>Obbl.</td><td></td></tr><tr><td>metodo</td><td>ENUM('carta','paypal','giftcard')</td><td></td><td>Obbl.</td><td></td></tr><tr><td>esito</td><td>ENUM('ok','rifiutato','rimborsato')</td><td></td><td>Obbl.</td><td></td></tr><tr><td>codice_transazione</td><td>VARCHAR(40)</td><td>UNIQUE</td><td>Opz.</td><td>assente se il pagamento è rifiutato</td></tr></tbody></table>
+<h3>6. CONTENUTO — <i>superclasse della generalizzazione</i></h3>
+<p>Qualsiasi elemento del catalogo. Generalizzazione <b>totale ed esclusiva</b> (t, e): ogni contenuto è esattamente un FILM o una SERIE.</p>
+<table><thead><tr><th>Attributo</th><th>Tipo</th><th>Chiave</th><th>Obbl./Opz.</th><th>Note</th></tr></thead><tbody><tr><td>id_contenuto</td><td>INT (auto)</td><td><b>PK</b></td><td>Obbl.</td><td></td></tr><tr><td>titolo</td><td>VARCHAR(120)</td><td></td><td>Obbl.</td><td></td></tr><tr><td>anno_uscita</td><td>YEAR</td><td></td><td>Obbl.</td><td></td></tr><tr><td>trama</td><td>TEXT</td><td></td><td>Opz.</td><td></td></tr><tr><td>classificazione_eta</td><td>ENUM('T','7+','12+','14+','18+')</td><td></td><td>Obbl.</td><td></td></tr><tr><td>lingua_originale</td><td>CHAR(2)</td><td></td><td>Obbl.</td><td></td></tr><tr><td>data_aggiunta</td><td>DATE</td><td></td><td>Obbl.</td><td>quando è entrato nel catalogo</td></tr><tr><td>id_archivio</td><td>VARCHAR(120)</td><td></td><td>Obbl.</td><td>identificativo dell'oggetto sull'Internet Archive che contiene il video</td></tr><tr><td>copertina</td><td>VARCHAR(255)</td><td></td><td>Opz.</td><td>URL della locandina (Wikimedia Commons)</td></tr></tbody></table>
+<h4>7. FILM (sottotipo di CONTENUTO)</h4>
+<table><thead><tr><th>Attributo</th><th>Tipo</th><th>Chiave</th><th>Obbl./Opz.</th><th>Note</th></tr></thead><tbody><tr><td>durata_min</td><td>SMALLINT</td><td></td><td>Obbl.</td><td></td></tr><tr><td>paese_produzione</td><td>CHAR(2)</td><td></td><td>Opz.</td><td></td></tr><tr><td>file_video</td><td>VARCHAR(200)</td><td></td><td>Obbl.</td><td>file del film: l'indirizzo è archive.org/download/{id_archivio}/{file_video}</td></tr></tbody></table>
+<h4>8. SERIE (sottotipo di CONTENUTO)</h4>
+<table><thead><tr><th>Attributo</th><th>Tipo</th><th>Chiave</th><th>Obbl./Opz.</th><th>Note</th></tr></thead><tbody><tr><td>stato</td><td>ENUM('in corso','conclusa')</td><td></td><td>Obbl.</td><td></td></tr><tr><td>num_stagioni</td><td>TINYINT</td><td></td><td><b>Derivato</b></td><td>= MAX(n_stagione) degli episodi</td></tr></tbody></table>
+<h3>9. EPISODIO</h3>
+<p>Episodio di una serie. Ha un codice proprio (<code>id_episodio</code>); la coppia (n_stagione, n_episodio) è unica <b>all'interno della stessa serie</b>.</p>
+<p>&gt; Perché non è un'entità debole? SERIE è una figlia della generalizzazione e non ha un identificatore &gt; proprio (lo eredita da CONTENUTO): l'editor buildER non permette di "importare" un identificatore da &gt; un'entità figlia, quindi EPISODIO ha un identificatore interno.</p>
+<table><thead><tr><th>Attributo</th><th>Tipo</th><th>Chiave</th><th>Obbl./Opz.</th><th>Note</th></tr></thead><tbody><tr><td>id_episodio</td><td>INT (auto)</td><td><b>PK</b></td><td>Obbl.</td><td></td></tr><tr><td>n_stagione</td><td>TINYINT</td><td></td><td>Obbl.</td><td>UNIQUE insieme a serie e n_episodio</td></tr><tr><td>n_episodio</td><td>TINYINT</td><td></td><td>Obbl.</td><td></td></tr><tr><td>titolo</td><td>VARCHAR(120)</td><td></td><td>Obbl.</td><td></td></tr><tr><td>durata_min</td><td>SMALLINT</td><td></td><td>Obbl.</td><td></td></tr><tr><td>trama</td><td>TEXT</td><td></td><td>Opz.</td><td></td></tr><tr><td>file_video</td><td>VARCHAR(200)</td><td></td><td>Obbl.</td><td>file dell'episodio dentro l'oggetto id_archivio della serie</td></tr></tbody></table>
+<h3>10. GENERE</h3>
+<table><thead><tr><th>Attributo</th><th>Tipo</th><th>Chiave</th><th>Obbl./Opz.</th><th>Note</th></tr></thead><tbody><tr><td>id_genere</td><td>INT</td><td><b>PK</b></td><td>Obbl.</td><td></td></tr><tr><td>nome</td><td>VARCHAR(40)</td><td>UNIQUE</td><td>Obbl.</td><td></td></tr><tr><td>ambito</td><td>ENUM('narrativa','tecnica')</td><td></td><td>Obbl.</td><td>"Horror" è un genere narrativo, "Animazione" e "Cinema muto" sono tecnici</td></tr></tbody></table>
+<h3>11. PERSONA</h3>
+<p>Attori e registi (persone reali dei film del catalogo).</p>
+<table><thead><tr><th>Attributo</th><th>Tipo</th><th>Chiave</th><th>Obbl./Opz.</th><th>Note</th></tr></thead><tbody><tr><td>id_persona</td><td>INT (auto)</td><td><b>PK</b></td><td>Obbl.</td><td></td></tr><tr><td>nome</td><td>VARCHAR(60)</td><td></td><td>Obbl.</td><td>oppure nome d'arte</td></tr><tr><td>cognome</td><td>VARCHAR(60)</td><td></td><td>Opz.</td><td>assente per i nomi d'arte</td></tr><tr><td>data_nascita</td><td>DATE</td><td></td><td>Opz.</td><td></td></tr><tr><td>nazionalita</td><td>CHAR(2)</td><td></td><td>Opz.</td><td></td></tr></tbody></table>
+<h3>12. PLAYLIST</h3>
+<table><thead><tr><th>Attributo</th><th>Tipo</th><th>Chiave</th><th>Obbl./Opz.</th><th>Note</th></tr></thead><tbody><tr><td>id_playlist</td><td>INT (auto)</td><td><b>PK</b></td><td>Obbl.</td><td></td></tr><tr><td>nome</td><td>VARCHAR(60)</td><td></td><td>Obbl.</td><td></td></tr><tr><td>descrizione</td><td>VARCHAR(255)</td><td></td><td>Opz.</td><td></td></tr><tr><td>pubblica</td><td>BOOLEAN</td><td></td><td>Obbl.</td><td>visibile agli altri profili</td></tr><tr><td>data_creazione</td><td>DATE</td><td></td><td>Obbl.</td><td></td></tr></tbody></table>
+<h3>13. RIPRODUZIONE</h3>
+<p>Ogni volta che un profilo guarda un film o un episodio. L'app la inserisce quando si chiude il player, con i secondi guardati davvero.</p>
+<table><thead><tr><th>Attributo</th><th>Tipo</th><th>Chiave</th><th>Obbl./Opz.</th><th>Note</th></tr></thead><tbody><tr><td>id_riproduzione</td><td>INT (auto)</td><td><b>PK</b></td><td>Obbl.</td><td></td></tr><tr><td>data_ora_inizio</td><td>DATETIME</td><td></td><td>Obbl.</td><td></td></tr><tr><td>secondi_riprodotti</td><td>INT</td><td></td><td>Obbl.</td><td>permette il "riprendi da dove eri rimasto"</td></tr><tr><td>completata</td><td>BOOLEAN</td><td></td><td>Obbl.</td><td></td></tr><tr><td>dispositivo</td><td>ENUM('tv','smartphone','pc','tablet')</td><td></td><td>Obbl.</td><td></td></tr></tbody></table>
+
+<section class="er"><h1>3. Diagramma E/R</h1>
+<p><b>Disposizione a orbite:</b> al centro CONTENUTO, il cuore del catalogo. Il primo anello contiene le sue relazioni dirette, il secondo le
+entità collegate (generi, persone, playlist, riproduzioni, profili e i sottotipi film/serie); più un'entità è lontana dal centro, più è
+lontana dal catalogo (utenti, abbonamenti, piani, pagamenti). Colori: rosso = catalogo, blu = utenti e attività, verde = abbonamenti.</p>
+<p>Notazione: rettangolo = entità; doppio rettangolo = entità debole; rombo = relazione (rosa = N:M, doppio = identificante);
+pallino nero = identificatore; pallino arancione = identificatore parziale; (min,max) = cardinalità. POSSIEDE ha cardinalità (1,N): il massimo di 5 profili per utente è un vincolo esterno.</p>
+<img src="er-diagram.png"></section>
+
+<h1 class="break">4. Relazioni e cardinalità</h1>
+<table><thead><tr><th>Relazione</th><th>Entità coinvolte</th><th>Cardinalità</th><th>Tipo</th><th>Attributi</th><th>Significato</th></tr></thead><tbody><tr><td>POSSIEDE</td><td>UTENTE (1,N) — PROFILO (1,1)</td><td>1:N</td><td><b>identificante</b></td><td>—</td><td>un utente ha almeno 1 profilo (massimo 5, vincolo esterno); il profilo appartiene a un solo utente</td></tr><tr><td>SOTTOSCRIVE</td><td>UTENTE (0,N) — ABBONAMENTO (1,1)</td><td>1:N</td><td></td><td>—</td><td>storico degli abbonamenti dell'utente</td></tr><tr><td>RIF_PIANO</td><td>PIANO (0,N) — ABBONAMENTO (1,1)</td><td>1:N</td><td></td><td>—</td><td>ogni abbonamento è di un piano</td></tr><tr><td>SALDATO_DA</td><td>ABBONAMENTO (0,N) — PAGAMENTO (1,1)</td><td>1:N</td><td></td><td>—</td><td>i pagamenti mensili</td></tr><tr><td>COMPOSTA_DA</td><td>SERIE (1,N) — EPISODIO (1,1)</td><td>1:N</td><td></td><td>—</td><td>episodi della serie</td></tr><tr><td>CLASSIFICATO</td><td>CONTENUTO (1,N) — GENERE (0,N)</td><td><b>N:M</b></td><td></td><td>—</td><td>un contenuto ha uno o più generi</td></tr><tr><td>PARTECIPA</td><td>PERSONA (1,N) — CONTENUTO (0,N)</td><td><b>N:M</b></td><td></td><td>ruolo, personaggio (opz.)</td><td>cast e regia</td></tr><tr><td>CONTIENE</td><td>PLAYLIST (0,N) — CONTENUTO (0,N)</td><td><b>N:M</b></td><td></td><td>posizione, data_aggiunta</td><td>contenuti in playlist, in ordine</td></tr><tr><td>VALUTA</td><td>PROFILO (0,N) — CONTENUTO (0,N)</td><td><b>N:M</b></td><td></td><td>voto (1–5), data</td><td>recensioni a stelle</td></tr><tr><td>CREA</td><td>PROFILO (0,N) — PLAYLIST (1,1)</td><td>1:N</td><td></td><td>—</td><td>il profilo proprietario</td></tr><tr><td>EFFETTUA</td><td>PROFILO (0,N) — RIPRODUZIONE (1,1)</td><td>1:N</td><td></td><td>—</td><td>chi ha riprodotto</td></tr><tr><td>RIPRODUCE</td><td>CONTENUTO (0,N) — RIPRODUZIONE (1,1)</td><td>1:N</td><td></td><td>—</td><td>cosa è stato riprodotto</td></tr><tr><td>RIF_EPISODIO</td><td>EPISODIO (0,N) — RIPRODUZIONE (0,1)</td><td>1:N</td><td></td><td>—</td><td>solo se il contenuto è una serie</td></tr></tbody></table>
+<h3>Generalizzazione</h3>
+<p>CONTENUTO ⟶ { FILM, SERIE } — <b>totale</b> (non esistono contenuti "generici") ed <b>esclusiva</b> (un contenuto non può essere sia film sia serie).</p>
+<p><b>Ristrutturazione scelta</b> (per lo schema logico): <i>accorpamento delle figlie nel padre è scartato</i> perché FILM e SERIE hanno attributi diversi; si mantengono <b>due tabelle figlie collegate al padre</b> con la stessa chiave (<code>id_contenuto</code> è PK e FK). Così le relazioni CLASSIFICATO, PARTECIPA, CONTIENE, VALUTA e RIPRODUCE restano collegate a un'unica tabella CONTENUTO.</p>
+<h3>Vincoli che il diagramma non esprime</h3>
+<ol><li>Un utente ha <b>al massimo un abbonamento con stato = 'attivo'</b>.</li><li>RIF_EPISODIO è presente <b>solo se</b> il contenuto riprodotto è una SERIE, e l'episodio deve appartenere a quella serie.</li><li>Un profilo con tipo = 'bambino' non può riprodurre contenuti con classificazione 14+ o 18+.</li><li>In CONTIENE la coppia (playlist, posizione) è unica.</li><li>VALUTA.voto è compreso tra 1 e 5.</li><li>Un utente ha al massimo 5 profili.</li><li>Le riproduzioni contemporanee di un utente non superano PIANO.schermi_max.</li></ol>
+<h2>Schema logico (sintesi)</h2>
+<p>Dal diagramma si ottengono 17 tabelle (13 entità + 4 relazioni N:M). Le relazioni 1:N diventano chiavi esterne nella tabella
+dal lato N; le entità deboli prendono la chiave del proprietario; le N:M diventano tabelle con chiave composta. Lo schema completo
+in SQL è nel file <code>docs/schema.sql</code>.</p>
+<table><thead><tr><th>Tabella</th><th>Chiave primaria</th><th>Chiavi esterne</th></tr></thead><tbody>
+<tr><td>utente</td><td>id_utente</td><td>—</td></tr>
+<tr><td>profilo</td><td>id_utente, nome_profilo</td><td>id_utente → utente</td></tr>
+<tr><td>piano</td><td>id_piano</td><td>—</td></tr>
+<tr><td>abbonamento</td><td>id_abbonamento</td><td>id_utente → utente, id_piano → piano</td></tr>
+<tr><td>pagamento</td><td>id_pagamento</td><td>id_abbonamento → abbonamento</td></tr>
+<tr><td>contenuto</td><td>id_contenuto</td><td>— (attributo discriminatore <i>tipo</i>)</td></tr>
+<tr><td>film / serie</td><td>id_contenuto</td><td>id_contenuto → contenuto</td></tr>
+<tr><td>episodio</td><td>id_episodio</td><td>id_serie → serie (UNIQUE id_serie, n_stagione, n_episodio)</td></tr>
+<tr><td>genere</td><td>id_genere</td><td>—</td></tr>
+<tr><td>persona</td><td>id_persona</td><td>—</td></tr>
+<tr><td>playlist</td><td>id_playlist</td><td>(id_utente, nome_profilo) → profilo</td></tr>
+<tr><td>riproduzione</td><td>id_riproduzione</td><td>(id_utente, nome_profilo) → profilo, id_contenuto → contenuto, id_episodio → episodio</td></tr>
+<tr><td>classificato</td><td>id_contenuto, id_genere</td><td>→ contenuto, → genere</td></tr>
+<tr><td>partecipa</td><td>id_persona, id_contenuto, ruolo</td><td>→ persona, → contenuto</td></tr>
+<tr><td>contiene</td><td>id_playlist, id_contenuto</td><td>→ playlist, → contenuto</td></tr>
+<tr><td>valuta</td><td>id_utente, nome_profilo, id_contenuto</td><td>→ profilo, → contenuto</td></tr>
+</tbody></table>
+
+<h1 class="break">5. L'app PWA</h1>
+<p>L'app è scritta in HTML, CSS e JavaScript senza librerie. I dati sono nel file <code>js/data.js</code>: <b>un array per ogni tabella</b>
+dello schema logico, collegati tramite le chiavi esterne. Le pagine uniscono le tabelle come farebbe una <code>JOIN</code> (per esempio la
+media dei voti è calcolata dalla tabella <i>valuta</i>). Le azioni dell'utente (riproduzioni, voti, playlist) aggiungono righe salvate nel browser.</p>
+<p>È una <b>PWA</b>: il file <code>manifest.webmanifest</code> la rende installabile (nome, icone, colori) e il <i>service worker</i> <code>sw.js</code>
+salva i file in cache per farla funzionare anche offline. È pubblicata gratuitamente con GitHub Pages.</p>
+<p><b>Video veri, gratis e legali.</b> Il catalogo è formato da 17 film e 3 serie (30 episodi) di <b>pubblico dominio</b>, più i
+cortometraggi della Blender Foundation con licenza Creative Commons. I video si guardano davvero in streaming dall'<b>Internet Archive</b>
+(archive.org), un archivio digitale senza scopo di lucro che non richiede account né chiavi. Il database non contiene i video ma
+<b>dove trovarli</b>: l'attributo <code>id_archivio</code> di CONTENUTO e <code>file_video</code> di FILM ed EPISODIO formano l'indirizzo
+<code>https://archive.org/download/{id_archivio}/{file_video}</code>. Quando si chiude il player viene inserita una riga in RIPRODUZIONE
+con i <b>secondi guardati davvero</b>, che servono per "Continua a guardare" e per il pulsante <i>Riprendi</i>. Le locandine (attributo
+<code>copertina</code>) vengono da Wikimedia Commons; se una non si carica resta una copertina generata (<code>js/arte.js</code>).
+Le "Scene" di ogni film sono le miniature che l'Internet Archive ricava dal video, lette con la sua API pubblica.</p>
+<p><b>Animazioni:</b> intro all'apertura, skeleton durante il caricamento, banner con dissolvenza tra i titoli, caroselli con frecce, card che si
+espande in un'anteprima al passaggio del mouse, transizioni tra le pagine con la card che si ingrandisce nella locandina della scheda, comparsa
+degli elementi durante lo scroll, barra in alto che si riempie scorrendo. Si animano solo <i>transform</i> e <i>opacity</i> (60 fps); chi attiva
+"riduci movimento" nel sistema le vede disattivate.</p>
+<h2>Il motore SQL (SQL Lab)</h2>
+<p>Il file <code>js/sql.js</code> è un piccolo motore SQL scritto da zero, senza librerie, in tre fasi: il <b>tokenizer</b> divide la query
+in parole (parole chiave, nomi, numeri, stringhe, operatori); il <b>parser</b> costruisce l'albero della query rispettando la precedenza
+degli operatori; l'<b>esecutore</b> la applica alle tabelle nell'ordine logico dell'SQL: FROM e JOIN (cicli annidati), WHERE, GROUP BY,
+HAVING, SELECT, DISTINCT, ORDER BY, LIMIT. Supporta INNER e LEFT JOIN, aggregazioni (COUNT, SUM, AVG, MIN, MAX), subquery IN,
+EXISTS e scalari anche correlate, CASE, LIKE, BETWEEN e la logica a tre valori con NULL. Gli errori sono spiegati in italiano.</p>
+<p>La pagina <b>SQL Lab</b> ha 14 query d'esempio commentate e lavora sui dati vivi dell'app; nella pagina <b>Statistiche</b> ogni
+numero e ogni grafico è il risultato di una query, che si può aprire e modificare.</p>
+<p>Il diagramma E/R è anche nell'editor <b>buildER</b>: il file <code>docs/flusso-orbite.erschema</code> (Importa schema) contiene la stessa disposizione a orbite.</p>
+<h2>Schermate</h2>
+<figure class="shot"><img src="screenshot/01-chi-guarda.png"><figcaption>Scelta del profilo: i profili sono entità deboli dell&#x27;UTENTE.</figcaption></figure><figure class="shot"><img src="screenshot/02-home.png"><figcaption>Home: catalogo, &quot;Continua a guardare&quot; (RIPRODUZIONE non completate), novità e più votati (media di VALUTA).</figcaption></figure><figure class="shot"><img src="screenshot/03-dettaglio-serie.png"><figcaption>Dettaglio di una SERIE: generi (CLASSIFICATO), episodi divisi per stagione (EPISODIO, relazione COMPOSTA_DA) con un fotogramma vero di ognuno, voto (VALUTA).</figcaption></figure><figure class="shot"><img src="screenshot/04-dettaglio-film.png"><figcaption>Dettaglio di un FILM: locandina vera, persone e ruoli (PARTECIPA) e le Scene, fotogrammi veri che fanno partire il video da quel punto.</figcaption></figure><figure class="shot"><img src="screenshot/05-ricerca.png"><figcaption>Ricerca per titolo, persona o episodio con filtri per tipo, genere, anno ed età.</figcaption></figure><figure class="shot"><img src="screenshot/06-playlist.png"><figcaption>Playlist: relazione CONTIENE con gli attributi posizione e data_aggiunta.</figcaption></figure><figure class="shot"><img src="screenshot/07-account.png"><figcaption>Account: UTENTE, PROFILI, ABBONAMENTO attivo, storico e PAGAMENTI.</figcaption></figure><figure class="shot"><img src="screenshot/10-sql-lab.png"><figcaption>SQL Lab: editor con sintassi colorata, query d&#x27;esempio, schema delle tabelle e risultato eseguito dal motore SQL di Flusso.</figcaption></figure><figure class="shot"><img src="screenshot/11-statistiche.png"><figcaption>Statistiche: numeri chiave e grafici; ogni grafico è una query SQL.</figcaption></figure><figure class="shot"><img src="screenshot/08-database.png"><figcaption>Pagina Database: ogni tabella dello schema logico con PK e FK.</figcaption></figure><figure class="shot"><img src="screenshot/09-er.png"><figcaption>Pagina E/R dentro l&#x27;app.</figcaption></figure>
+</body></html>

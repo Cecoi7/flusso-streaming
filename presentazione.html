@@ -1,0 +1,534 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Flusso · Presentazione</title>
+<meta name="description" content="Presentazione parlata del progetto di database Flusso (classe 5G).">
+<meta name="theme-color" content="#141414">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<style>
+:root { --bg:#141414; --bg2:#1c1c1c; --card:#262626; --linea:#333; --testo:#fff; --muted:#a3a3a3; --acc:#e50914; --ok:#46d369; --blu:#54b9c5; --ease:cubic-bezier(.2,.8,.2,1); color-scheme: dark; }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--bg); color: var(--testo); font: 16px/1.5 "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif; overflow: hidden; }
+a { color: inherit; }
+button { font: inherit; color: inherit; }
+
+/* barra superiore */
+.barra { position: fixed; inset: 0 0 auto 0; height: 60px; display: flex; align-items: center; gap: 14px; padding: 0 clamp(14px, 3vw, 40px); z-index: 10; background: linear-gradient(180deg, rgba(0,0,0,.85), transparent); }
+.logo { color: var(--acc); font-weight: 900; font-size: 24px; letter-spacing: .06em; text-decoration: none; }
+.logo small { color: #ccc; font-weight: 600; font-size: 13px; letter-spacing: .1em; margin-left: 10px; }
+.contatore { margin-left: auto; color: #ccc; font-size: 14px; font-variant-numeric: tabular-nums; }
+.progresso { position: fixed; top: 0; left: 0; height: 3px; background: var(--acc); width: 100%; transform-origin: 0 0; transform: scaleX(0); transition: transform .5s var(--ease); z-index: 11; }
+
+/* slide */
+.palco { position: fixed; inset: 0; }
+.slide { position: absolute; inset: 0; padding: 84px clamp(18px, 6vw, 90px) 110px; display: flex; flex-direction: column; justify-content: center; overflow-y: auto;
+  opacity: 0; visibility: hidden; transform: translateX(40px); transition: opacity .55s var(--ease), transform .55s var(--ease), visibility 0s .55s; }
+.slide.attiva { opacity: 1; visibility: visible; transform: none; transition: opacity .55s var(--ease), transform .55s var(--ease), visibility 0s; }
+.slide.prima { transform: translateX(-40px); }
+.slide > * { max-width: 1200px; width: 100%; margin-left: auto; margin-right: auto; }
+.slide.attiva .entra { animation: entra .7s var(--ease) both; }
+.slide.attiva .entra:nth-child(2) { animation-delay: .08s; } .slide.attiva .entra:nth-child(3) { animation-delay: .16s; }
+.slide.attiva .entra:nth-child(4) { animation-delay: .24s; } .slide.attiva .entra:nth-child(n+5) { animation-delay: .32s; }
+@keyframes entra { from { opacity: 0; transform: translateY(18px); } }
+.kicker { color: var(--acc); font-weight: 800; letter-spacing: .25em; font-size: 13px; text-transform: uppercase; }
+h1 { font-size: clamp(40px, 7vw, 92px); line-height: 1; margin: 10px 0 18px; font-weight: 900; letter-spacing: -.02em; }
+h2 { font-size: clamp(28px, 4vw, 52px); line-height: 1.08; margin: 8px 0 18px; font-weight: 900; }
+.lead { font-size: clamp(17px, 1.6vw, 22px); color: #ddd; padding-right: max(0px, calc(100% - 820px)); }
+.muted { color: var(--muted); }
+
+/* copertina */
+.copertina { background: radial-gradient(70% 90% at 85% 15%, rgba(229,9,20,.35), transparent 60%), radial-gradient(60% 80% at 10% 100%, rgba(84,185,197,.15), transparent 60%); }
+.copertina h1 span { color: var(--acc); }
+.chip-riga { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+.chip { padding: 7px 14px; border-radius: 999px; background: var(--card); font-weight: 600; font-size: 14px; }
+
+/* griglie */
+.griglia { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; }
+.carta { background: var(--bg2); border-radius: 10px; padding: 18px; border-top: 3px solid var(--acc); }
+.carta b { font-size: 18px; display: block; margin-bottom: 4px; }
+.carta small { color: var(--muted); }
+.carta .big { font-size: 46px; font-weight: 900; line-height: 1; display: block; }
+.carta.ok { border-top-color: var(--ok); }
+.carta.ok .big::after { content: " ✓"; color: var(--ok); font-size: 28px; }
+
+/* entità cliccabili */
+.ent-layout { display: grid; grid-template-columns: 1.3fr 1fr; gap: 18px; align-items: start; }
+.ent-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+.ent { border: 2px solid transparent; background: var(--bg2); border-radius: 8px; padding: 12px; text-align: left; cursor: pointer; transition: transform .15s var(--ease), border-color .15s, background-color .15s; }
+.ent:hover { transform: translateY(-2px); }
+.ent.on { border-color: var(--acc); background: #2a1416; }
+.ent b { display: block; font-size: 14px; letter-spacing: .04em; }
+.ent small { color: var(--muted); font-size: 12px; }
+.ent.cat { box-shadow: inset 4px 0 0 #e50914; } .ent.ute { box-shadow: inset 4px 0 0 #3b82f6; } .ent.abb { box-shadow: inset 4px 0 0 #22c55e; }
+.dettaglio { background: var(--bg2); border-radius: 10px; padding: 20px; min-height: 300px; }
+.dettaglio h3 { margin: 0 0 4px; font-size: 26px; }
+.attr { list-style: none; padding: 0; margin: 14px 0 0; display: grid; gap: 6px; }
+.attr li { display: flex; align-items: center; gap: 10px; font-size: 15px; animation: entra .4s var(--ease) both; }
+.attr i { width: 12px; height: 12px; border-radius: 50%; border: 2px solid #aaa; flex: none; }
+.attr li.pk i { background: #fff; border-color: #fff; } .attr li.pk { font-weight: 700; text-decoration: underline; }
+.attr li.ppk i { background: #f59e0b; border-color: #f59e0b; } .attr li.ppk { font-weight: 700; }
+.attr em { color: var(--muted); font-size: 12px; font-style: normal; }
+
+/* relazioni */
+.rel-layout { display: grid; grid-template-columns: 1fr 1.2fr; gap: 18px; align-items: start; }
+.rel-lista { display: grid; gap: 6px; }
+.rel { display: flex; justify-content: space-between; gap: 10px; background: var(--bg2); border: 2px solid transparent; border-radius: 8px; padding: 10px 14px; cursor: pointer; text-align: left; transition: border-color .15s, transform .15s var(--ease); }
+.rel:hover { transform: translateX(3px); }
+.rel.on { border-color: var(--acc); }
+.rel small { color: var(--muted); }
+.tag-nm { color: #ff6b72; font-weight: 800; font-size: 12px; }
+.rel-vista { background: var(--bg2); border-radius: 10px; padding: 24px; }
+.rel-schema { display: flex; align-items: center; justify-content: center; gap: 0; margin: 10px 0 18px; flex-wrap: wrap; }
+.e-box { padding: 14px 18px; border: 2px solid #e5e7eb; border-radius: 4px; font-weight: 800; letter-spacing: .04em; background: #1f1f1f; }
+.r-dia { width: 160px; height: 84px; display: grid; place-items: center; position: relative; isolation: isolate; font-weight: 800; font-size: 13px; color: #ffb3b8; }
+.r-dia::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--acc); clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); }
+.r-dia::after { content: ""; position: absolute; inset: 2px 3px; z-index: -1; background: #2a1416; clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); }
+.linea { height: 2px; width: clamp(24px, 4vw, 60px); background: #888; position: relative; }
+.linea span { position: absolute; top: -24px; left: 50%; transform: translateX(-50%); font-weight: 800; color: var(--blu); font-size: 14px; white-space: nowrap; }
+.rel-vista p { font-size: 17px; color: #ddd; margin: 0 0 8px; }
+
+/* schema */
+.schema-box { position: relative; background: #fff; border-radius: 10px; height: min(62vh, 640px); overflow: hidden; cursor: zoom-in; }
+.schema-box img { position: absolute; left: 50%; top: 50%; height: 100%; transform: translate(-50%, -50%) scale(1); transition: transform .6s var(--ease); }
+.schema-box.zoom { cursor: zoom-out; }
+.schema-legenda { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 12px; color: #ccc; font-size: 14px; }
+.schema-legenda span::before { content: ""; display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; background: var(--c); }
+
+/* concetti */
+.due { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.concetto { background: var(--bg2); border-radius: 12px; padding: 22px; }
+.concetto h3 { margin: 0 0 8px; font-size: 22px; }
+.concetto p { margin: 0 0 10px; color: #ddd; }
+.mini-schema { background: #fff; border-radius: 8px; padding: 12px; margin-top: 10px; }
+.mini-schema svg { width: 100%; height: auto; display: block; }
+
+/* app */
+.app-layout { display: grid; grid-template-columns: 1.5fr 1fr; gap: 20px; align-items: center; }
+.galleria { position: relative; aspect-ratio: 1366 / 860; border-radius: 10px; overflow: hidden; background: #000; box-shadow: 0 20px 60px rgba(0,0,0,.6); }
+.galleria img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .7s ease; }
+.galleria img.on { opacity: 1; }
+.punti-gal { display: flex; gap: 6px; margin-top: 10px; justify-content: center; }
+.punti-gal button { width: 26px; height: 4px; border: 0; background: #555; cursor: pointer; padding: 0; }
+.punti-gal button.on { background: #fff; }
+.funzioni { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
+.funzioni li { background: var(--bg2); border-radius: 8px; padding: 12px 14px; }
+.funzioni b { display: block; }
+.funzioni small { color: var(--muted); }
+
+/* domande */
+.domande { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; }
+.domanda { perspective: 1000px; height: 190px; cursor: pointer; border: 0; background: none; padding: 0; text-align: left; }
+.domanda .faccia { position: absolute; inset: 0; border-radius: 10px; padding: 18px; backface-visibility: hidden; transition: transform .6s var(--ease); display: flex; flex-direction: column; justify-content: center; }
+.domanda .fronte { background: var(--bg2); border-left: 4px solid var(--acc); font-weight: 700; font-size: 18px; }
+.domanda .fronte small { color: var(--muted); font-weight: 400; font-size: 13px; margin-top: 10px; }
+.domanda .retro { background: #2a1416; transform: rotateY(180deg); font-size: 15px; color: #eee; overflow: auto; }
+.domanda.girata .fronte { transform: rotateY(-180deg); }
+.domanda.girata .retro { transform: rotateY(0); }
+.domanda > div { position: relative; height: 100%; transform-style: preserve-3d; }
+
+.fine { text-align: center; align-items: center; }
+.fine h1 span { color: var(--acc); }
+.bottoni-fine { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-top: 18px; }
+.btn { display: inline-flex; align-items: center; gap: 8px; padding: 12px 24px; border-radius: 4px; font-weight: 800; text-decoration: none; border: 0; cursor: pointer; transition: transform .15s var(--ease), background-color .15s; }
+.btn:active { transform: scale(.96); }
+.btn.bianco { background: #fff; color: #000; } .btn.grigio { background: rgba(109,109,110,.7); color: #fff; }
+
+/* comandi in basso */
+.comandi { position: fixed; left: 50%; bottom: max(18px, env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 10; display: flex; gap: 6px; align-items: center; background: rgba(28,28,28,.92); border: 1px solid #333; padding: 6px; border-radius: 999px; box-shadow: 0 10px 30px rgba(0,0,0,.5); }
+.comandi button { width: 44px; height: 44px; border-radius: 50%; border: 0; background: transparent; cursor: pointer; font-size: 18px; display: grid; place-items: center; transition: background-color .15s, transform .15s var(--ease); }
+.comandi button:hover { background: #333; }
+.comandi button:active { transform: scale(.9); }
+.comandi button.on { background: var(--acc); }
+.comandi .sep { width: 1px; height: 26px; background: #444; margin: 0 2px; }
+.sottotitoli { position: fixed; left: 50%; bottom: 90px; transform: translateX(-50%) translateY(10px); max-width: min(900px, calc(100% - 32px)); background: rgba(0,0,0,.82); padding: 10px 18px; border-radius: 6px; font-size: 17px; text-align: center; opacity: 0; transition: opacity .3s, transform .3s var(--ease); pointer-events: none; z-index: 9; }
+.sottotitoli.on { opacity: 1; transform: translateX(-50%); }
+.onda { display: none; gap: 3px; align-items: center; height: 18px; margin-left: 6px; }
+.parla .onda { display: inline-flex; }
+.onda i { width: 3px; height: 100%; background: var(--acc); border-radius: 2px; animation: onda 1s ease-in-out infinite; transform-origin: center; }
+.onda i:nth-child(2) { animation-delay: .15s; } .onda i:nth-child(3) { animation-delay: .3s; } .onda i:nth-child(4) { animation-delay: .45s; }
+@keyframes onda { 0%, 100% { transform: scaleY(.3); } 50% { transform: scaleY(1); } }
+
+@media (max-width: 860px) {
+  .ent-layout, .rel-layout, .due, .app-layout { grid-template-columns: 1fr; }
+  .slide { justify-content: flex-start; padding-top: 76px; }
+  .dettaglio { min-height: 0; }
+  .r-dia { width: 120px; }
+  .sottotitoli { bottom: 84px; font-size: 15px; }
+  .logo small { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition-duration: .01ms !important; }
+}
+</style>
+</head>
+<body>
+<div class="progresso" id="progresso"></div>
+<header class="barra">
+  <a class="logo" href="index.html">FLUSSO<small>PRESENTAZIONE DEL PROGETTO</small></a>
+  <span class="contatore" id="contatore">1 / 12</span>
+</header>
+
+<main class="palco" id="palco">
+
+<!-- 1 -->
+<section class="slide copertina" data-titolo="Flusso" data-voce="Ciao! Questo è Flusso, il mio progetto di database per la classe quinta G. È una piattaforma di streaming di film e serie TV classici, che si guardano davvero, gratis e legalmente, dall'Internet Archive. Ho progettato il database con il modello entità relazioni, e poi ho costruito un'app installabile che usa quei dati. In questa presentazione ti racconto come è fatto.">
+  <div class="kicker entra">Progetto individuale · Informatica · 5G</div>
+  <h1 class="entra">Flu<span>sso</span></h1>
+  <p class="lead entra">Una piattaforma di streaming di <b>film e serie TV veri</b>, di pubblico dominio, in streaming gratuito dall'Internet Archive. Prima ho progettato il database con il modello E/R, poi ho costruito un'app PWA che usa quei dati.</p>
+  <div class="chip-riga entra"><span class="chip">Tema B · Streaming</span><span class="chip">13 entità</span><span class="chip">4 relazioni N:M</span><span class="chip">App PWA</span></div>
+</section>
+
+<!-- 2 -->
+<section class="slide" data-titolo="Il tema" data-voce="Che cosa deve gestire il database? Gli utenti che si registrano e pagano un abbonamento. Dentro ogni account ci sono più profili, come in famiglia. Poi il catalogo: film e serie con i loro episodi, con generi e persone del cast, e per ognuno l'indirizzo del video. Infine quello che fanno i profili: guardano, e ogni riproduzione viene registrata, creano playlist e danno un voto da uno a cinque.">
+  <div class="kicker entra">1 · Il tema</div>
+  <h2 class="entra">Che cosa gestisce il database</h2>
+  <div class="griglia entra">
+    <div class="carta"><b>👤 Utenti e profili</b><small>Un account che paga, con fino a 5 profili (anche per bambini).</small></div>
+    <div class="carta"><b>💳 Abbonamenti</b><small>Piani Base, Standard, Premium; storico degli abbonamenti e pagamenti mensili.</small></div>
+    <div class="carta"><b>🎬 Catalogo</b><small>Film e serie con episodi, generi, persone e l'indirizzo del video vero.</small></div>
+    <div class="carta"><b>▶ Attività</b><small>Riproduzioni (chi, cosa, quando, quanto, da quale dispositivo), playlist e voti.</small></div>
+  </div>
+</section>
+
+<!-- 3 -->
+<section class="slide" data-titolo="Entità e attributi" data-voce="Queste sono le quattordici entità. Toccandone una vedi i suoi attributi. Il pallino pieno indica l'identificatore, cioè la chiave primaria. Gli attributi con zero uno sono opzionali. I colori indicano tre aree: rosso il catalogo, blu gli utenti e le loro attività, verde gli abbonamenti.">
+  <div class="kicker entra">2 · Entità e attributi</div>
+  <h2 class="entra">13 entità — tocca per vedere gli attributi</h2>
+  <div class="ent-layout entra">
+    <div class="ent-grid" id="entGrid"></div>
+    <div class="dettaglio" id="entDett"></div>
+  </div>
+</section>
+
+<!-- 4 -->
+<section class="slide" data-titolo="Requisiti" data-voce="La consegna chiedeva almeno dieci entità, due relazioni molti a molti, una generalizzazione e un'entità debole. Flusso li supera tutti: tredici entità, quattro relazioni molti a molti, la generalizzazione del contenuto in film e serie, e il profilo come entità debole.">
+  <div class="kicker entra">3 · Requisiti della consegna</div>
+  <h2 class="entra">Tutti i requisiti sono rispettati</h2>
+  <div class="griglia entra">
+    <div class="carta ok"><span class="big">13</span><b>entità</b><small>richieste almeno 10</small></div>
+    <div class="carta ok"><span class="big">4</span><b>relazioni N:M</b><small>richieste almeno 2: CLASSIFICATO, PARTECIPA, CONTIENE, VALUTA</small></div>
+    <div class="carta ok"><span class="big">1</span><b>generalizzazione</b><small>CONTENUTO → FILM, SERIE (totale ed esclusiva)</small></div>
+    <div class="carta ok"><span class="big">1</span><b>entità debole</b><small>PROFILO, identificato da utente + nome del profilo</small></div>
+  </div>
+</section>
+
+<!-- 5 -->
+<section class="slide" data-titolo="Lo schema E/R" data-voce="Ecco lo schema entità relazioni, disposto a orbite. Al centro c'è CONTENUTO, il cuore del catalogo. Sul primo anello ci sono le sue relazioni dirette, sul secondo le entità collegate, come generi, persone e playlist. Più ci si allontana dal centro, più l'entità è lontana dal catalogo: utenti, abbonamenti, piani e pagamenti. Tocca lo schema per ingrandirlo.">
+  <div class="kicker entra">4 · Lo schema E/R</div>
+  <h2 class="entra">Disposto a orbite, con CONTENUTO al centro</h2>
+  <div class="schema-box entra" id="schemaBox" title="Tocca per ingrandire"><img src="docs/er-diagram.svg" alt="Schema E/R di Flusso a orbite"></div>
+  <div class="schema-legenda entra"><span style="--c:#c1121f">Catalogo</span><span style="--c:#1d4ed8">Utenti e attività</span><span style="--c:#15803d">Abbonamenti</span><span style="--c:#fff1f2">Relazione N:M</span></div>
+</section>
+
+<!-- 6 -->
+<section class="slide" data-titolo="Relazioni e cardinalità" data-voce="Le relazioni collegano le entità. Le cardinalità dicono quante volte un'entità partecipa: per esempio un profilo può creare da zero a N playlist, ma ogni playlist appartiene a un solo profilo. Le relazioni molti a molti, come VALUTA, diventano nel database delle tabelle a parte, con i loro attributi, come il voto. Tocca una relazione per vederla spiegata.">
+  <div class="kicker entra">5 · Relazioni e cardinalità</div>
+  <h2 class="entra">Tocca una relazione</h2>
+  <div class="rel-layout entra">
+    <div class="rel-lista" id="relLista"></div>
+    <div class="rel-vista" id="relVista"></div>
+  </div>
+</section>
+
+<!-- 7 -->
+<section class="slide" data-titolo="Generalizzazione ed entità debole" data-voce="Due concetti importanti. La generalizzazione: ogni contenuto è o un film o una serie. È totale, perché non esistono contenuti generici, ed esclusiva, perché un contenuto non può essere due cose insieme. Gli attributi comuni stanno nel padre, quelli specifici nei figli. L'entità debole è il profilo: da solo non basta a identificarsi, perché due account diversi possono avere entrambi un profilo Marco. Quindi la sua chiave è l'utente più il nome del profilo.">
+  <div class="kicker entra">6 · Due concetti chiave</div>
+  <h2 class="entra">Generalizzazione ed entità debole</h2>
+  <div class="due entra">
+    <div class="concetto"><h3>Generalizzazione (t, e)</h3>
+      <p>Ogni CONTENUTO è <b>esattamente uno</b> fra FILM e SERIE: <b>totale</b> (non esistono contenuti "generici") ed <b>esclusiva</b> (non può essere due cose insieme).</p>
+      <p class="muted">Attributi comuni nel padre (titolo, anno…), specifici nelle figlie (durata_min e file_video del film, stato della serie).</p>
+      <div class="mini-schema"><svg viewBox="0 0 420 170" font-family="Segoe UI, Arial" font-size="14" font-weight="700">
+        <rect x="150" y="8" width="120" height="40" rx="3" fill="#fde8e9" stroke="#c1121f" stroke-width="2.5"/><text x="210" y="33" text-anchor="middle" fill="#c1121f">CONTENUTO</text>
+        <path d="M210 52 L210 92 M110 92 L310 92 M110 92 L110 118 M310 92 L310 118" stroke="#c1121f" stroke-width="2.5" fill="none"/>
+        <polygon points="210,50 201,66 219,66" fill="#c1121f"/><text x="225" y="80" fill="#c1121f" font-size="13">(t, e)</text>
+        <g fill="#fde8e9" stroke="#c1121f" stroke-width="2.5"><rect x="60" y="118" width="100" height="40" rx="3"/><rect x="260" y="118" width="100" height="40" rx="3"/></g>
+        <g fill="#c1121f" text-anchor="middle"><text x="110" y="143">FILM</text><text x="310" y="143">SERIE</text></g>
+      </svg></div>
+    </div>
+    <div class="concetto"><h3>Entità debole: PROFILO</h3>
+      <p>Due account diversi possono avere entrambi un profilo "Marco": il nome da solo <b>non basta</b> a identificarlo.</p>
+      <p class="muted">La chiave è <b>id_utente + nome_profilo</b>: il profilo "prende in prestito" l'identificatore dell'UTENTE tramite la relazione identificante POSSIEDE.</p>
+      <div class="mini-schema"><svg viewBox="0 0 420 170" font-family="Segoe UI, Arial" font-size="14" font-weight="700">
+        <rect x="10" y="62" width="110" height="44" rx="3" fill="#e7f0fe" stroke="#1d4ed8" stroke-width="2.5"/><text x="65" y="89" text-anchor="middle" fill="#1d4ed8">UTENTE</text>
+        <polygon points="150,84 210,52 270,84 210,116" fill="#fff" stroke="#7f1d1d" stroke-width="2.5"/><polygon points="162,84 210,59 258,84 210,109" fill="none" stroke="#7f1d1d" stroke-width="2"/>
+        <text x="210" y="89" text-anchor="middle" fill="#7f1d1d" font-size="12">POSSIEDE</text>
+        <rect x="295" y="56" width="118" height="56" rx="3" fill="#e7f0fe" stroke="#1d4ed8" stroke-width="2.5"/><rect x="301" y="62" width="106" height="44" rx="2" fill="none" stroke="#1d4ed8" stroke-width="2"/>
+        <text x="354" y="89" text-anchor="middle" fill="#1d4ed8">PROFILO</text>
+        <path d="M120 84 L150 84 M270 84 L295 84" stroke="#4b5563" stroke-width="2.5"/>
+        <text x="132" y="74" fill="#1e3a8a" font-size="12">(1,N)</text><text x="268" y="74" fill="#1e3a8a" font-size="12">(1,1)</text>
+        <line x1="354" y1="112" x2="318" y2="140" stroke="#9ca3af" stroke-width="1.5"/><circle cx="314" cy="146" r="6" fill="#d97706"/>
+        <text x="326" y="151" fill="#111" font-size="13" text-decoration="underline">nome_profilo</text>
+      </svg></div>
+    </div>
+  </div>
+</section>
+
+<!-- 8 -->
+<section class="slide" data-titolo="Dallo schema al database" data-voce="Dallo schema concettuale si passa allo schema logico, cioè alle tabelle. Le quattordici entità e le quattro relazioni molti a molti diventano diciotto tabelle. Le relazioni uno a molti diventano chiavi esterne nella tabella dal lato molti. Le entità deboli prendono la chiave del proprietario. La generalizzazione è stata ristrutturata con tre tabelle figlie che hanno la stessa chiave del padre. Lo script SQL completo è nel file schema punto sql.">
+  <div class="kicker entra">7 · Schema logico</div>
+  <h2 class="entra">Dallo schema E/R alle tabelle</h2>
+  <div class="griglia entra">
+    <div class="carta"><span class="big">17</span><b>tabelle</b><small>13 entità + 4 relazioni N:M</small></div>
+    <div class="carta"><b>Relazioni 1:N</b><small>diventano una chiave esterna nella tabella dal lato N (es. <code>abbonamento.id_utente</code>).</small></div>
+    <div class="carta"><b>Relazioni N:M</b><small>diventano tabelle con chiave composta (es. <code>valuta(id_utente, nome_profilo, id_contenuto)</code> + voto).</small></div>
+    <div class="carta"><b>Generalizzazione</b><small>tabelle figlie film e serie con la stessa chiave del padre <code>contenuto</code>.</small></div>
+  </div>
+  <p class="muted entra" style="margin-top:14px">Script completo: <code>docs/schema.sql</code> · Tabelle visibili nell'app, pagina <b>Database</b>.</p>
+</section>
+
+<!-- 9 -->
+<section class="slide" data-titolo="L'app Flusso" data-voce="E poi l'app. Si sceglie un profilo, si sfoglia il catalogo organizzato a righe, si apre la scheda di un titolo con episodi, cast e voto. Premendo play parte il video vero, in streaming dall'Internet Archive, e quando chiudi il lettore viene inserita una nuova riga nella tabella riproduzione con i secondi che hai guardato. Si possono creare playlist, cercare per titolo o persona, e nella pagina database si vedono tutte le tabelle con chiavi primarie ed esterne. È una PWA: si installa su telefono e computer e funziona anche offline.">
+  <div class="kicker entra">8 · L'app</div>
+  <h2 class="entra">Flusso, l'app che usa il database</h2>
+  <div class="app-layout entra">
+    <div>
+      <div class="galleria" id="galleria"></div>
+      <div class="punti-gal" id="puntiGal"></div>
+    </div>
+    <ul class="funzioni">
+      <li><b>▶ Video veri</b><small>Film e serie di pubblico dominio dall'Internet Archive; chiudendo il player si inserisce una riga in RIPRODUZIONE con i secondi guardati.</small></li>
+      <li><b>⭐ Voti e playlist</b><small>Relazioni N:M VALUTA e CONTIENE, salvate nel browser.</small></li>
+      <li><b>🗄️ Pagina Database</b><small>Le 17 tabelle con PK e FK.</small></li>
+      <li><b>📱 PWA</b><small>Installabile, funziona offline grazie al service worker.</small></li>
+    </ul>
+  </div>
+</section>
+
+<!-- 10 -->
+<section class="slide" data-titolo="SQL Lab" data-voce="E adesso la parte più speciale. Dentro Flusso ho scritto da zero un motore SQL, in JavaScript, senza librerie. Il codice legge la query parola per parola, ne costruisce la struttura e poi la esegue sulle tabelle dell'app. Supporta JOIN, LEFT JOIN, GROUP BY, HAVING, ORDER BY, le funzioni di aggregazione e anche le subquery. Lavora sui dati vivi: se guardo un episodio e poi rieseguo la query sulle riproduzioni, la nuova riga compare subito. E nella pagina statistiche ogni grafico è proprio il risultato di una query.">
+  <div class="kicker entra">9 · Il colpo di scena</div>
+  <h2 class="entra">Un motore SQL scritto da zero</h2>
+  <div class="due entra">
+    <div class="concetto"><h3>⌨️ SQL Lab</h3>
+      <p>Scrivi una query vera e Flusso la esegue sulle 17 tabelle, compresi i dati appena creati usando l'app.</p>
+      <pre style="background:#0b0b0b;border-radius:8px;padding:14px;font:14px/1.6 Consolas,monospace;margin:10px 0;white-space:pre-wrap"><span style="color:#ff6b72;font-weight:700">SELECT</span> g.nome, <span style="color:#ff6b72;font-weight:700">COUNT</span>(*) <span style="color:#ff6b72;font-weight:700">AS</span> titoli
+<span style="color:#ff6b72;font-weight:700">FROM</span> <span style="color:#54b9c5">classificato</span> cl
+<span style="color:#ff6b72;font-weight:700">JOIN</span> <span style="color:#54b9c5">genere</span> g <span style="color:#ff6b72;font-weight:700">ON</span> g.id_genere = cl.id_genere
+<span style="color:#ff6b72;font-weight:700">GROUP BY</span> g.nome <span style="color:#ff6b72;font-weight:700">HAVING</span> <span style="color:#ff6b72;font-weight:700">COUNT</span>(*) >= <span style="color:#f5c518">3</span>;</pre>
+      <p class="muted">Tokenizer → parser → esecutore. Errori spiegati in italiano e sottolineati nel punto esatto.</p>
+    </div>
+    <div class="concetto"><h3>📊 Statistiche</h3>
+      <p>Numeri chiave e grafici (incassi mensili, minuti per genere, voti, dispositivi): <b>ogni grafico è una query</b> che si può aprire e modificare nel SQL Lab.</p>
+      <div class="griglia" style="margin-top:12px">
+        <div class="carta"><span class="big" style="font-size:34px">JOIN</span><small>INNER, LEFT, prodotto cartesiano</small></div>
+        <div class="carta"><span class="big" style="font-size:34px">GROUP</span><small>COUNT, SUM, AVG, MIN, MAX, HAVING</small></div>
+        <div class="carta"><span class="big" style="font-size:34px">SUB</span><small>IN, EXISTS, subquery correlate</small></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 11 -->
+<section class="slide" data-titolo="Domande probabili" data-voce="Per finire, ecco le domande che potrebbero farmi all'orale. Tocca una carta per girarla e leggere la risposta.">
+  <div class="kicker entra">10 · Preparazione all'orale</div>
+  <h2 class="entra">Domande probabili — tocca per girare</h2>
+  <div class="domande entra" id="domande"></div>
+</section>
+
+<!-- 11 -->
+<section class="slide fine" data-titolo="Fine" data-voce="Grazie per l'attenzione! Puoi aprire l'app Flusso e provarla tu stesso.">
+  <div class="kicker entra">Fine</div>
+  <h1 class="entra">Grazie per<br>l'atten<span>zione</span></h1>
+  <p class="lead entra">Classe 5G · Informatica · Progetto Flusso</p>
+  <div class="bottoni-fine entra"><a class="btn bianco" href="index.html">▶ Apri l'app Flusso</a><a class="btn grigio" href="index.html#/sql">⌨️ SQL Lab</a><a class="btn grigio" href="index.html#/er">🧩 Schema E/R</a><a class="btn grigio" href="docs/Flusso-progetto.pdf">📄 Documento PDF</a></div>
+</section>
+</main>
+
+<div class="sottotitoli" id="sottotitoli" aria-live="polite"></div>
+<nav class="comandi" aria-label="Comandi presentazione">
+  <button id="prec" aria-label="Slide precedente" title="Indietro (←)">‹</button>
+  <button id="voce" aria-label="Leggi ad alta voce questa slide" title="Ascolta (V)">🔊<span class="onda"><i></i><i></i><i></i><i></i></span></button>
+  <button id="auto" aria-label="Presentazione automatica con voce" title="Automatica (A)">⏵</button>
+  <button id="cc" aria-label="Sottotitoli" title="Sottotitoli (S)">CC</button>
+  <span class="sep"></span>
+  <button id="schermo" aria-label="Schermo intero" title="Schermo intero (F)">⛶</button>
+  <button id="succ" aria-label="Slide successiva" title="Avanti (→)">›</button>
+</nav>
+
+<script>
+// ===== Dati (dal progetto) =====
+const ENT = [
+  ['CONTENUTO', 'cat', 'superclasse del catalogo', ['id_contenuto*', 'titolo', 'anno_uscita', 'trama?', 'classificazione_eta', 'lingua_originale', 'data_aggiunta', 'id_archivio', 'copertina?']],
+  ['FILM', 'cat', 'sottotipo di CONTENUTO', ['durata_min', 'paese_produzione?', 'file_video']],
+  ['SERIE', 'cat', 'sottotipo di CONTENUTO', ['stato', 'num_stagioni (derivato)']],
+  ['EPISODIO', 'cat', 'episodio di una serie', ['id_episodio*', 'n_stagione', 'n_episodio', 'titolo', 'durata_min', 'trama?', 'file_video']],
+  ['GENERE', 'cat', 'es. Horror, Cinema muto', ['id_genere*', 'nome', 'ambito']],
+  ['PERSONA', 'cat', 'attori e registi reali', ['id_persona*', 'nome', 'cognome?', 'data_nascita?', 'nazionalita?']],
+  ['UTENTE', 'ute', "l'account che paga", ['id_utente*', 'email', 'password_hash', 'nome', 'cognome', 'data_nascita', 'paese', 'telefono?', 'data_registrazione']],
+  ['PROFILO', 'ute', 'entità debole', ['nome_profilo+', 'avatar?', 'tipo', 'lingua', 'pin?']],
+  ['PLAYLIST', 'ute', 'creata da un profilo', ['id_playlist*', 'nome', 'descrizione?', 'pubblica', 'data_creazione']],
+  ['RIPRODUZIONE', 'ute', 'chi ha visto cosa', ['id_riproduzione*', 'data_ora_inizio', 'secondi_riprodotti', 'completata', 'dispositivo']],
+  ['ABBONAMENTO', 'abb', 'sottoscrizione di un piano', ['id_abbonamento*', 'data_inizio', 'data_fine?', 'stato', 'rinnovo_auto']],
+  ['PIANO', 'abb', 'Base, Standard, Premium', ['id_piano*', 'nome', 'prezzo_mensile', 'qualita_max', 'schermi_max', 'download', 'pubblicita']],
+  ['PAGAMENTO', 'abb', 'addebito mensile', ['id_pagamento*', 'data_ora', 'importo', 'metodo', 'esito', 'codice_transazione?']],
+];
+const REL = [
+  ['POSSIEDE', 'UTENTE', '(1,N)', 'PROFILO', '(1,1)', '', 'Ogni utente ha almeno un profilo (massimo 5, vincolo esterno). Ogni profilo appartiene a un solo utente. È la relazione <b>identificante</b> dell\'entità debole PROFILO.'],
+  ['SOTTOSCRIVE', 'UTENTE', '(0,N)', 'ABBONAMENTO', '(1,1)', '', 'Un utente nel tempo può avere più abbonamenti (lo storico); ogni abbonamento è di un solo utente.'],
+  ['SALDATO_DA', 'ABBONAMENTO', '(0,N)', 'PAGAMENTO', '(1,1)', '', 'Ogni abbonamento ha i suoi pagamenti mensili; ogni pagamento riguarda un solo abbonamento.'],
+  ['CREA', 'PROFILO', '(0,N)', 'PLAYLIST', '(1,1)', '', 'Un profilo può creare quante playlist vuole (anche nessuna); ogni playlist ha un solo proprietario.'],
+  ['RIPRODUCE', 'CONTENUTO', '(0,N)', 'RIPRODUZIONE', '(1,1)', '', 'Ogni riproduzione riguarda un solo contenuto; un contenuto può non essere mai stato visto.'],
+  ['COMPOSTA_DA', 'SERIE', '(1,N)', 'EPISODIO', '(1,1)', '', 'Una serie ha almeno un episodio; ogni episodio appartiene a una sola serie.'],
+  ['VALUTA', 'PROFILO', '(0,N)', 'CONTENUTO', '(0,N)', 'voto, data', '<b>Molti a molti</b>: un profilo vota molti contenuti e un contenuto riceve voti da molti profili. Il voto (1-5) è un attributo della relazione: diventa la tabella <code>valuta</code>.'],
+  ['CONTIENE', 'PLAYLIST', '(0,N)', 'CONTENUTO', '(0,N)', 'posizione, data_aggiunta', '<b>Molti a molti</b>: una playlist contiene molti contenuti e un contenuto può stare in molte playlist. La posizione dice l\'ordine.'],
+  ['PARTECIPA', 'PERSONA', '(1,N)', 'CONTENUTO', '(0,N)', 'ruolo, personaggio', '<b>Molti a molti</b>: una persona lavora in molti contenuti con un ruolo (attore o regista).'],
+  ['CLASSIFICATO', 'CONTENUTO', '(1,N)', 'GENERE', '(0,N)', '', '<b>Molti a molti</b>: ogni contenuto ha almeno un genere; un genere raggruppa molti contenuti.'],
+];
+const DOMANDE = [
+  ['Perché PROFILO è un\'entità debole?', 'Perché il nome del profilo da solo non lo identifica: due utenti diversi possono avere entrambi un profilo "Marco". La chiave è id_utente + nome_profilo, presa tramite la relazione identificante POSSIEDE.'],
+  ['Perché EPISODIO non è debole?', 'SERIE è figlia della generalizzazione e non ha un identificatore proprio (lo eredita da CONTENUTO), quindi EPISODIO ha un codice id_episodio; la coppia stagione-numero è unica dentro la stessa serie.'],
+  ['Cosa vuol dire (t, e)?', 'Totale: ogni contenuto è per forza un film o una serie. Esclusiva: non può essere due di questi insieme.'],
+  ['Come si traduce una relazione N:M?', 'Diventa una tabella nuova con le chiavi delle due entità come chiave composta, più gli attributi della relazione (es. valuta con il voto).'],
+  ['Cos\'è un attributo derivato?', 'Un valore che si calcola da altri dati: num_stagioni di una SERIE è il massimo n_stagione dei suoi episodi.'],
+  ['Perché RIF_EPISODIO è (0,1)?', 'Perché una riproduzione indica un episodio solo se il contenuto è una serie; per i film resta vuota.'],
+  ['Come hai ristrutturato la generalizzazione?', 'Con tabelle figlie (film e serie) che hanno come chiave primaria e chiave esterna id_contenuto del padre.'],
+  ['Come funziona il motore SQL?', 'Tre fasi: il tokenizer divide la query in parole (SELECT, nomi, numeri…), il parser costruisce l\'albero della query, l\'esecutore fa i JOIN con cicli annidati, poi WHERE, GROUP BY, HAVING, ORDER BY e LIMIT, in quest\'ordine.'],
+  ['Differenza tra WHERE e HAVING?', 'WHERE filtra le singole righe prima di raggruppare; HAVING filtra i gruppi dopo il GROUP BY, quindi può usare COUNT, SUM, AVG…'],
+  ['Cosa rende l\'app una PWA?', 'Il manifest (nome, icone, colori) la rende installabile; il service worker salva i file in cache così funziona anche offline.'],
+];
+const SCREEN = ['01-chi-guarda', '02-home', '03-dettaglio-serie', '05-ricerca', '06-playlist', '07-account', '10-sql-lab', '11-statistiche', '08-database', '09-er'];
+
+// ===== Costruzione delle parti interattive =====
+const $ = s => document.querySelector(s);
+const ridotto = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function mostraEnt(i) {
+  const [n, , desc, attrs] = ENT[i];
+  document.querySelectorAll('.ent').forEach((b, j) => b.classList.toggle('on', j === i));
+  $('#entDett').innerHTML = `<h3>${n}</h3><div class="muted">${desc}</div><ul class="attr">${attrs.map((a, k) => {
+    const pk = a.endsWith('*'), ppk = a.endsWith('+'), opt = a.endsWith('?');
+    const nome = a.replace(/[*+?]$/, '');
+    return `<li class="${pk ? 'pk' : ppk ? 'ppk' : ''}" style="animation-delay:${k * 40}ms"><i></i>${nome}${pk ? ' <em>identificatore</em>' : ppk ? ' <em>identificatore parziale</em>' : opt ? ' <em>(0,1) opzionale</em>' : ''}</li>`;
+  }).join('')}</ul>`;
+}
+$('#entGrid').innerHTML = ENT.map((e, i) => `<button class="ent ${e[1]}" data-i="${i}"><b>${e[0]}</b><small>${e[3].length} attributi</small></button>`).join('');
+$('#entGrid').addEventListener('click', ev => { const b = ev.target.closest('.ent'); if (b) mostraEnt(+b.dataset.i); });
+mostraEnt(0);
+
+function mostraRel(i) {
+  const [r, a, ca, b, cb, attr, testo] = REL[i];
+  document.querySelectorAll('.rel').forEach((x, j) => x.classList.toggle('on', j === i));
+  $('#relVista').innerHTML = `<div class="rel-schema"><span class="e-box">${a}</span><span class="linea"><span>${ca}</span></span><span class="r-dia">${r}</span><span class="linea"><span>${cb}</span></span><span class="e-box">${b}</span></div>
+    ${attr ? `<p class="muted">Attributi della relazione: <b>${attr}</b></p>` : ''}<p>${testo}</p>`;
+}
+$('#relLista').innerHTML = REL.map((r, i) => `<button class="rel" data-i="${i}"><span><b>${r[0]}</b> <small>${r[1]} — ${r[3]}</small></span>${r[2].endsWith('N)') && r[4].endsWith('N)') ? '<span class="tag-nm">N:M</span>' : '<small>1:N</small>'}</button>`).join('');
+$('#relLista').addEventListener('click', ev => { const b = ev.target.closest('.rel'); if (b) mostraRel(+b.dataset.i); });
+mostraRel(0);
+
+$('#domande').innerHTML = DOMANDE.map(([d, r]) => `<button class="domanda"><div><div class="faccia fronte">${d}<small>Tocca per la risposta</small></div><div class="faccia retro">${r}</div></div></button>`).join('');
+$('#domande').addEventListener('click', ev => { const b = ev.target.closest('.domanda'); if (b) b.classList.toggle('girata'); });
+
+$('#schemaBox').addEventListener('click', function () {
+  this.classList.toggle('zoom');
+  this.querySelector('img').style.transform = this.classList.contains('zoom') ? 'translate(-50%, -50%) scale(2.2)' : '';
+});
+
+let galI = 0, galTimer;
+$('#galleria').innerHTML = SCREEN.map((s, i) => `<img src="docs/screenshot/${s}.png" alt="Schermata ${s}" class="${i ? '' : 'on'}" loading="lazy">`).join('');
+$('#puntiGal').innerHTML = SCREEN.map((s, i) => `<button class="${i ? '' : 'on'}" data-i="${i}" aria-label="Schermata ${i + 1}"></button>`).join('');
+function gal(i) {
+  galI = (i + SCREEN.length) % SCREEN.length;
+  document.querySelectorAll('#galleria img').forEach((im, j) => im.classList.toggle('on', j === galI));
+  document.querySelectorAll('#puntiGal button').forEach((b, j) => b.classList.toggle('on', j === galI));
+}
+$('#puntiGal').addEventListener('click', ev => { const b = ev.target.closest('button'); if (b) gal(+b.dataset.i); });
+
+// ===== Navigazione =====
+const slides = [...document.querySelectorAll('.slide')];
+let cur = 0;
+function vai(n) {
+  n = Math.max(0, Math.min(slides.length - 1, n));
+  slides.forEach((s, i) => { s.classList.toggle('attiva', i === n); s.classList.toggle('prima', i < n); });
+  cur = n;
+  $('#contatore').textContent = `${n + 1} / ${slides.length}`;
+  $('#progresso').style.transform = `scaleX(${(n + 1) / slides.length})`;
+  slides[n].scrollTop = 0;
+  try { history.replaceState(null, '', '#' + (n + 1)); } catch (e) { /* ignora */ }
+  clearInterval(galTimer);
+  if (slides[n].querySelector('#galleria') && !ridotto) galTimer = setInterval(() => gal(galI + 1), 3200);
+  if (parlando) leggi();
+}
+$('#prec').onclick = () => { ferma(); auto = false; aggiornaBottoni(); vai(cur - 1); };
+$('#succ').onclick = () => { if (!auto) ferma(); vai(cur + 1); };
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') { e.preventDefault(); $('#succ').click(); }
+  if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); $('#prec').click(); }
+  if (e.key === 'Home') vai(0);
+  if (e.key === 'End') vai(slides.length - 1);
+  if (e.key.toLowerCase() === 'v') $('#voce').click();
+  if (e.key.toLowerCase() === 'a') $('#auto').click();
+  if (e.key.toLowerCase() === 's') $('#cc').click();
+  if (e.key.toLowerCase() === 'f') $('#schermo').click();
+});
+let tx = null;
+document.addEventListener('touchstart', e => { tx = e.touches[0].clientX; }, { passive: true });
+document.addEventListener('touchend', e => {
+  if (tx === null) return; const dx = e.changedTouches[0].clientX - tx; tx = null;
+  if (Math.abs(dx) > 60) (dx < 0 ? $('#succ') : $('#prec')).click();
+});
+
+// ===== Voce: l'app "parla" del progetto (Web Speech API, voce italiana del dispositivo) =====
+const synth = window.speechSynthesis;
+let parlando = false, auto = false, sottotitoli = true, voceIt = null;
+function scegliVoce() {
+  const v = synth ? synth.getVoices() : [];
+  voceIt = v.find(x => /^it/i.test(x.lang) && /google|natural|elsa|isabella|online/i.test(x.name)) || v.find(x => /^it/i.test(x.lang)) || null;
+}
+if (synth) { scegliVoce(); synth.onvoiceschanged = scegliVoce; }
+function aggiornaBottoni() {
+  $('#voce').classList.toggle('on', parlando); $('#voce').classList.toggle('parla', parlando);
+  $('#auto').classList.toggle('on', auto); $('#auto').textContent = auto ? '⏸' : '⏵';
+  $('#cc').classList.toggle('on', sottotitoli);
+}
+function ferma() {
+  parlando = false; if (synth) synth.cancel();
+  $('#sottotitoli').classList.remove('on'); aggiornaBottoni();
+}
+function leggi() {
+  const testo = slides[cur].dataset.voce;
+  if (!synth) { mostraSott(testo); return; }
+  synth.cancel();
+  // si legge una frase alla volta: sottotitoli sincronizzati e niente blocchi su testi lunghi
+  const frasi = testo.match(/[^.!?]+[.!?]*/g).map(f => f.trim()).filter(Boolean);
+  const slideIniziale = cur;
+  parlando = true; aggiornaBottoni();
+  frasi.forEach((f, i) => {
+    const u = new SpeechSynthesisUtterance(f);
+    u.lang = 'it-IT'; if (voceIt) u.voice = voceIt; u.rate = 1.02; u.pitch = 1;
+    u.onstart = () => mostraSott(f);
+    if (i === frasi.length - 1) u.onend = () => {
+      if (cur !== slideIniziale) return;
+      $('#sottotitoli').classList.remove('on');
+      if (auto && cur < slides.length - 1) setTimeout(() => { if (auto) vai(cur + 1); }, 700);
+      else { parlando = false; if (auto) auto = false; aggiornaBottoni(); }
+    };
+    synth.speak(u);
+  });
+}
+function mostraSott(t) {
+  const s = $('#sottotitoli');
+  if (!sottotitoli) { s.classList.remove('on'); return; }
+  s.textContent = t; s.classList.add('on');
+}
+$('#voce').onclick = () => { if (parlando) { ferma(); auto = false; aggiornaBottoni(); } else leggi(); };
+$('#auto').onclick = () => {
+  auto = !auto;
+  if (auto) leggi(); else ferma();
+  aggiornaBottoni();
+};
+$('#cc').onclick = () => { sottotitoli = !sottotitoli; if (!sottotitoli) $('#sottotitoli').classList.remove('on'); aggiornaBottoni(); };
+$('#schermo').onclick = () => {
+  if (document.fullscreenElement) document.exitFullscreen?.(); else document.documentElement.requestFullscreen?.().catch(() => {});
+};
+if (!synth) { $('#voce').title = 'Questo browser non supporta la sintesi vocale: vengono mostrati i sottotitoli'; }
+
+// avvio (anche da un link tipo presentazione.html#5)
+const iniziale = parseInt(location.hash.slice(1), 10);
+vai(Number.isFinite(iniziale) ? iniziale - 1 : 0);
+aggiornaBottoni();
+</script>
+</body>
+</html>

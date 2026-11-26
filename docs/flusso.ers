@@ -1,0 +1,177 @@
+/* Entities */
+entity UTENTE {
+    id_utente,
+    email,
+    password_hash,
+    nome,
+    cognome,
+    data_nascita,
+    paese,
+    telefono (zero..one),
+    data_registrazione,
+    identifier(id_utente)
+}
+entity PROFILO {
+    nome_profilo,
+    avatar (zero..one),
+    tipo,
+    lingua,
+    pin (zero..one),
+    identifier(nome_profilo, POSSIEDE)
+}
+entity PIANO {
+    id_piano,
+    nome,
+    prezzo_mensile,
+    qualita_max,
+    schermi_max,
+    download,
+    pubblicita,
+    identifier(id_piano)
+}
+entity ABBONAMENTO {
+    id_abbonamento,
+    data_inizio,
+    data_fine (zero..one),
+    stato,
+    rinnovo_auto,
+    identifier(id_abbonamento)
+}
+entity PAGAMENTO {
+    id_pagamento,
+    data_ora,
+    importo,
+    metodo,
+    esito,
+    codice_transazione (zero..one),
+    identifier(id_pagamento)
+}
+entity CONTENUTO {
+    id_contenuto,
+    titolo,
+    anno_uscita,
+    trama (zero..one),
+    classificazione_eta,
+    lingua_originale,
+    data_aggiunta,
+    id_archivio,
+    copertina (zero..one),
+    identifier(id_contenuto)
+}
+entity FILM {
+    durata_min,
+    paese_produzione (zero..one),
+    file_video
+}
+entity SERIE {
+    stato
+}
+entity EPISODIO {
+    id_episodio,
+    n_stagione,
+    n_episodio,
+    titolo,
+    durata_min,
+    trama (zero..one),
+    file_video,
+    identifier(id_episodio)
+}
+entity GENERE {
+    id_genere,
+    nome,
+    ambito,
+    identifier(id_genere)
+}
+entity PERSONA {
+    id_persona,
+    nome,
+    cognome (zero..one),
+    data_nascita (zero..one),
+    nazionalita (zero..one),
+    identifier(id_persona)
+}
+entity PLAYLIST {
+    id_playlist,
+    nome,
+    descrizione (zero..one),
+    pubblica,
+    data_creazione,
+    identifier(id_playlist)
+}
+entity RIPRODUZIONE {
+    id_riproduzione,
+    data_ora_inizio,
+    secondi_riprodotti,
+    completata,
+    dispositivo,
+    identifier(id_riproduzione)
+}
+
+/* Relationships */
+relationship POSSIEDE (
+    UTENTE: one..many,
+    PROFILO: one..one
+)
+relationship SOTTOSCRIVE (
+    UTENTE: zero..many,
+    ABBONAMENTO: one..one
+)
+relationship RIF_PIANO (
+    PIANO: zero..many,
+    ABBONAMENTO: one..one
+)
+relationship SALDATO_DA (
+    ABBONAMENTO: zero..many,
+    PAGAMENTO: one..one
+)
+relationship COMPOSTA_DA (
+    SERIE: one..many,
+    EPISODIO: one..one
+)
+relationship CREA (
+    PROFILO: zero..many,
+    PLAYLIST: one..one
+)
+relationship EFFETTUA (
+    PROFILO: zero..many,
+    RIPRODUZIONE: one..one
+)
+relationship RIPRODUCE (
+    CONTENUTO: zero..many,
+    RIPRODUZIONE: one..one
+)
+relationship RIF_EPISODIO (
+    EPISODIO: zero..many,
+    RIPRODUZIONE: zero..one
+)
+relationship CLASSIFICATO (
+    CONTENUTO: one..many,
+    GENERE: zero..many
+)
+relationship PARTECIPA (
+    PERSONA: one..many,
+    CONTENUTO: zero..many
+) {
+    ruolo,
+    personaggio (zero..one)
+}
+relationship CONTIENE (
+    PLAYLIST: zero..many,
+    CONTENUTO: zero..many
+) {
+    posizione,
+    data_aggiunta
+}
+relationship VALUTA (
+    PROFILO: zero..many,
+    CONTENUTO: zero..many
+) {
+    voto,
+    data
+}
+
+/* Generalizations */
+generalization TIPO_CONTENUTO (t, e) CONTENUTO {
+    FILM,
+    SERIE
+}

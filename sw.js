@@ -1,0 +1,32 @@
+// Service worker: salva l'app in cache così funziona anche offline.
+const CACHE = 'flusso-v10';
+const FILES = [
+  './', './index.html', './presentazione.html', './css/style.css', './js/data.js', './js/arte.js', './js/sql.js', './js/app.js', './js/effetti.js', './js/guide.js',
+  './manifest.webmanifest', './icons/icon.svg', './icons/icon-192.png', './icons/icon-512.png',
+  './docs/er-diagram.svg',
+];
+
+self.addEventListener('install', e => {
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
+});
+
+self.addEventListener('activate', e => {
+  e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k))))
+    .then(() => self.clients.claim()));
+});
+
+// Rete prima (così vedi sempre l'ultima versione), cache se sei offline.
+// Solo per i file dell'app: video (Internet Archive), locandine (Wikimedia) e richieste "Range"
+// vanno direttamente in rete, altrimenti lo streaming non funzionerebbe.
+self.addEventListener('fetch', e => {
+  if (e.request.method !== 'GET') return;
+  if (new URL(e.request.url).origin !== self.location.origin) return;
+  if (e.request.headers.has('range')) return;
+  e.respondWith(
+    fetch(e.request).then(r => {
+      const copia = r.clone();
+      caches.open(CACHE).then(c => c.put(e.request, copia));
+      return r;
+    }).catch(() => caches.match(e.request).then(r => r || caches.match('./index.html')))
+  );
+});

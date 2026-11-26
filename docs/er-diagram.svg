@@ -1,0 +1,388 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 3306 2970" width="3306" height="2970" font-family="Segoe UI, Arial, sans-serif">
+<style>
+.anello{fill:none;stroke:#cfd4dc;stroke-width:2;stroke-dasharray:10 12}
+.anello-t{font-size:22px;fill:#9aa3af;font-weight:600;letter-spacing:2px}
+.ln{stroke:#4b5563;stroke-width:2.2;fill:none}
+.al{stroke:#9ca3af;stroke-width:1.4}
+.rel{fill:#fff;stroke:#7f1d1d;stroke-width:2.6}
+.relnm{fill:#fff1f2;stroke:#be123c;stroke-width:3}
+.rt{font-size:15px;font-weight:700;text-anchor:middle;fill:#7f1d1d}
+.et{font-size:18px;font-weight:800;text-anchor:middle;letter-spacing:.5px}
+.at{font-size:14px;fill:#1f2937}
+.ao{fill:#fff;stroke:#374151;stroke-width:1.6}
+.ai{fill:#111827}
+.card{font-size:15px;font-weight:800;fill:#1e3a8a;text-anchor:middle;paint-order:stroke;stroke:#fff;stroke-width:5px}
+.opt{font-size:12px;fill:#6b7280}
+.gen{stroke:#c1121f;stroke-width:3;fill:none}
+.tit{font-size:54px;font-weight:900;fill:#111}
+.sub{font-size:24px;fill:#4b5563}
+.leg{font-size:20px;fill:#374151}
+</style>
+<rect width="3306" height="2970" fill="#fff"/>
+<circle class="anello" cx="2140" cy="1588" r="820"/>
+<text class="anello-t" x="2531" y="851" transform="rotate(28 2531 851)">ANELLO 2 · entità collegate a CONTENUTO</text>
+<circle class="anello" cx="2140" cy="1588" r="1250"/>
+<text class="anello-t" x="2733" y="472" transform="rotate(28 2733 472)">ANELLO 3</text>
+<circle class="anello" cx="2140" cy="1588" r="1650"/>
+<text class="anello-t" x="2921" y="118" transform="rotate(28 2921 118)">ANELLO 4</text>
+<circle class="anello" cx="2140" cy="1588" r="2050"/>
+<text class="anello-t" x="3109" y="-235" transform="rotate(28 3109 -235)">ANELLO 5</text>
+<circle class="anello" cx="2140" cy="1588" r="430" style="stroke-dasharray:4 8"/>
+<line class="al" x1="2140" y1="1588" x2="2250" y2="1272"/>
+<line class="al" x1="2140" y1="1588" x2="2250" y2="1306"/>
+<line class="al" x1="2140" y1="1588" x2="2250" y2="1340"/>
+<line class="al" x1="2140" y1="1588" x2="2250" y2="1374"/>
+<line class="al" x1="2140" y1="1588" x2="2250" y2="1408"/>
+<line class="al" x1="2140" y1="1588" x2="2250" y2="1442"/>
+<line class="al" x1="2140" y1="1588" x2="2250" y2="1476"/>
+<line class="al" x1="2140" y1="1588" x2="2250" y2="1510"/>
+<line class="al" x1="2140" y1="1588" x2="2250" y2="1544"/>
+<line class="al" x1="1057" y1="963" x2="1167" y2="707"/>
+<line class="al" x1="1057" y1="963" x2="1167" y2="741"/>
+<line class="al" x1="1057" y1="963" x2="1167" y2="775"/>
+<line class="al" x1="1057" y1="963" x2="1167" y2="809"/>
+<line class="al" x1="1057" y1="963" x2="1167" y2="843"/>
+<line class="al" x1="1057" y1="963" x2="1167" y2="877"/>
+<line class="al" x1="1057" y1="963" x2="1167" y2="911"/>
+<line class="al" x1="1057" y1="963" x2="1167" y2="945"/>
+<line class="al" x1="1057" y1="963" x2="1167" y2="979"/>
+<line class="al" x1="1155" y1="2357" x2="1265" y2="2375"/>
+<line class="al" x1="1155" y1="2357" x2="1265" y2="2409"/>
+<line class="al" x1="1155" y1="2357" x2="1265" y2="2443"/>
+<line class="al" x1="1155" y1="2357" x2="1265" y2="2477"/>
+<line class="al" x1="1155" y1="2357" x2="1265" y2="2511"/>
+<line class="al" x1="1155" y1="2357" x2="1265" y2="2545"/>
+<line class="al" x1="1155" y1="2357" x2="1265" y2="2579"/>
+<line class="al" x1="190" y1="954" x2="300" y2="972"/>
+<line class="al" x1="190" y1="954" x2="300" y2="1006"/>
+<line class="al" x1="190" y1="954" x2="300" y2="1040"/>
+<line class="al" x1="190" y1="954" x2="300" y2="1074"/>
+<line class="al" x1="190" y1="954" x2="300" y2="1108"/>
+<line class="al" x1="190" y1="954" x2="300" y2="1142"/>
+<line class="al" x1="190" y1="954" x2="300" y2="1176"/>
+<line class="al" x1="616" y1="216" x2="726" y2="131"/>
+<line class="al" x1="616" y1="216" x2="726" y2="165"/>
+<line class="al" x1="616" y1="216" x2="726" y2="199"/>
+<line class="al" x1="616" y1="216" x2="726" y2="233"/>
+<line class="al" x1="616" y1="216" x2="726" y2="267"/>
+<line class="al" x1="616" y1="216" x2="726" y2="301"/>
+<line class="al" x1="2947" y1="1445" x2="3057" y2="1377"/>
+<line class="al" x1="2947" y1="1445" x2="3057" y2="1411"/>
+<line class="al" x1="2947" y1="1445" x2="3057" y2="1445"/>
+<line class="al" x1="2947" y1="1445" x2="3057" y2="1479"/>
+<line class="al" x1="2947" y1="1445" x2="3057" y2="1513"/>
+<line class="al" x1="2068" y1="771" x2="2178" y2="703"/>
+<line class="al" x1="2068" y1="771" x2="2178" y2="737"/>
+<line class="al" x1="2068" y1="771" x2="2178" y2="771"/>
+<line class="al" x1="2068" y1="771" x2="2178" y2="805"/>
+<line class="al" x1="2068" y1="771" x2="2178" y2="839"/>
+<line class="al" x1="1369" y1="1868" x2="1479" y2="1860"/>
+<line class="al" x1="1369" y1="1868" x2="1479" y2="1894"/>
+<line class="al" x1="1369" y1="1868" x2="1479" y2="1928"/>
+<line class="al" x1="1369" y1="1868" x2="1479" y2="1962"/>
+<line class="al" x1="1369" y1="1868" x2="1479" y2="1996"/>
+<line class="al" x1="1430" y1="1178" x2="1630" y2="1110"/>
+<line class="al" x1="1430" y1="1178" x2="1630" y2="1144"/>
+<line class="al" x1="1430" y1="1178" x2="1630" y2="1178"/>
+<line class="al" x1="1430" y1="1178" x2="1630" y2="1212"/>
+<line class="al" x1="1430" y1="1178" x2="1630" y2="1246"/>
+<line class="al" x1="711" y1="763" x2="821" y2="635"/>
+<line class="al" x1="711" y1="763" x2="821" y2="669"/>
+<line class="al" x1="711" y1="763" x2="821" y2="703"/>
+<line class="al" x1="711" y1="763" x2="821" y2="737"/>
+<line class="al" x1="711" y1="763" x2="821" y2="771"/>
+<line class="al" x1="2447" y1="2348" x2="2557" y2="2314"/>
+<line class="al" x1="2447" y1="2348" x2="2557" y2="2348"/>
+<line class="al" x1="2447" y1="2348" x2="2557" y2="2382"/>
+<line class="al" x1="2883" y1="1934" x2="2993" y2="1900"/>
+<line class="al" x1="2883" y1="1934" x2="2993" y2="1934"/>
+<line class="al" x1="2883" y1="1934" x2="2993" y2="1968"/>
+<line class="al" x1="2563" y1="1513" x2="2633" y2="1436"/>
+<line class="al" x1="2563" y1="1513" x2="2638" y2="1402"/>
+<line class="al" x1="2102" y1="1159" x2="2207" y2="1142"/>
+<line class="al" x1="2102" y1="1159" x2="2207" y2="1176"/>
+<line class="al" x1="1767" y1="1373" x2="1872" y2="1356"/>
+<line class="al" x1="1767" y1="1373" x2="1872" y2="1390"/>
+<line class="al" x1="1793" y1="2331" x2="1811" y2="2401"/>
+<line class="ln" x1="1736" y1="1735" x2="2140" y2="1588"/>
+<line class="ln" x1="1736" y1="1735" x2="1369" y2="1868"/>
+<line class="ln" x1="2529" y1="1769" x2="2140" y2="1588"/>
+<line class="ln" x1="2529" y1="1769" x2="2883" y2="1934"/>
+<line class="ln" x1="2563" y1="1513" x2="2947" y2="1445"/>
+<line class="ln" x1="2563" y1="1513" x2="2140" y2="1588"/>
+<line class="ln" x1="2102" y1="1159" x2="2068" y2="771"/>
+<line class="ln" x1="2102" y1="1159" x2="2140" y2="1588"/>
+<line class="ln" x1="1767" y1="1373" x2="1430" y2="1178"/>
+<line class="ln" x1="1767" y1="1373" x2="2140" y2="1588"/>
+<line class="ln" x1="1730" y1="945" x2="1430" y2="1178"/>
+<line class="ln" x1="1730" y1="945" x2="2068" y2="771"/>
+<line class="ln" x1="1364" y1="1520" x2="1430" y2="1178"/>
+<line class="ln" x1="1364" y1="1520" x2="1369" y2="1868"/>
+<line class="ln" x1="1474" y1="2344" x2="1793" y2="2331"/>
+<line class="ln" x1="1474" y1="2344" x2="1155" y2="2357"/>
+<line class="ln" x1="1262" y1="2113" x2="1155" y2="2357"/>
+<line class="ln" x1="1262" y1="2113" x2="1369" y2="1868"/>
+<line class="ln" x1="1243" y1="1070" x2="1057" y2="963"/>
+<line class="ln" x1="1243" y1="1070" x2="1430" y2="1178"/>
+<line class="ln" x1="884" y1="863" x2="1057" y2="963"/>
+<line class="ln" x1="884" y1="863" x2="711" y2="763"/>
+<line class="ln" x1="450" y1="858" x2="190" y2="954"/>
+<line class="ln" x1="450" y1="858" x2="711" y2="763"/>
+<line class="ln" x1="663" y1="489" x2="711" y2="763"/>
+<line class="ln" x1="663" y1="489" x2="616" y2="216"/>
+<line class="gen" x1="2447" y1="2348" x2="2140" y2="1738"/>
+<line class="gen" x1="1793" y1="2331" x2="2140" y2="1738"/>
+<line class="gen" x1="2140" y1="1738" x2="2140" y2="1642"/>
+<polygon points="2140,1622 2127,1646 2153,1646" fill="#c1121f"/>
+<text x="2158" y="1722" style="font-size:16px;font-weight:800;fill:#c1121f">(t, e)</text>
+<text class="card" x="2051" y="1606">(0,N)</text>
+<text class="card" x="1458" y="1860">(1,1)</text>
+<text class="card" x="2212" y="1646">(1,N)</text>
+<text class="card" x="2811" y="1886">(0,N)</text>
+<text class="card" x="2857" y="1448">(1,N)</text>
+<text class="card" x="2229" y="1595">(0,N)</text>
+<text class="card" x="2057" y="851">(0,N)</text>
+<text class="card" x="2151" y="1517">(0,N)</text>
+<text class="card" x="1497" y="1242">(0,N)</text>
+<text class="card" x="2072" y="1533">(0,N)</text>
+<text class="card" x="1510" y="1143">(0,N)</text>
+<text class="card" x="1982" y="800">(1,1)</text>
+<text class="card" x="1398" y="1252">(0,N)</text>
+<text class="card" x="1386" y="1799">(1,1)</text>
+<text class="card" x="1704" y="2322">(1,N)</text>
+<text class="card" x="1243" y="2377">(1,1)</text>
+<text class="card" x="1201" y="2302">(0,N)</text>
+<text class="card" x="1323" y="1934">(0,1)</text>
+<text class="card" x="1124" y="1027">(1,N)</text>
+<text class="card" x="1362" y="1123">(1,1)</text>
+<text class="card" x="990" y="908">(0,N)</text>
+<text class="card" x="778" y="827">(1,1)</text>
+<text class="card" x="279" y="946">(0,N)</text>
+<text class="card" x="622" y="781">(1,1)</text>
+<text class="card" x="716" y="692">(0,N)</text>
+<text class="card" x="611" y="297">(1,1)</text>
+<polygon class="rel" points="1671.0,1735 1736,1696.0 1801.0,1735 1736,1774.0"/>
+<text class="rt" x="1736" y="1740">RIPRODUCE</text>
+<polygon class="relnm" points="2464.0,1769 2529,1730.0 2594.0,1769 2529,1808.0"/>
+<text class="rt" x="2529" y="1774" style="font-size:13px">CLASSIFICATO</text>
+<polygon class="relnm" points="2498.0,1513 2563,1474.0 2628.0,1513 2563,1552.0"/>
+<text class="rt" x="2563" y="1518">PARTECIPA</text>
+<polygon class="relnm" points="2037.0,1159 2102,1120.0 2167.0,1159 2102,1198.0"/>
+<text class="rt" x="2102" y="1164">CONTIENE</text>
+<polygon class="relnm" points="1702.0,1373 1767,1334.0 1832.0,1373 1767,1412.0"/>
+<text class="rt" x="1767" y="1378">VALUTA</text>
+<polygon class="rel" points="1665.0,945 1730,906.0 1795.0,945 1730,984.0"/>
+<text class="rt" x="1730" y="950">CREA</text>
+<polygon class="rel" points="1299.0,1520 1364,1481.0 1429.0,1520 1364,1559.0"/>
+<text class="rt" x="1364" y="1525">EFFETTUA</text>
+<polygon class="rel" points="1409.0,2344 1474,2305.0 1539.0,2344 1474,2383.0"/>
+<text class="rt" x="1474" y="2349" style="font-size:13px">COMPOSTA_DA</text>
+<polygon class="rel" points="1197.0,2113 1262,2074.0 1327.0,2113 1262,2152.0"/>
+<text class="rt" x="1262" y="2118" style="font-size:13px">RIF_EPISODIO</text>
+<polygon class="rel" points="1178.0,1070 1243,1031.0 1308.0,1070 1243,1109.0"/>
+<polygon class="rel" points="1188.0,1070 1243,1037.0 1298.0,1070 1243,1103.0"/>
+<text class="rt" x="1243" y="1075">POSSIEDE</text>
+<polygon class="rel" points="819.0,863 884,824.0 949.0,863 884,902.0"/>
+<text class="rt" x="884" y="868" style="font-size:13px">SOTTOSCRIVE</text>
+<polygon class="rel" points="385.0,858 450,819.0 515.0,858 450,897.0"/>
+<text class="rt" x="450" y="863">RIF_PIANO</text>
+<polygon class="rel" points="598.0,489 663,450.0 728.0,489 663,528.0"/>
+<text class="rt" x="663" y="494">SALDATO_DA</text>
+<rect x="2040.0" y="1543.0" width="200" height="90" rx="4" fill="#fde8e9" stroke="#c1121f" stroke-width="4"/>
+<text class="et" x="2140" y="1595" fill="#c1121f" style="font-size:24px">CONTENUTO</text>
+<rect x="2377.0" y="2316.0" width="140" height="64" rx="4" fill="#fde8e9" stroke="#c1121f" stroke-width="2.5"/>
+<text class="et" x="2447" y="2355" fill="#c1121f" style="">FILM</text>
+<rect x="1723.0" y="2299.0" width="140" height="64" rx="4" fill="#fde8e9" stroke="#c1121f" stroke-width="2.5"/>
+<text class="et" x="1793" y="2338" fill="#c1121f" style="">SERIE</text>
+<rect x="2813.0" y="1902.0" width="140" height="64" rx="4" fill="#fde8e9" stroke="#c1121f" stroke-width="2.5"/>
+<text class="et" x="2883" y="1941" fill="#c1121f" style="">GENERE</text>
+<rect x="2877.0" y="1413.0" width="140" height="64" rx="4" fill="#fde8e9" stroke="#c1121f" stroke-width="2.5"/>
+<text class="et" x="2947" y="1452" fill="#c1121f" style="">PERSONA</text>
+<rect x="1998.0" y="739.0" width="140" height="64" rx="4" fill="#e7f0fe" stroke="#1d4ed8" stroke-width="2.5"/>
+<text class="et" x="2068" y="778" fill="#1d4ed8" style="">PLAYLIST</text>
+<rect x="1279.0" y="1836.0" width="180.0" height="64" rx="4" fill="#e7f0fe" stroke="#1d4ed8" stroke-width="2.5"/>
+<text class="et" x="1369" y="1875" fill="#1d4ed8" style="">RIPRODUZIONE</text>
+<rect x="1353.0" y="1139.0" width="154" height="78" rx="4" fill="#e7f0fe" stroke="#1d4ed8" stroke-width="2.5"/>
+<rect x="1360.0" y="1146.0" width="140" height="64" rx="4" fill="#e7f0fe" stroke="#1d4ed8" stroke-width="2.5"/>
+<text class="et" x="1430" y="1185" fill="#1d4ed8" style="">PROFILO</text>
+<rect x="1085.0" y="2325.0" width="140" height="64" rx="4" fill="#fde8e9" stroke="#c1121f" stroke-width="2.5"/>
+<text class="et" x="1155" y="2364" fill="#c1121f" style="">EPISODIO</text>
+<rect x="987.0" y="931.0" width="140" height="64" rx="4" fill="#e7f0fe" stroke="#1d4ed8" stroke-width="2.5"/>
+<text class="et" x="1057" y="970" fill="#1d4ed8" style="">UTENTE</text>
+<rect x="627.25" y="731.0" width="167.5" height="64" rx="4" fill="#e8f6ec" stroke="#15803d" stroke-width="2.5"/>
+<text class="et" x="711" y="770" fill="#15803d" style="">ABBONAMENTO</text>
+<rect x="120.0" y="922.0" width="140" height="64" rx="4" fill="#e8f6ec" stroke="#15803d" stroke-width="2.5"/>
+<text class="et" x="190" y="961" fill="#15803d" style="">PIANO</text>
+<rect x="544.75" y="184.0" width="142.5" height="64" rx="4" fill="#e8f6ec" stroke="#15803d" stroke-width="2.5"/>
+<text class="et" x="616" y="223" fill="#15803d" style="">PAGAMENTO</text>
+<circle class="ai" cx="2250" cy="1272" r="7"/>
+<text class="at" x="2263" y="1277" style="font-weight:700;text-decoration:underline">id_contenuto</text>
+<circle class="ao" cx="2250" cy="1306" r="7"/>
+<text class="at" x="2263" y="1311">titolo</text>
+<circle class="ao" cx="2250" cy="1340" r="7"/>
+<text class="at" x="2263" y="1345">anno_uscita</text>
+<circle class="ao" cx="2250" cy="1374" r="7"/>
+<text class="at" x="2263" y="1379">trama<tspan class="opt"> (0,1)</tspan></text>
+<circle class="ao" cx="2250" cy="1408" r="7"/>
+<text class="at" x="2263" y="1413">classificazione_eta</text>
+<circle class="ao" cx="2250" cy="1442" r="7"/>
+<text class="at" x="2263" y="1447">lingua_originale</text>
+<circle class="ao" cx="2250" cy="1476" r="7"/>
+<text class="at" x="2263" y="1481">data_aggiunta</text>
+<circle class="ao" cx="2250" cy="1510" r="7"/>
+<text class="at" x="2263" y="1515">id_archivio</text>
+<circle class="ao" cx="2250" cy="1544" r="7"/>
+<text class="at" x="2263" y="1549">copertina<tspan class="opt"> (0,1)</tspan></text>
+<circle class="ai" cx="1167" cy="707" r="7"/>
+<text class="at" x="1180" y="712" style="font-weight:700;text-decoration:underline">id_utente</text>
+<circle class="ao" cx="1167" cy="741" r="7"/>
+<text class="at" x="1180" y="746">email</text>
+<circle class="ao" cx="1167" cy="775" r="7"/>
+<text class="at" x="1180" y="780">password_hash</text>
+<circle class="ao" cx="1167" cy="809" r="7"/>
+<text class="at" x="1180" y="814">nome</text>
+<circle class="ao" cx="1167" cy="843" r="7"/>
+<text class="at" x="1180" y="848">cognome</text>
+<circle class="ao" cx="1167" cy="877" r="7"/>
+<text class="at" x="1180" y="882">data_nascita</text>
+<circle class="ao" cx="1167" cy="911" r="7"/>
+<text class="at" x="1180" y="916">paese</text>
+<circle class="ao" cx="1167" cy="945" r="7"/>
+<text class="at" x="1180" y="950">telefono<tspan class="opt"> (0,1)</tspan></text>
+<circle class="ao" cx="1167" cy="979" r="7"/>
+<text class="at" x="1180" y="984">data_registrazione</text>
+<circle class="ai" cx="1265" cy="2375" r="7"/>
+<text class="at" x="1278" y="2380" style="font-weight:700;text-decoration:underline">id_episodio</text>
+<circle class="ao" cx="1265" cy="2409" r="7"/>
+<text class="at" x="1278" y="2414">n_stagione</text>
+<circle class="ao" cx="1265" cy="2443" r="7"/>
+<text class="at" x="1278" y="2448">n_episodio</text>
+<circle class="ao" cx="1265" cy="2477" r="7"/>
+<text class="at" x="1278" y="2482">titolo</text>
+<circle class="ao" cx="1265" cy="2511" r="7"/>
+<text class="at" x="1278" y="2516">durata_min</text>
+<circle class="ao" cx="1265" cy="2545" r="7"/>
+<text class="at" x="1278" y="2550">trama<tspan class="opt"> (0,1)</tspan></text>
+<circle class="ao" cx="1265" cy="2579" r="7"/>
+<text class="at" x="1278" y="2584">file_video</text>
+<circle class="ai" cx="300" cy="972" r="7"/>
+<text class="at" x="313" y="977" style="font-weight:700;text-decoration:underline">id_piano</text>
+<circle class="ao" cx="300" cy="1006" r="7"/>
+<text class="at" x="313" y="1011">nome</text>
+<circle class="ao" cx="300" cy="1040" r="7"/>
+<text class="at" x="313" y="1045">prezzo_mensile</text>
+<circle class="ao" cx="300" cy="1074" r="7"/>
+<text class="at" x="313" y="1079">qualita_max</text>
+<circle class="ao" cx="300" cy="1108" r="7"/>
+<text class="at" x="313" y="1113">schermi_max</text>
+<circle class="ao" cx="300" cy="1142" r="7"/>
+<text class="at" x="313" y="1147">download</text>
+<circle class="ao" cx="300" cy="1176" r="7"/>
+<text class="at" x="313" y="1181">pubblicita</text>
+<circle class="ai" cx="726" cy="131" r="7"/>
+<text class="at" x="739" y="136" style="font-weight:700;text-decoration:underline">id_pagamento</text>
+<circle class="ao" cx="726" cy="165" r="7"/>
+<text class="at" x="739" y="170">data_ora</text>
+<circle class="ao" cx="726" cy="199" r="7"/>
+<text class="at" x="739" y="204">importo</text>
+<circle class="ao" cx="726" cy="233" r="7"/>
+<text class="at" x="739" y="238">metodo</text>
+<circle class="ao" cx="726" cy="267" r="7"/>
+<text class="at" x="739" y="272">esito</text>
+<circle class="ao" cx="726" cy="301" r="7"/>
+<text class="at" x="739" y="306">codice_transazione<tspan class="opt"> (0,1)</tspan></text>
+<circle class="ai" cx="3057" cy="1377" r="7"/>
+<text class="at" x="3070" y="1382" style="font-weight:700;text-decoration:underline">id_persona</text>
+<circle class="ao" cx="3057" cy="1411" r="7"/>
+<text class="at" x="3070" y="1416">nome</text>
+<circle class="ao" cx="3057" cy="1445" r="7"/>
+<text class="at" x="3070" y="1450">cognome<tspan class="opt"> (0,1)</tspan></text>
+<circle class="ao" cx="3057" cy="1479" r="7"/>
+<text class="at" x="3070" y="1484">data_nascita<tspan class="opt"> (0,1)</tspan></text>
+<circle class="ao" cx="3057" cy="1513" r="7"/>
+<text class="at" x="3070" y="1518">nazionalita<tspan class="opt"> (0,1)</tspan></text>
+<circle class="ai" cx="2178" cy="703" r="7"/>
+<text class="at" x="2191" y="708" style="font-weight:700;text-decoration:underline">id_playlist</text>
+<circle class="ao" cx="2178" cy="737" r="7"/>
+<text class="at" x="2191" y="742">nome</text>
+<circle class="ao" cx="2178" cy="771" r="7"/>
+<text class="at" x="2191" y="776">descrizione<tspan class="opt"> (0,1)</tspan></text>
+<circle class="ao" cx="2178" cy="805" r="7"/>
+<text class="at" x="2191" y="810">pubblica</text>
+<circle class="ao" cx="2178" cy="839" r="7"/>
+<text class="at" x="2191" y="844">data_creazione</text>
+<circle class="ai" cx="1479" cy="1860" r="7"/>
+<text class="at" x="1492" y="1865" style="font-weight:700;text-decoration:underline">id_riproduzione</text>
+<circle class="ao" cx="1479" cy="1894" r="7"/>
+<text class="at" x="1492" y="1899">data_ora_inizio</text>
+<circle class="ao" cx="1479" cy="1928" r="7"/>
+<text class="at" x="1492" y="1933">secondi_riprodotti</text>
+<circle class="ao" cx="1479" cy="1962" r="7"/>
+<text class="at" x="1492" y="1967">completata</text>
+<circle class="ao" cx="1479" cy="1996" r="7"/>
+<text class="at" x="1492" y="2001">dispositivo</text>
+<circle cx="1630" cy="1110" r="7" fill="#d97706" stroke="#92400e" stroke-width="1.5"/>
+<text class="at" x="1643" y="1115" style="font-weight:700;text-decoration:underline">nome_profilo</text>
+<circle class="ao" cx="1630" cy="1144" r="7"/>
+<text class="at" x="1643" y="1149">avatar<tspan class="opt"> (0,1)</tspan></text>
+<circle class="ao" cx="1630" cy="1178" r="7"/>
+<text class="at" x="1643" y="1183">tipo</text>
+<circle class="ao" cx="1630" cy="1212" r="7"/>
+<text class="at" x="1643" y="1217">lingua</text>
+<circle class="ao" cx="1630" cy="1246" r="7"/>
+<text class="at" x="1643" y="1251">pin<tspan class="opt"> (0,1)</tspan></text>
+<circle class="ai" cx="821" cy="635" r="7"/>
+<text class="at" x="834" y="640" style="font-weight:700;text-decoration:underline">id_abbonamento</text>
+<circle class="ao" cx="821" cy="669" r="7"/>
+<text class="at" x="834" y="674">data_inizio</text>
+<circle class="ao" cx="821" cy="703" r="7"/>
+<text class="at" x="834" y="708">data_fine<tspan class="opt"> (0,1)</tspan></text>
+<circle class="ao" cx="821" cy="737" r="7"/>
+<text class="at" x="834" y="742">stato</text>
+<circle class="ao" cx="821" cy="771" r="7"/>
+<text class="at" x="834" y="776">rinnovo_auto</text>
+<circle class="ao" cx="2557" cy="2314" r="7"/>
+<text class="at" x="2570" y="2319">durata_min</text>
+<circle class="ao" cx="2557" cy="2348" r="7"/>
+<text class="at" x="2570" y="2353">paese_produzione<tspan class="opt"> (0,1)</tspan></text>
+<circle class="ao" cx="2557" cy="2382" r="7"/>
+<text class="at" x="2570" y="2387">file_video</text>
+<circle class="ai" cx="2993" cy="1900" r="7"/>
+<text class="at" x="3006" y="1905" style="font-weight:700;text-decoration:underline">id_genere</text>
+<circle class="ao" cx="2993" cy="1934" r="7"/>
+<text class="at" x="3006" y="1939">nome</text>
+<circle class="ao" cx="2993" cy="1968" r="7"/>
+<text class="at" x="3006" y="1973">ambito</text>
+<circle class="ao" cx="2633" cy="1436" r="7"/>
+<text class="at" x="2646" y="1441">ruolo</text>
+<circle class="ao" cx="2638" cy="1402" r="7"/>
+<text class="at" x="2651" y="1407">personaggio<tspan class="opt"> (0,1)</tspan></text>
+<circle class="ao" cx="2207" cy="1142" r="7"/>
+<text class="at" x="2220" y="1147">posizione</text>
+<circle class="ao" cx="2207" cy="1176" r="7"/>
+<text class="at" x="2220" y="1181">data_aggiunta</text>
+<circle class="ao" cx="1872" cy="1356" r="7"/>
+<text class="at" x="1885" y="1361">voto</text>
+<circle class="ao" cx="1872" cy="1390" r="7"/>
+<text class="at" x="1885" y="1395">data</text>
+<circle class="ao" cx="1811" cy="2401" r="7"/>
+<text class="at" x="1824" y="2406">stato</text>
+<text class="tit" x="60" y="2780">Flusso · schema E/R a orbite</text>
+<text class="sub" x="60" y="2822">Al centro CONTENUTO; ogni anello è un passo di distanza in più. 13 entità · 4 relazioni N:M (rosa) · 1 generalizzazione (t,e) · 1 entità debole (PROFILO)</text>
+<rect x="60" y="2862" width="46" height="28" rx="3" fill="#fde8e9" stroke="#c1121f" stroke-width="2.5"/>
+<text class="leg" x="120" y="2883">Catalogo</text>
+<rect x="580" y="2862" width="46" height="28" rx="3" fill="#e7f0fe" stroke="#1d4ed8" stroke-width="2.5"/>
+<text class="leg" x="640" y="2883">Utenti e attività</text>
+<rect x="1100" y="2862" width="46" height="28" rx="3" fill="#e8f6ec" stroke="#15803d" stroke-width="2.5"/>
+<text class="leg" x="1160" y="2883">Abbonamenti</text>
+<polygon points="1620,2876 1643,2860 1666,2876 1643,2892" fill="#fff" stroke="#7f1d1d" stroke-width="2.5"/>
+<text class="leg" x="1680" y="2883">Relazione 1:N</text>
+<polygon points="60,2926 83,2910 106,2926 83,2942" fill="#fff1f2" stroke="#be123c" stroke-width="2.5"/>
+<text class="leg" x="120" y="2933">Relazione N:M</text>
+<circle cx="603" cy="2926" r="9" fill="#111827" stroke="#111827" stroke-width="2"/>
+<text class="leg" x="640" y="2933">Identificatore</text>
+<circle cx="1123" cy="2926" r="9" fill="#d97706" stroke="#92400e" stroke-width="2"/>
+<text class="leg" x="1160" y="2933">Identificatore parziale (entità debole)</text>
+<circle cx="1643" cy="2926" r="9" fill="#fff" stroke="#374151" stroke-width="2"/>
+<text class="leg" x="1680" y="2933">Attributo · (0,1) = opzionale</text>
+</svg>

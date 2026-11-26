@@ -282,6 +282,7 @@ document.addEventListener('keydown', ev => {
   const attendi = setInterval(() => {
     if (document.getElementById('intro') || !document.querySelector('#app > :not(.skel-pagina)')) return;
     clearInterval(attendi);
-    setTimeout(() => apriGuide(true), 700);
+    // prima si lascia vedere il sito per qualche secondo, poi parte la guida
+    setTimeout(() => apriGuide(true), 3500);
   }, 300);
 })();

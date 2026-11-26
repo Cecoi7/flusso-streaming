@@ -103,7 +103,7 @@ dall'[Internet Archive](https://archive.org) (archivio digitale senza scopo di l
   lette con la sua API pubblica /metadata): toccandone uno il film parte da quel punto. Gli episodi mostrano un
   fotogramma del proprio video.
 - Su computer, nel banner e nell'anteprima al passaggio del mouse parte il **video vero senza audio** (pulsante 🔇/🔊).
-- **Locandine** vere da Wikimedia Commons (attributo copertina); se una non carica resta una copertina generata
+- **Locandine** vere da Wikimedia Commons, scaricate e compresse nel progetto (`img/locandine`, ~45 KB l'una): compaiono subito e funzionano anche offline; se una manca resta una copertina generata
   (js/arte.js). Le persone (registi e attori reali) sono mostrate con le iniziali.
 - Se il video non si carica (rete lenta) il player lo dice e offre *Riprova* o il link alla pagina su archive.org.
 - Utenti, profili, abbonamenti, voti e riproduzioni di partenza sono inventati. I ritratti dei profili vengono da

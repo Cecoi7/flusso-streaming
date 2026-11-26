@@ -83,7 +83,7 @@ esattamente un FILM o una SERIE.
 | lingua_originale | CHAR(2) | | Obbl. | |
 | data_aggiunta | DATE | | Obbl. | quando è entrato nel catalogo |
 | id_archivio | VARCHAR(120) | | Obbl. | identificativo dell'oggetto sull'Internet Archive che contiene il video |
-| copertina | VARCHAR(255) | | Opz. | URL della locandina (Wikimedia Commons) |
+| copertina | VARCHAR(255) | | Opz. | Percorso della locandina (img/locandine, presa da Wikimedia Commons) |
 
 ### 7. FILM (sottotipo di CONTENUTO)
 | Attributo | Tipo | Chiave | Obbl./Opz. | Note |

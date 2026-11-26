@@ -79,7 +79,9 @@ const arte = (c, forma = 'larga', extra = '', alt = '') =>
   `<img class="arte" src="${ARTE.svg(c, forma, extra)}" alt="${esc(alt)}" loading="lazy" decoding="async" draggable="false">`;
 function foto(src, fb, alt = '', cls = '') {
   if (SENZA_FOTO) return '';
-  return `<img class="foto ${cls}" src="${src}" data-fb="${fb}" alt="${esc(alt)}" loading="lazy" decoding="async" onload="this.classList.add('ok')" onerror="imgErr(this)">`;
+  // "no-lazy" (sfondo del banner): si carica subito e con priorità alta
+  const carica = cls.includes('no-lazy') ? 'loading="eager" fetchpriority="high"' : 'loading="lazy"';
+  return `<img class="foto ${cls}" src="${src}" data-fb="${fb}" alt="${esc(alt)}" ${carica} decoding="async" onload="this.classList.add('ok')" onerror="imgErr(this)">`;
 }
 // Locandina vera (attributo "copertina", da Wikimedia Commons) sopra la copertina generata di riserva
 const locandina = (c, cls = '') => c.copertina ? foto(c.copertina, '', '', 'su-arte ' + cls) : '';
@@ -110,15 +112,15 @@ const fotoPersona = p => `<span class="avatar-p" style="--h:${p.id_persona * 37 
 // Foto del profilo: volto (pravatar) per gli adulti, avatar disegnato (DiceBear) per i bambini.
 // Sotto resta l'emoji del profilo: se la foto non carica si vede quella.
 // Ritratto scelto in base al nome (così "Marco" ha un volto maschile e "Nonna Pina" uno anziano)
-const RITRATTI = { 'Marco': 'men/32', 'Laura': 'women/44', 'Ahmed': 'men/75' };
+// I profili d'esempio hanno l'immagine già salvata nel progetto (img/profili): niente attese da siti esterni.
+const PROFILI_LOCALI = { 'Marco': 'marco.jpg', 'Laura': 'laura.jpg', 'Ahmed': 'ahmed.jpg', 'Nonna Pina': 'nonna-pina.svg', 'Sofia': 'sofia.svg', 'Yasmin': 'yasmin.svg', 'Ospite': 'ospite.svg' };
 function fotoProfilo(p) {
   const seme = [...(p.id_utente + p.nome_profilo)].reduce((a, ch) => a * 31 + ch.charCodeAt(0) >>> 0, 7);
-  const r = RITRATTI[p.nome_profilo];
-  const src = p.nome_profilo === 'Nonna Pina'
-    ? 'https://api.dicebear.com/9.x/avataaars/svg?seed=Pina&top=bun&hairColor=e8e1e1&accessories=prescription02&accessoriesProbability=100&facialHairProbability=0&mouth=smile&eyes=happy&skinColor=edb98a&backgroundColor=transparent'
+  const loc = PROFILI_LOCALI[p.nome_profilo];
+  // i profili creati dall'utente prendono un avatar disegnato da DiceBear
+  const src = loc ? 'img/profili/' + loc
     : p.tipo === 'bambino'
     ? `https://api.dicebear.com/9.x/adventurer/svg?seed=${encodeURIComponent(p.nome_profilo)}&mouth=variant23,variant24,variant26&backgroundColor=transparent`
-    : r ? `https://randomuser.me/api/portraits/${r}.jpg`
     : `https://api.dicebear.com/9.x/notionists/svg?seed=${seme}&backgroundColor=transparent`;
   return foto(src, '', p.nome_profilo, 'su-arte');
 }
@@ -1348,6 +1350,9 @@ let videoTimer = null;
 function avviaVideoSfondo() {
   clearTimeout(videoTimer);
   if (!VIDEO_ANTEPRIMA || RIDOTTO) return;
+  // il video del banner parte solo quando la pagina e le immagini sono già caricate, così non le rallenta
+  const attesa = document.readyState === 'complete' ? 2500 : 0;
+  if (!attesa) { window.addEventListener('load', avviaVideoSfondo, { once: true }); return; }
   videoTimer = setTimeout(() => {
     const v = document.querySelector('.hero .hero-video:not([src]), .det-hero .hero-video:not([src])');
     if (!v || player || document.hidden) return;
@@ -1359,7 +1364,7 @@ function avviaVideoSfondo() {
       setTimeout(() => { v.classList.remove('on'); setTimeout(() => { v.pause(); v.removeAttribute('src'); v.load(); }, 900); if (b) b.hidden = true; }, 45000);
     }, { once: true });
     v.play().catch(() => {});
-  }, 1800);
+  }, attesa);
 }
 function fermaVideoSfondo() {
   clearTimeout(videoTimer);
@@ -1381,7 +1386,7 @@ function intro(fatto) {
     setTimeout(() => el.remove(), 650);
   };
   el.addEventListener('click', chiudi);
-  setTimeout(chiudi, 2300);
+  setTimeout(chiudi, 1300);
 }
 
 /* =========================== ROUTER =========================== */
@@ -1432,7 +1437,9 @@ window.addEventListener('scroll', () => {
   requestAnimationFrame(() => { document.body.classList.toggle('scrollato', window.scrollY > 40); scrollTick = false; });
 }, { passive: true });
 // avvio: skeleton già visibile (in index.html) → intro → contenuti
-intro(() => setTimeout(() => { render(); $('#app').classList.add('entra'); }, RIDOTTO ? 0 : 350));
+// mentre scorre l'intro si scaricano già le locandine (file piccoli, nel progetto): quando la home compare sono pronte
+if (!SENZA_FOTO) DB.contenuto.forEach(c => { if (c.copertina) { const i = new Image(); i.decoding = 'async'; i.src = c.copertina; } });
+intro(() => { render(); $('#app').classList.add('entra'); });
 
 /* =========================== PWA =========================== */
 if ('serviceWorker' in navigator && location.protocol !== 'file:') {

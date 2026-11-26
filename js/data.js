@@ -11,6 +11,7 @@ DB.piano = [
   { id_piano: 1, nome: 'Base con pubblicità', prezzo_mensile: 5.99, qualita_max: 'HD', schermi_max: 2, download: false, pubblicita: true },
   { id_piano: 2, nome: 'Standard', prezzo_mensile: 9.99, qualita_max: 'HD', schermi_max: 2, download: true, pubblicita: false },
   { id_piano: 3, nome: 'Premium', prezzo_mensile: 15.99, qualita_max: '4K', schermi_max: 4, download: true, pubblicita: false },
+  { id_piano: 4, nome: 'Gratis con pubblicità', prezzo_mensile: 0, qualita_max: 'SD', schermi_max: 1, download: false, pubblicita: true },
 ];
 
 DB.utente = [

@@ -19,29 +19,32 @@
     <span class="top-linea" aria-hidden="true"></span>
     <a class="logo" href="#/" data-azione="filtro-tipo" data-t="tutti" aria-label="Flusso, home">FLUSSO</a>
     <nav class="nav" aria-label="Navigazione principale">
-      <a href="#/" data-nav="home" data-azione="filtro-tipo" data-t="tutti"><span class="ni">🏠</span><span>Home</span></a>
-      <a href="#/" data-nav="serie" data-azione="filtro-tipo" data-t="serie" class="solo-pc"><span class="ni">📺</span><span>Serie TV</span></a>
-      <a href="#/" data-nav="film" data-azione="filtro-tipo" data-t="film" class="solo-pc"><span class="ni">🎬</span><span>Film</span></a>
-      <a href="#/cerca" data-nav="cerca"><span class="ni">🔍</span><span>Cerca</span></a>
-      <a href="#/playlist" data-nav="playlist"><span class="ni">🎶</span><span>Playlist</span></a>
-      <a href="#/cronologia" data-nav="cronologia" class="solo-pc"><span class="ni">🕘</span><span>Attività</span></a>
-      <a href="#/sql" data-nav="sql"><span class="ni">⌨️</span><span>SQL Lab</span></a>
-      <a href="#/statistiche" data-nav="statistiche"><span class="ni">📊</span><span>Statistiche</span></a>
-      <a href="#/db" data-nav="db"><span class="ni">🗄️</span><span>Database</span></a>
-      <a href="#/er" data-nav="er" class="solo-pc"><span class="ni">🧩</span><span>E/R</span></a>
-      <a href="#/account" data-nav="account" class="solo-mobile"><span class="ni">👤</span><span>Account</span></a>
+      <a href="#/" data-nav="home" data-azione="filtro-tipo" data-t="tutti"><span class="ni">🏠</span><span data-t18="home">Home</span></a>
+      <a href="#/" data-nav="serie" data-azione="filtro-tipo" data-t="serie"><span class="ni">📺</span><span data-t18="serie">Serie TV</span></a>
+      <a href="#/" data-nav="film" data-azione="filtro-tipo" data-t="film"><span class="ni">🎬</span><span data-t18="film">Film</span></a>
+      <a href="#/novita" data-nav="novita"><span class="ni">🔥</span><span data-t18="novita">Nuovi e popolari</span></a>
+      <a href="#/bambini" data-nav="bambini" class="nav-bambini"><span class="ni">🧸</span><span data-t18="bambini">Bambini</span></a>
+      <a href="#/playlist" data-nav="playlist"><span class="ni">➕</span><span data-t18="lista">La mia lista</span></a>
+      <a href="#/cerca" data-nav="cerca" class="solo-mobile"><span class="ni">🔍</span><span data-t18="cerca">Cerca</span></a>
     </nav>
     <div class="top-dx">
       <a class="btn rosso solo-ospite" href="#/accedi">Accedi</a>
+      <div class="cerca-top" id="cerca-top">
+        <button class="cerca-ico" data-azione="apri-cerca" aria-label="Cerca">🔍</button>
+        <input id="cerca-input" type="search" placeholder="Titoli, persone, generi" autocomplete="off" aria-label="Cerca titoli, persone, generi">
+      </div>
       <button id="guida-btn" class="guida-btn" data-guida aria-label="Come funziona: guide animate" title="Come funziona">?</button>
       <button id="installa" class="btn piccolo" hidden>⬇ Installa</button>
       <div class="menu-profilo">
         <a id="profilo-corrente" href="#/chi" title="Cambia profilo" hidden></a>
         <div class="menu-tendina">
-          <a href="#/chi">Cambia profilo</a>
-          <a href="#/account">Account e abbonamento</a>
-          <a href="#/cronologia">Attività</a>
-          <a href="#/" data-azione="esci" class="esci">Esci da Flusso</a>
+          <div id="menu-profili"></div>
+          <a id="menu-modifica" href="#/chi" data-t18="gestisci">✎ Gestisci profili e immagine</a>
+          <a href="#/account" data-t18="account">👤 Account</a>
+          <a href="#/miei" data-t18="miei">🎞️ I miei film</a>
+          <a href="#/cronologia" data-t18="attivita">🕘 Attività</a>
+          <a href="#/lingua" data-t18="lingua">🌐 Lingua</a>
+          <a href="#/" data-azione="esci" class="esci" data-t18="esci">Esci da Flusso</a>
         </div>
       </div>
     </div>
@@ -61,14 +64,17 @@
     </div>
   </div>
   <footer class="footer">
-    <div class="footer-link"><a href="#" data-guida>❓ Come funziona</a><a href="presentazione.html">🎤 Presentazione del progetto</a><a href="#/er">Diagramma E/R</a><a href="#/db">Database</a><a href="#/account">Account</a><a href="#/cerca">Cerca</a></div>
-    <p>Flusso · Progetto di database · Classe 5G · Informatica · Video in streaming gratuito dall'<a href="https://archive.org" target="_blank" rel="noopener">Internet Archive</a>: film e serie di pubblico dominio, più i cortometraggi della Blender Foundation (licenza CC BY) · Locandine: Wikimedia Commons · Utenti, profili, voti e abbonamenti sono inventati · Ritratti dei profili: randomuser.me, DiceBear</p>
+    <div class="footer-link"><a href="#" data-guida>❓ Come funziona</a><a href="#/account">Account</a><a href="#/novita">Nuovi e popolari</a><a href="#/bambini">Bambini</a><a href="#/lingua">Lingua</a><a href="#/cerca">Cerca</a></div>
+    <p>Flusso · Film e serie classici in streaming gratuito dall'<a href="https://archive.org" target="_blank" rel="noopener">Internet Archive</a>: pubblico dominio e Creative Commons · Pubblicità: spot televisivi d'epoca di pubblico dominio · Locandine: Wikimedia Commons e Internet Archive · Progetto scolastico, classe 5G Informatica</p>
   </footer>
   <script src="js/data.js"></script>
+  <script src="js/catalogo.js"></script>
+  <script src="js/pubblicita.js"></script>
+  <script src="js/lingue.js"></script>
   <script src="js/arte.js"></script>
-  <script src="js/sql.js"></script>
   <script src="js/app.js"></script>
   <script src="js/accesso.js"></script>
+  <script src="js/miei.js"></script>
   <script src="js/effetti.js"></script>
   <script src="js/guide.js"></script>
 </body>

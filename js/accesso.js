@@ -51,7 +51,7 @@ const FAQ = [
   ['Posso provarlo senza registrarmi?', `Sì, con un account d'esempio: email <b>marco.rossi@example.com</b>, password <b>${PASSWORD_DEMO}</b> (il profilo di Marco ha il PIN <b>1234</b>).`],
 ];
 pagine.benvenuto = () => {
-  const min = Math.min(...DB.piano.map(p => p.prezzo_mensile));
+  const min = Math.min(...DB.piano.filter(p => p.prezzo_mensile > 0).map(p => p.prezzo_mensile));
   const formEmail = (id) => `<form class="land-form" data-form="inizia">
       <p>Pronto a guardare? Inserisci l'indirizzo email per creare un account o riattivare l'abbonamento.</p>
       <div class="land-campo"><label class="campo-flottante"><input type="email" name="email" id="${id}" placeholder=" " autocomplete="email" required><span>Indirizzo email</span></label>
@@ -61,7 +61,7 @@ pagine.benvenuto = () => {
     <div class="land-velo"></div>
     <div class="land-txt">
       <h1><span style="--i:0">Film e serie</span> <span style="--i:1">classici,</span> <span style="--i:2">senza limiti</span></h1>
-      <p class="land-sotto" style="--i:3">A partire da ${euro(min)}. Disdici quando vuoi.</p>
+      <p class="land-sotto" style="--i:3"><b>Gratis</b> con pubblicità, oppure da ${euro(min)} al mese. Disdici quando vuoi.</p>
       <div style="--i:4" class="land-entra">${formEmail('email-land')}</div>
     </div>
   </div>
@@ -121,32 +121,33 @@ pagine.registrati = (n) => {
       <h1>${PASSI[1]} che fa per te</h1>
       <ul class="reg-spunte"><li>Guarda tutto ciò che vuoi.</li><li>Consigli su misura per te.</li><li>Cambia o disdici il piano in qualsiasi momento.</li></ul>
       <div class="reg-piani" role="radiogroup" aria-label="Piano">
-        ${DB.piano.map((p, i) => `<button type="button" role="radio" aria-checked="${reg.piano === p.id_piano}" class="reg-piano ${reg.piano === p.id_piano ? 'scelto' : ''}" data-azione="reg-piano" data-piano="${p.id_piano}" style="--i:${i}">
+        ${[...DB.piano].sort((a, b) => a.prezzo_mensile - b.prezzo_mensile).map((p, i) => `<button type="button" role="radio" aria-checked="${reg.piano === p.id_piano}" class="reg-piano ${reg.piano === p.id_piano ? 'scelto' : ''}" data-azione="reg-piano" data-piano="${p.id_piano}" style="--i:${i}">
           <span class="rp-testa rp-${p.id_piano}"><b>${esc(p.nome)}</b><span>${p.qualita_max}</span><i class="rp-spunta" aria-hidden="true">✓</i></span>
-          <span class="rp-prezzo">${euro(p.prezzo_mensile)}<small>/mese</small></span>
+          <span class="rp-prezzo">${p.prezzo_mensile ? `${euro(p.prezzo_mensile)}<small>/mese</small>` : 'Gratis'}</span>
           <span class="rp-riga">Schermi contemporanei <b>${p.schermi_max}</b></span>
           <span class="rp-riga">Download <b>${p.download ? 'Sì' : 'No'}</b></span>
           <span class="rp-riga">Pubblicità <b>${p.pubblicita ? 'Sì' : 'No'}</b></span>
-          ${p.id_piano === 2 ? '<span class="rp-top">Il più scelto</span>' : ''}
+          <span class="rp-riga">Qualità <b>${p.qualita_max}</b></span>
+          ${p.id_piano === 2 ? '<span class="rp-top">Il più scelto</span>' : p.prezzo_mensile === 0 ? '<span class="rp-top verde">Senza carta</span>' : ''}
         </button>`).join('')}
       </div>
       <a class="btn rosso pieno grande" href="#/registrati/3">Avanti</a></div>`;
   if (passo === 3) {
     const pi = DB.piano.find(p => p.id_piano === reg.piano);
     corpo = `<form class="reg-form" data-form="reg-3" novalidate>
-      <h1>Imposta il pagamento</h1>
-      <div class="reg-riepilogo"><div><small>Piano scelto</small><b>${esc(pi.nome)}</b><span>${euro(pi.prezzo_mensile)} al mese</span></div><a href="#/registrati/2">Cambia</a></div>
+      <h1>${pi.prezzo_mensile ? 'Imposta il pagamento' : 'Ultimi dati'}</h1>
+      <div class="reg-riepilogo"><div><small>Piano scelto</small><b>${esc(pi.nome)}</b><span>${pi.prezzo_mensile ? euro(pi.prezzo_mensile) + ' al mese' : 'Gratis, con 1-2 spot prima di ogni film'}</span></div><a href="#/registrati/2">Cambia</a></div>
       <div class="auth-err" role="alert" hidden></div>
-      <div class="metodi" role="radiogroup" aria-label="Metodo di pagamento">
+      ${pi.prezzo_mensile === 0 ? '<p class="simulato">🎉 <b>Piano gratuito:</b> nessun pagamento. Prima di ogni film vedrai 2 brevi spot pubblicitari d\'epoca.</p>' : `<div class="metodi" role="radiogroup" aria-label="Metodo di pagamento">
         ${[['carta', '💳', 'Carta di credito o debito'], ['paypal', '🅿️', 'PayPal'], ['giftcard', '🎁', 'Codice regalo']].map(([v, ic, t]) =>
           `<label class="metodo"><input type="radio" name="metodo" value="${v}" ${reg.metodo === v ? 'checked' : ''}><span>${ic}</span><b>${t}</b></label>`).join('')}
       </div>
-      <p class="simulato">🔒 <b>Pagamento simulato.</b> È un progetto scolastico: non ti chiediamo i dati della carta e non viene addebitato nulla. Nel database si registra solo il metodo scelto.</p>
+      <p class="simulato">🔒 <b>Pagamento simulato.</b> È un progetto scolastico: non ti chiediamo i dati della carta e non viene addebitato nulla. Nel database si registra solo il metodo scelto.</p>`}
       <div class="due"><label class="campo-flottante chiaro"><input name="nome" placeholder=" " autocomplete="given-name" required value="${esc(reg.nome)}"><span>Nome</span></label>
       <label class="campo-flottante chiaro"><input name="cognome" placeholder=" " autocomplete="family-name" required value="${esc(reg.cognome)}"><span>Cognome</span></label></div>
       <div class="due"><label class="campo-flottante chiaro"><input type="date" name="nascita" placeholder=" " required max="${oggiISO()}" value="${esc(reg.nascita)}"><span>Data di nascita</span></label>
       <label class="campo-flottante chiaro"><select name="paese">${Object.entries(PAESI).map(([k, v]) => `<option value="${k}" ${reg.paese === k ? 'selected' : ''}>${v}</option>`).join('')}</select><span>Paese</span></label></div>
-      <button class="btn rosso pieno grande">Avvia l'abbonamento</button></form>`;
+      <button class="btn rosso pieno grande">${pi.prezzo_mensile ? "Avvia l'abbonamento" : 'Inizia a guardare gratis'}</button></form>`;
   }
   if (passo === 4) corpo = `<form class="reg-form" data-form="reg-4" novalidate>
       <h1>${PASSI[3]}</h1>
@@ -307,6 +308,7 @@ function mostraErrore(form, msg) {
 function nuovoAbbonamento(idU, idPiano, metodo) {
   const a = { id_abbonamento: prossimoId(DB.abbonamento, 'id_abbonamento'), id_utente: idU, id_piano: idPiano, data_inizio: oggiISO(), data_fine: null, stato: 'attivo', rinnovo_auto: true };
   DB.abbonamento.push(a); stato.abbonamenti.push(a);
+  if (!DB.piano.find(x => x.id_piano === idPiano).prezzo_mensile) return a; // piano gratuito: nessun pagamento
   const id = prossimoId(DB.pagamento, 'id_pagamento');
   const p = { id_pagamento: id, id_abbonamento: a.id_abbonamento, data_ora: adessoISO(), importo: DB.piano.find(x => x.id_piano === idPiano).prezzo_mensile, metodo, esito: 'ok', codice_transazione: 'TX' + String(100000 + id * 7919).slice(-6) + a.id_abbonamento };
   DB.pagamento.push(p); stato.pagamenti.push(p);
@@ -447,7 +449,7 @@ document.addEventListener('submit', async ev => {
     if (!nascita) return mostraErrore(f, 'Inserisci la data di nascita.');
     const anni = (Date.now() - new Date(nascita)) / 31557600000;
     if (anni < 18) return mostraErrore(f, "Per abbonarti devi essere maggiorenne: per i più piccoli c'è il profilo Bambini.");
-    Object.assign(reg, { nome, cognome, nascita, paese: f.paese.value, metodo: f.metodo.value || 'carta' });
+    Object.assign(reg, { nome, cognome, nascita, paese: f.paese.value, metodo: f.metodo?.value || 'carta' });
     occupato(true);
     await new Promise(r => setTimeout(r, RIDOTTO ? 0 : 900));
     location.hash = '#/registrati/4';

@@ -93,29 +93,7 @@ const GUIDE = [
       { testo: '3. Apri il risultato', bersaglio: '.gd-v.on .gd-ris.giusto', azione: P => gVista(P, 'det'), attesa: 1600 },
     ],
   },
-  {
-    id: 'sql', icona: '⌨️', titolo: 'Provare una query nel SQL Lab', pagine: ['sql', 'statistiche', 'db', 'er'],
-    scena: () => `<div class="gd-v on" data-v="sql">${gTop('sql')}
-      <div class="gd-sql"><div class="gd-es"><span>Generalizzazione</span><span>Film più recenti</span><span>GROUP BY + HAVING</span></div>
-      <div class="gd-sql-dx"><pre class="gd-editor"><span class="gd-codice"></span><i class="gd-caret"></i></pre>
-      <span class="gd-btn bianco gd-esegui">▶ Esegui</span><span class="gd-stato"></span>
-      <div class="gd-tab"></div></div></div></div>`,
-    passi: [
-      { testo: '1. Scegli una query d\'esempio', bersaglio: '.gd-es span:nth-child(2)', azione: async (P, ctx) => {
-        P.querySelector('.gd-es span:nth-child(2)').classList.add('on');
-        await gScrivi(P, P.querySelector('.gd-codice'), G_QUERY, ctx.ist ? ctx : { ...ctx, wait: ms => ctx.wait(ms / 4) });
-      } },
-      { testo: '2. Premi ▶ Esegui (oppure Ctrl+Invio)', bersaglio: '.gd-esegui', azione: P => {
-        let r; try { r = FlussoSQL.query(G_QUERY, TABELLE_SQL); } catch (e) { r = { colonne: ['errore'], righe: [[e.message]], ms: 0 }; }
-        P.querySelector('.gd-tab').innerHTML = `<table><tr>${r.colonne.map(c => `<th>${esc(c)}</th>`).join('')}</tr>${r.righe.map((x, i) => `<tr style="--i:${i}">${x.map(v => `<td>${esc(v)}</td>`).join('')}</tr>`).join('')}</table>`;
-        P.querySelector('.gd-stato').textContent = `✓ ${r.righe.length} righe`;
-        P.querySelector('.gd-tab').classList.add('on');
-      }, attesa: 1600 },
-      { testo: '3. Ora modifica la query e riprova!', bersaglio: '.gd-editor', clic: false, attesa: 1600 },
-    ],
-  },
 ];
-const G_QUERY = "SELECT titolo, anno_uscita\nFROM contenuto\nWHERE tipo = 'film'\nORDER BY anno_uscita DESC\nLIMIT 3;";
 
 /* ---------- motore delle guide ---------- */
 const CURSORE = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 2.5 10.6 21l2.6-7.6 7.6-2.7z" fill="#fff" stroke="#111" stroke-width="1.6" stroke-linejoin="round"/></svg>`;

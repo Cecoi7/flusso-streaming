@@ -1,9 +1,8 @@
 // Service worker: salva l'app in cache così funziona anche offline.
-const CACHE = 'flusso-v13';
+const CACHE = 'flusso-v15';
 const FILES = [
-  './', './index.html', './presentazione.html', './css/style.css', './js/data.js', './js/arte.js', './js/sql.js', './js/app.js', './js/accesso.js', './js/effetti.js', './js/guide.js',
+  './', './index.html', './css/style.css', './js/data.js', './js/catalogo.js', './js/pubblicita.js', './js/lingue.js', './js/arte.js', './js/app.js', './js/accesso.js', './js/miei.js', './js/effetti.js', './js/guide.js',
   './manifest.webmanifest', './icons/icon.svg', './icons/icon-192.png', './icons/icon-512.png',
-  './docs/er-diagram.svg',
 ];
 
 self.addEventListener('install', e => {

@@ -22,6 +22,9 @@ try { if (stato.sessione && stato.ricorda === false && !sessionStorage.getItem('
 DB.utente.push(...stato.utenti); DB.profilo.push(...stato.profili);
 DB.abbonamento.push(...stato.abbonamenti); DB.pagamento.push(...stato.pagamenti);
 DB.abbonamento.forEach(a => { if (stato.chiusi[a.id_abbonamento]) { a.stato = 'cancellato'; a.data_fine = stato.chiusi[a.id_abbonamento]; a.rinnovo_auto = false; } });
+// lingua scelta per ogni profilo (pagina Lingua): sovrascrive l'attributo "lingua" di PROFILO
+stato.lingue = stato.lingue || {};
+DB.profilo.forEach(p => { const l = stato.lingue[p.id_utente + '|' + p.nome_profilo]; if (l) p.lingua = l; });
 if (stato.sessione && !DB.utente.some(u => u.id_utente === stato.sessione)) stato.sessione = null;
 if (stato.profilo && stato.profilo.id_utente !== stato.sessione) stato.profilo = null;
 
@@ -44,9 +47,20 @@ function tab(nome) {
 /* =========================== QUERY (come JOIN) =========================== */
 const $ = (s, el = document) => el.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const cont = id => DB.contenuto.find(c => c.id_contenuto === +id);
-const sotto = c => DB[c.tipo].find(x => x.id_contenuto === c.id_contenuto);
-const generiDi = c => DB.classificato.filter(r => r.id_contenuto === c.id_contenuto).map(r => DB.genere.find(g => g.id_genere === r.id_genere));
+const _cont = new Map();
+const cont = id => { const k = +id; let c = _cont.get(k); if (!c) { c = DB.contenuto.find(x => x.id_contenuto === k); if (c) _cont.set(k, c); } return c; };
+const _sotto = new Map();
+const sotto = c => { let x = _sotto.get(c.id_contenuto); if (!x) { x = DB[c.tipo].find(y => y.id_contenuto === c.id_contenuto); if (x) _sotto.set(c.id_contenuto, x); } return x; };
+// generi di ogni titolo: indice costruito una volta sola
+let _generiDi = null;
+const generiDi = c => {
+  if (!_generiDi || _generiDi.n !== DB.classificato.length) {
+    _generiDi = new Map(); _generiDi.n = DB.classificato.length;
+    const gen = new Map(DB.genere.map(g => [g.id_genere, g]));
+    for (const r of DB.classificato) { const l = _generiDi.get(r.id_contenuto) || []; l.push(gen.get(r.id_genere)); _generiDi.set(r.id_contenuto, l); }
+  }
+  return _generiDi.get(c.id_contenuto) || [];
+};
 const castDi = c => DB.partecipa.filter(r => r.id_contenuto === c.id_contenuto).map(r => ({ ...r, p: DB.persona.find(p => p.id_persona === r.id_persona) }));
 const episodiDi = id => DB.episodio.filter(e => e.id_serie === +id);
 const episodio = id => id ? DB.episodio.find(e => e.id_episodio === +id) : null;
@@ -54,13 +68,37 @@ const nomePersona = p => p.cognome ? `${p.nome} ${p.cognome}` : p.nome;
 const iniziali = p => nomePersona(p).split(' ').map(x => x[0]).join('').slice(0, 2);
 const profiloCorr = () => stato.profilo && DB.profilo.find(p => p.id_utente === stato.profilo.id_utente && p.nome_profilo === stato.profilo.nome_profilo);
 const stessoProfilo = (r, p = profiloCorr()) => p && r.id_utente === p.id_utente && r.nome_profilo === p.nome_profilo;
-const ETA_BAMBINO = ['T', '7+', '12+'];
-const visibile = c => { const p = profiloCorr(); return !p || p.tipo !== 'bambino' || ETA_BAMBINO.includes(c.classificazione_eta); };
-const catalogo = () => DB.contenuto.filter(visibile);
+// Bambini: solo titoli per tutti o 7+ e mai horror, thriller, guerra o romantici
+const ETA_BAMBINO = ['T', '7+'];
+const GENERI_NO_BAMBINI = new Set([6, 4, 11, 13]);
+const _perBambini = new Map();
+const perBambini = c => {
+  if (!_perBambini.has(c.id_contenuto)) _perBambini.set(c.id_contenuto, ETA_BAMBINO.includes(c.classificazione_eta) && !generiDi(c).some(g => GENERI_NO_BAMBINI.has(g.id_genere)));
+  return _perBambini.get(c.id_contenuto);
+};
+const visibile = c => { const p = profiloCorr(); return !p || p.tipo !== 'bambino' || perBambini(c); };
+// "Prossimamente": titoli con data di aggiunta futura → si vedono nella pagina Nuovi e popolari ma non si possono ancora guardare
+const OGGI = (() => { const d = new Date(); return new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); })();
+const prossimamente = c => c.data_aggiunta > OGGI;
+const nuovo = c => !prossimamente(c) && (Date.parse(OGGI) - Date.parse(c.data_aggiunta)) / 864e5 <= 30;
+const catalogo = () => DB.contenuto.filter(c => visibile(c) && !prossimamente(c));
+const inArrivo = () => DB.contenuto.filter(c => visibile(c) && prossimamente(c)).sort((a, b) => a.data_aggiunta.localeCompare(b.data_aggiunta));
+const fmtGiorno = d => new Date(d + 'T12:00').toLocaleDateString('it-IT', { day: 'numeric', month: 'short' });
+// Lingue: audio originale e sottotitoli (dal catalogo dell'Internet Archive)
+const LINGUE = { it: 'Italiano', en: 'Inglese', fr: 'Francese', de: 'Tedesco', es: 'Spagnolo', ru: 'Russo', ja: 'Giapponese', sv: 'Svedese', da: 'Danese', pt: 'Portoghese', hi: 'Hindi', fi: 'Finlandese', nl: 'Olandese', zh: 'Cinese', pl: 'Polacco', cs: 'Ceco', muto: 'Muto (didascalie)' };
+const nomeLingua = l => LINGUE[l] || (l || '').toUpperCase();
+// popolarità (scaricamenti sull'Internet Archive) per le Top 10
+const popolarita = c => c.popolarita || 0;
 
+// medie dei voti calcolate una volta per pagina (con 1000 titoli evita di rileggere tutti i voti per ogni card)
+let _medie = null;
 function media(c) {
-  const v = tab('valuta').filter(x => x.id_contenuto === c.id_contenuto);
-  return v.length ? { m: v.reduce((a, b) => a + b.voto, 0) / v.length, n: v.length } : null;
+  if (!_medie) {
+    _medie = new Map();
+    for (const v of tab('valuta')) { const x = _medie.get(v.id_contenuto) || { s: 0, n: 0 }; x.s += v.voto; x.n++; _medie.set(v.id_contenuto, x); }
+  }
+  const x = _medie.get(c.id_contenuto);
+  return x ? { m: x.s / x.n, n: x.n } : null;
 }
 function durataSec(c, ep) {
   if (ep) return ep.durata_min * 60;
@@ -149,9 +187,11 @@ function card(c, opz = {}) {
   const med = media(c);
   return `<a class="card" href="#/c/${c.id_contenuto}" data-card="${c.id_contenuto}" aria-label="${esc(c.titolo)}">
     <div class="thumb" ${sfondo(c)}>
-      ${arte(c, 'poster', '', c.titolo)}
+      ${c.copertina ? '' : arte(c, 'poster', '', c.titolo)}
       ${locandina(c)}
+      ${c.copertina ? `<span class="card-tit-riserva" aria-hidden="true">${esc(c.titolo)}</span>` : ''}
       <span class="riflesso" aria-hidden="true"></span>
+      ${prossimamente(c) ? `<span class="badge-pross">${fmtGiorno(c.data_aggiunta)}</span>` : nuovo(c) ? '<span class="badge-nuovo">Nuovo</span>' : ''}
       ${opz.perc != null ? `<span class="barra"><i style="width:${opz.perc}%"></i></span>` : ''}
       <span class="eta eta-${c.classificazione_eta.replace('+', '')}">${c.classificazione_eta}</span>
     </div>
@@ -164,7 +204,7 @@ function card(c, opz = {}) {
 function poster(c, n) {
   return `<a class="top10" href="#/c/${c.id_contenuto}" aria-label="${n}. ${esc(c.titolo)}" style="--n:${n}">
     <span class="top-n">${n}</span>
-    <span class="poster" data-card="${c.id_contenuto}" ${sfondo(c)}>${arte(c, 'poster', '', c.titolo)}${locandina(c)}</span>
+    <span class="poster" data-card="${c.id_contenuto}" ${sfondo(c)}>${c.copertina ? '' : arte(c, 'poster', '', c.titolo)}${locandina(c)}</span>
   </a>`;
 }
 const riga = (titolo, html, cls = '', link = '') => html ? `<section class="riga ${cls}">
@@ -187,6 +227,30 @@ const errorePagina = (e) => pagina(`<div class="errore-pagina" role="alert">
   <p class="muted">La pagina non si è caricata correttamente (${esc(e && e.message || 'errore sconosciuto')}). I tuoi dati sono al sicuro.</p>
   <div class="hero-btn"><button class="btn bianco" onclick="render()">↻ Riprova</button><a class="btn grigio" href="#/">Torna alla Home</a></div></div>`);
 const pagina = (html, cls = '') => `<div class="pagina ${cls}">${html}</div>`;
+// Griglia "a blocchi": con centinaia di titoli se ne mostrano 48 e i successivi arrivano mentre scorri (scroll infinito)
+const BLOCCO = 48, _code = new Map(); let _codaId = 0;
+function grigliaProgressiva(lista, opz = {}) {
+  const id = ++_codaId;
+  if (lista.length > BLOCCO) _code.set(id, { lista, da: BLOCCO, opz });
+  return `<div class="griglia">${lista.slice(0, BLOCCO).map(c => card(c, opz)).join('')}</div>${lista.length > BLOCCO ? `<div class="altri" data-coda="${id}" aria-hidden="true"><span class="spinner"></span></div>` : ''}`;
+}
+function caricaBlocco(el) {
+  const q = _code.get(+el.dataset.coda);
+  if (!q) { osservaAltri?.unobserve(el); el.remove(); return; }
+  const g = el.previousElementSibling, nuovi = q.lista.slice(q.da, q.da + BLOCCO);
+  q.da += BLOCCO;
+  g.insertAdjacentHTML('beforeend', nuovi.map(c => card(c, q.opz)).join(''));
+  if (!RIDOTTO) [...g.children].slice(-nuovi.length).forEach((c, i) => c.animate([{ opacity: 0, transform: 'translateY(14px)' }, { opacity: 1, transform: 'none' }], { duration: 380, delay: Math.min(i, 12) * 25, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'backwards' }));
+  if (q.da >= q.lista.length) { _code.delete(+el.dataset.coda); osservaAltri?.unobserve(el); el.remove(); }
+}
+const osservaAltri = 'IntersectionObserver' in window ? new IntersectionObserver(voci => voci.forEach(v => { if (v.isIntersecting) caricaBlocco(v.target); }), { rootMargin: '900px 0px' }) : null;
+// riserva: controllo anche durante lo scroll (alcuni browser non avvisano se la pagina è in secondo piano)
+function controllaAltri() { document.querySelectorAll('.altri').forEach(el => { if (el.getBoundingClientRect().top < innerHeight + 900) caricaBlocco(el); }); }
+window.addEventListener('scroll', () => { clearTimeout(controllaAltri.t); controllaAltri.t = setTimeout(controllaAltri, 120); }, { passive: true });
+function attivaAltri() {
+  setTimeout(controllaAltri, 200);
+  document.querySelectorAll('.altri').forEach(el => { if (osservaAltri) osservaAltri.observe(el); else { const q = _code.get(+el.dataset.coda); if (q) { el.previousElementSibling.insertAdjacentHTML('beforeend', q.lista.slice(q.da).map(c => card(c, q.opz)).join('')); } el.remove(); } });
+}
 
 /* =========================== PAGINE =========================== */
 const pagine = {};
@@ -208,20 +272,27 @@ pagine.chi = () => {
       </button>
       ${gestisciProfili && creati.has(p.nome_profilo) ? `<button class="elimina-prof" data-azione="elimina-profilo" data-p="${esc(p.nome_profilo)}" aria-label="Elimina il profilo ${esc(p.nome_profilo)}">✕</button>` : ''}
     </div>`).join('');
-  const nuovo = profili.length < 5 ? `<div class="profilo-cella" style="--i:${profili.length}"><a class="profilo-btn" href="#/nuovo-profilo"><span class="avatar aggiungi">＋</span><span class="pn">Aggiungi profilo</span></a></div>` : '';
-  return `<div class="chi"><h1>${gestisciProfili ? 'Gestisci profili' : 'Chi vuole guardare Flusso?'}</h1>
+  const nuovo = profili.length < 5 ? `<div class="profilo-cella" style="--i:${profili.length}"><a class="profilo-btn" href="#/nuovo-profilo"><span class="avatar aggiungi">＋</span><span class="pn">${T('aggiungi_p')}</span></a></div>` : '';
+  return `<div class="chi"><h1>${gestisciProfili ? T('gestisci_p') : T('chi')}</h1>
     <div class="profili grandi">${tile}${nuovo}</div>
     <div class="chi-azioni">
-      <button class="btn contorno" data-azione="gestisci-profili">${gestisciProfili ? 'Fatto' : 'Gestisci profili'}</button>
-      <button class="btn testo" data-azione="esci">Esci da Flusso</button>
+      <button class="btn contorno" data-azione="gestisci-profili">${gestisciProfili ? T('fatto') : T('gestisci_p')}</button>
+      <button class="btn testo" data-azione="esci">${T('esci')}</button>
     </div>
     ${gestisciProfili ? '<p class="muted">Clicca su un profilo per cambiarne l\'immagine. Con ✕ elimini i profili che hai creato tu.</p>' : ''}
-    <p class="nota">Account di <b>${esc(u.nome)} ${esc(u.cognome)}</b> · ${esc(pianoAttivo(u.id_utente)?.nome || 'nessun piano attivo')}. Ogni profilo è un'<b>entità debole</b>: esiste solo dentro un account UTENTE ed è identificato da utente + nome del profilo.</p></div>`;
+    <p class="muted chi-piano">${esc(u.nome)} ${esc(u.cognome)} · ${esc(pianoAttivo(u.id_utente)?.nome || 'nessun piano attivo')}</p></div>`;
 };
 
 // --- Home / catalogo ---
 const HERO = [4, 13, 3, 2];
-let heroIdx = 0, heroTimer = null, filtroTipo = 'tutti';
+let heroIdx = 0, heroTimer = null, filtroTipo = 'tutti', filtroLingua = '', filtroGenere = '', filtroOrdine = 'pop';
+// indice genere → titoli (calcolato una volta per lista: con centinaia di film evita migliaia di ricerche)
+function generiIndice(lista) {
+  const ids = new Set(lista.map(c => c.id_contenuto)), out = {};
+  for (const r of DB.classificato) if (ids.has(r.id_contenuto)) (out[r.id_genere] = out[r.id_genere] || []).push(cont(r.id_contenuto));
+  return out;
+}
+const topDieci = tipo => catalogo().filter(c => c.tipo === tipo).sort((a, b) => popolarita(b) - popolarita(a)).slice(0, 10);
 // video di sfondo del banner: parte da un punto "interessante" (circa il 20% del film)
 const inizioAnteprima = c => c.tipo === 'film' ? Math.round(sotto(c).durata_min * 60 * 0.2) : 60;
 const videoSfondo = c => { const u = videoDi(c); return u ? `<video class="hero-video" muted playsinline preload="none" data-src="${u}#t=${inizioAnteprima(c)}" aria-hidden="true"></video>` : ''; };
@@ -237,8 +308,8 @@ function heroHtml(c) {
       <p>${esc(c.trama)}</p>
       <div class="hero-gen">${esc(gen)}</div>
       <div class="hero-btn">
-        <button class="btn bianco" data-azione="play" data-id="${c.id_contenuto}" ${c.tipo === 'serie' ? 'data-s="1" data-e="1"' : ''}>▶ Riproduci</button>
-        <a class="btn grigio" href="#/c/${c.id_contenuto}">ⓘ Altre info</a>
+        <button class="btn bianco" data-azione="play" data-id="${c.id_contenuto}" ${c.tipo === 'serie' ? 'data-s="1" data-e="1"' : ''}>▶ ${T('riproduci')}</button>
+        <a class="btn grigio" href="#/c/${c.id_contenuto}">ⓘ ${T('altre_info')}</a>
       </div>
     </div>
     <div class="hero-dots">${heroLista().map((h, i) => `<button class="${i === heroIdx ? 'on' : ''}" data-azione="hero" data-i="${i}" aria-label="Titolo ${i + 1}"></button>`).join('')}</div>`;
@@ -252,35 +323,58 @@ pagine.home = () => {
   for (const r of mieRip) if (!r.completata && !continua.some(x => x.id_contenuto === r.id_contenuto)) continua.push(r);
   const cat = catalogo();
   const top = cat.map(c => ({ c, m: media(c) })).filter(x => x.m).sort((a, b) => b.m.m - a.m.m || b.m.n - a.m.n).slice(0, 10).map(x => x.c);
-  const novita = [...cat].sort((a, b) => b.data_aggiunta.localeCompare(a.data_aggiunta)).slice(0, 12);
-  const generiVisibili = DB.genere.filter(g => cat.some(c => DB.classificato.some(r => r.id_contenuto === c.id_contenuto && r.id_genere === g.id_genere)));
+  const topFilm = topDieci('film'), topSerie = topDieci('serie');
+  const novita = [...cat].sort((a, b) => b.data_aggiunta.localeCompare(a.data_aggiunta)).slice(0, 16);
+  const generiDiCat = generiIndice(cat);
+  const generiVisibili = DB.genere.filter(g => (generiDiCat[g.id_genere] || []).length);
   const hero = heroLista()[heroIdx % heroLista().length];
-  const perGenere = [5, 3, 9, 6, 2].map(id => DB.genere.find(g => g.id_genere === id)).map(g => ({ g, lista: cat.filter(c => DB.classificato.some(r => r.id_contenuto === c.id_contenuto && r.id_genere === g.id_genere)) })).filter(x => x.lista.length >= 2);
+  const perPop = l => [...l].sort((a, b) => popolarita(b) - popolarita(a));
+  const perGenere = [5, 2, 6, 4, 3, 10, 8, 9, 12, 13, 11, 1, 7, 14].map(id => DB.genere.find(g => g.id_genere === id)).filter(Boolean)
+    .map(g => ({ g, lista: perPop(generiDiCat[g.id_genere] || []) })).filter(x => x.lista.length >= 4);
+  const dalMondo = perPop(cat.filter(c => c.tipo === 'film' && !['en', 'muto'].includes(c.lingua_originale)));
+  const arrivo = inArrivo();
 
   if (filtroTipo !== 'tutti') {
-    const lista = cat.filter(c => c.tipo === filtroTipo);
-    return `<div class="sotto-header"><h1>${TIPO[filtroTipo].label}</h1>${filtri()}</div>
-      ${pagina(`<div class="griglia">${lista.map(c => card(c)).join('')}</div>`)}`;
+    // pagina Film / Serie TV con i filtri per lingua e genere, come nelle app di streaming
+    let lista = cat.filter(c => c.tipo === filtroTipo);
+    const lingue = [...new Set(lista.map(c => c.lingua_originale))].sort((a, b) => lista.filter(c => c.lingua_originale === b).length - lista.filter(c => c.lingua_originale === a).length);
+    if (filtroLingua && !lingue.includes(filtroLingua)) filtroLingua = '';
+    if (filtroLingua) lista = lista.filter(c => c.lingua_originale === filtroLingua);
+    if (filtroGenere) lista = lista.filter(c => (generiDiCat[filtroGenere] || []).includes(c));
+    lista = filtroOrdine === 'anno' ? [...lista].sort((a, b) => b.anno_uscita - a.anno_uscita) : filtroOrdine === 'az' ? [...lista].sort((a, b) => a.titolo.localeCompare(b.titolo)) : perPop(lista);
+    return `<div class="sotto-header"><div class="tit-filtri"><h1>${T(filtroTipo)}</h1>
+        <select class="sel" data-azione="filtro-genere" aria-label="Genere"><option value="">${T('generi')}</option>${generiVisibili.map(g => `<option value="${g.id_genere}" ${+filtroGenere === g.id_genere ? 'selected' : ''}>${esc(nomeGenere(g))}</option>`).join('')}</select>
+        <select class="sel" data-azione="filtro-ordine" aria-label="Ordina"><option value="pop" ${filtroOrdine === 'pop' ? 'selected' : ''}>${T('piu_visti')}</option><option value="anno" ${filtroOrdine === 'anno' ? 'selected' : ''}>${T('piu_recenti')}</option><option value="az" ${filtroOrdine === 'az' ? 'selected' : ''}>${T('az')}</option></select></div>
+      ${filtri()}
+      <div class="chips lingue" role="group" aria-label="Lingua">${['', ...lingue].map(l => `<button class="chip ${filtroLingua === l ? 'on' : ''}" data-azione="filtro-lingua" data-l="${l}">${l ? nomeLingua(l) : T('tutte_lingue')}</button>`).join('')}</div></div>
+      ${pagina(`<p class="muted conta">${T('titoli', lista.length)}</p>${lista.length ? grigliaProgressiva(lista) : vuoto('Nessun titolo con questi filtri.')}`)}`;
   }
   return `
   <section class="hero" id="hero">${heroHtml(hero)}</section>
   <div class="righe">
     ${filtri()}
-    ${continua.length ? riga(`Continua a guardare per ${esc(p.nome_profilo)}`, continua.map(r => {
+    ${continua.length ? riga(T('continua', esc(p.nome_profilo)), continua.map(r => {
       const c = cont(r.id_contenuto); const ep = episodio(r.id_episodio);
       const perc = Math.min(100, r.secondi_riprodotti / durataSec(c, ep) * 100);
       return card(c, { perc, dett: ep ? `S${ep.n_stagione}:E${ep.n_episodio} «${ep.titolo}»` : `Riprendi da ${fmtDurata(r.secondi_riprodotti)}` })
         .replace('<a class="card', `<a data-azione="play" data-id="${c.id_contenuto}" ${ep ? `data-s="${ep.n_stagione}" data-e="${ep.n_episodio}"` : ''} data-da="${r.secondi_riprodotti}" class="card`);
-    }).join('') + consigliati(continua, top).map(c => card(c, { dett: 'Consigliato per te' })).join('')) : ''}
-    ${riga('I 10 titoli più votati oggi', top.map((c, i) => poster(c, i + 1)).join(''), 'riga-top')}
-    ${riga('Nuovi arrivi', novita.map(c => card(c)).join(''))}
-    ${perGenere.map(x => riga(esc(x.g.nome), x.lista.map(c => card(c)).join(''), '', `<a class="vedi" href="#/genere/${x.g.id_genere}">Vedi tutto ›</a>`)).join('')}
-    ${riga('Serie TV', cat.filter(c => c.tipo === 'serie').map(c => card(c)).join(''), '', `<a class="vedi" data-azione="filtro-tipo" data-t="serie" href="#/">Vedi tutto ›</a>`)}
-    <section class="riga"><div class="riga-h"><h2>Sfoglia per genere</h2></div>
+    }).join('') + consigliati(continua, top).map(c => card(c, { dett: T('consigliato') })).join('')) : ''}
+    ${typeof mieiFilm === 'function' && mieiFilm().length ? riga(T('miei'), mieiFilm().map(cardMio).join(''), '', `<a class="vedi" href="#/miei">${T('vedi_tutto')}</a>`) : ''}
+    ${riga(T('top_film'), topFilm.map((c, i) => poster(c, i + 1)).join(''), 'riga-top', `<a class="vedi" href="#/novita/top-film">${T('nuovi_popolari')}</a>`)}
+    ${riga(T('nuovi'), novita.map(c => card(c)).join(''))}
+    ${arrivo.length ? riga(T('prossimamente'), arrivo.map(c => card(c, { dett: T('dal', fmtGiorno(c.data_aggiunta)) })).join(''), 'riga-pross', `<a class="vedi" href="#/novita/arrivo">${T('ricordamelo_l')}</a>`) : ''}
+    ${perGenere.slice(0, 3).map(x => riga(esc(nomeGenere(x.g)), x.lista.slice(0, 24).map(c => card(c)).join(''), '', `<a class="vedi" href="#/genere/${x.g.id_genere}">${T('vedi_tutti', x.lista.length)}</a>`)).join('')}
+    ${topSerie.length >= 3 ? riga(T('top_serie'), topSerie.map((c, i) => poster(c, i + 1)).join(''), 'riga-top') : ''}
+    ${top.length >= 3 ? riga(T('amati'), top.map(c => card(c)).join('')) : ''}
+    ${dalMondo.length >= 4 ? riga(T('mondo'), dalMondo.slice(0, 24).map(c => card(c, { dett: `${nomeLingua(c.lingua_originale)} · ${c.anno_uscita}` })).join(''), '', `<a class="vedi" data-azione="filtro-tipo" data-t="film" href="#/">${T('scegli_lingua')}</a>`) : ''}
+    ${perGenere.slice(3).map(x => riga(esc(nomeGenere(x.g)), x.lista.slice(0, 24).map(c => card(c)).join(''), '', `<a class="vedi" href="#/genere/${x.g.id_genere}">${T('vedi_tutti', x.lista.length)}</a>`)).join('')}
+    ${riga(T('serie'), cat.filter(c => c.tipo === 'serie').map(c => card(c)).join(''), '', `<a class="vedi" data-azione="filtro-tipo" data-t="serie" href="#/">${T('vedi_tutto')}</a>`)}
+    <section class="riga"><div class="riga-h"><h2>${T('sfoglia')}</h2></div>
       <div class="generi">${generiVisibili.map(g => {
-        const primo = cat.find(c => DB.classificato.some(r => r.id_contenuto === c.id_contenuto && r.id_genere === g.id_genere));
-        const n = cat.filter(c => DB.classificato.some(r => r.id_contenuto === c.id_contenuto && r.id_genere === g.id_genere)).length;
-        return `<a class="genere-tile" href="#/genere/${g.id_genere}" ${sfondo(primo)}>${arte(primo, 'sfondo', 'g')}${locandina(primo)}<span>${esc(g.nome)}<small>${n} ${n === 1 ? 'titolo' : 'titoli'}</small></span></a>`;
+        const lg = perPop(generiDiCat[g.id_genere]);
+        const primo = lg[0];
+        const n = lg.length;
+        return `<a class="genere-tile" href="#/genere/${g.id_genere}" ${sfondo(primo)}>${arte(primo, 'sfondo', 'g')}${locandina(primo)}<span>${esc(nomeGenere(g))}<small>${T('titoli', n)}</small></span></a>`;
       }).join('')}</div>
     </section>
   </div>`;
@@ -290,16 +384,16 @@ function consigliati(continua, top) {
   const visti = new Set(tab('riproduzione').filter(r => stessoProfilo(r)).map(r => r.id_contenuto));
   return top.concat(catalogo()).filter((c, i, a) => a.indexOf(c) === i && !visti.has(c.id_contenuto)).slice(0, Math.max(0, 6 - continua.length));
 }
-const filtri = () => `<div class="chips" role="tablist">${['tutti', 'film', 'serie'].map(t => `<button class="chip ${filtroTipo === t ? 'on' : ''}" data-azione="filtro-tipo" data-t="${t}">${t === 'tutti' ? 'Tutto' : TIPO[t].label}</button>`).join('')}<button class="chip sorpresa" data-azione="sorpresa" title="Scegli un titolo a caso">🎲 Sorprendimi</button></div>`;
+const filtri = () => `<div class="chips" role="tablist">${['tutti', 'film', 'serie'].map(t => `<button class="chip ${filtroTipo === t ? 'on' : ''}" data-azione="filtro-tipo" data-t="${t}">${t === 'tutti' ? T('tutto') : T(t)}</button>`).join('')}<button class="chip sorpresa" data-azione="sorpresa" title="Scegli un titolo a caso">${T('sorprendimi')}</button></div>`;
 
 // --- Elenco per genere ---
 pagine.genere = (id) => {
   const g = DB.genere.find(x => x.id_genere === +id);
   if (!g) return pagina(vuoto('Genere non trovato.'));
-  const lista = catalogo().filter(c => DB.classificato.some(r => r.id_contenuto === c.id_contenuto && r.id_genere === g.id_genere));
-  return `<div class="sotto-header"><a class="indietro" href="#/">‹ Home</a><h1>${esc(g.nome)}</h1>
-    <p class="muted">Relazione N:M <b>CLASSIFICATO</b> · ${lista.length} titoli</p></div>
-    ${pagina(`<div class="griglia">${lista.map(c => card(c)).join('') || vuoto('Nessun contenuto disponibile per questo profilo.')}</div>`)}`;
+  const lista = (generiIndice(catalogo())[g.id_genere] || []).sort((a, b) => popolarita(b) - popolarita(a));
+  return `<div class="sotto-header"><a class="indietro" href="#/">‹ ${T('home')}</a><h1>${esc(nomeGenere(g))}</h1>
+    <p class="muted">${T('titoli', lista.length)}</p></div>
+    ${pagina(lista.length ? grigliaProgressiva(lista) : vuoto('Nessun contenuto disponibile per questo profilo.'))}`;
 };
 
 // --- Dettaglio contenuto ---
@@ -312,19 +406,20 @@ pagine.c = (id) => {
   const mio = tab('valuta').find(v => stessoProfilo(v, p) && v.id_contenuto === c.id_contenuto);
   const gen = generiDi(c), cast = castDi(c);
   const mie = tab('playlist').filter(pl => stessoProfilo(pl, p));
-  const ruoli = { attore: 'Cast', regista: 'Regia' };
+  const ruoli = { attore: T('persone'), regista: T('regia') };
   const perRuolo = r => cast.filter(x => x.ruolo === r).map(x => `<a href="#/p/${x.id_persona}">${esc(nomePersona(x.p))}</a>`).join(', ');
   let scheda = [];
-  if (c.tipo === 'film') scheda = [['Durata', `${s.durata_min} min`], ['Paese', s.paese_produzione || '—']];
-  if (c.tipo === 'serie') scheda = [['Stato', s.stato], ['Stagioni', `${nStagioni(c)} (derivato)`], ['Episodi', episodiDi(c.id_contenuto).length]];
-  scheda.push(['Lingua', c.lingua_originale.toUpperCase()], ['Nel catalogo dal', fmtData(c.data_aggiunta)]);
+  if (c.tipo === 'film') scheda = [[T('durata'), `${s.durata_min} min`], [T('paese'), s.paese_produzione || '—']];
+  if (c.tipo === 'serie') scheda = [['Stagioni', `${nStagioni(c)}`], [T('episodi'), episodiDi(c.id_contenuto).length]];
+  const audio = c.audio || c.lingua_originale;
+  scheda.push([T('lingua_audio_k'), nomeLingua(audio) + (audio !== c.lingua_originale ? ` (orig. ${nomeLingua(c.lingua_originale)})` : '')], [T('sottotitoli_k'), (c.sottotitoli || []).map(([l]) => nomeLingua(l)).join(', ') || '—'], [T('nel_catalogo'), fmtData(c.data_aggiunta)]);
 
   let episodi = '';
   if (c.tipo === 'serie') {
     const eps = episodiDi(c.id_contenuto), nStag = nStagioni(c);
     if (stagioneSel > nStag) stagioneSel = 1;
     const visti = tab('riproduzione').filter(r => stessoProfilo(r, p) && r.id_episodio);
-    episodi = `<section class="blocco"><div class="riga-h"><h2>Episodi</h2>
+    episodi = `<section class="blocco"><div class="riga-h"><h2>${T('episodi')}</h2>
       ${nStag > 1 ? `<select class="sel" data-azione="stagione" aria-label="Stagione">${Array.from({ length: nStag }, (_, i) => `<option value="${i + 1}" ${stagioneSel === i + 1 ? 'selected' : ''}>Stagione ${i + 1}</option>`).join('')}</select>` : '<span class="muted">Stagione 1</span>'}</div>
       <ol class="episodi">${eps.filter(e => e.n_stagione === stagioneSel).map(e => {
         const v = visti.filter(r => r.id_episodio === e.id_episodio).pop();
@@ -351,16 +446,17 @@ pagine.c = (id) => {
       <div class="hero-meta">${med ? `<span class="match">${Math.round(med.m * 20)}% di gradimento</span>` : ''}<span>${c.anno_uscita}</span><span class="eta eta-${c.classificazione_eta.replace('+', '')}">${c.classificazione_eta}</span><span>${esc(infoBreve(c).split(' · ').slice(1).join(' · '))}</span></div>
       <div class="hero-btn">
         ${(() => { // se il profilo ha lasciato a metà questo titolo, il pulsante riprende da lì
+          if (prossimamente(c)) { const on = (stato.ricorda_titoli || []).includes(c.id_contenuto); return `<span class="conto">${T('in_arrivo', fmtGiorno(c.data_aggiunta))}</span><button class="btn bianco btn-ricorda-det ${on ? 'on' : ''}" data-azione="ricordamelo" data-id="${c.id_contenuto}"><i>🔔</i> <span>${on ? T('ti_avviseremo') : T('ricordamelo')}</span></button>`; }
           const r = tab('riproduzione').filter(x => stessoProfilo(x, p) && x.id_contenuto === c.id_contenuto).sort((a, b) => b.data_ora_inizio.localeCompare(a.data_ora_inizio))[0];
           const ep = r && episodio(r.id_episodio);
-          if (r && !r.completata) return `<button class="btn bianco" data-azione="play" data-id="${c.id_contenuto}" ${ep ? `data-s="${ep.n_stagione}" data-e="${ep.n_episodio}"` : ''} data-da="${r.secondi_riprodotti}">▶ Riprendi${ep ? ` S${ep.n_stagione}:E${ep.n_episodio}` : ''} da ${fmtDurata(r.secondi_riprodotti)}</button>`;
-          return `<button class="btn bianco" data-azione="play" data-id="${c.id_contenuto}" ${c.tipo === 'serie' ? 'data-s="1" data-e="1"' : ''}>▶ ${c.tipo === 'serie' ? 'Riproduci S1:E1' : 'Riproduci'}</button>`;
+          if (r && !r.completata) return `<button class="btn bianco" data-azione="play" data-id="${c.id_contenuto}" ${ep ? `data-s="${ep.n_stagione}" data-e="${ep.n_episodio}"` : ''} data-da="${r.secondi_riprodotti}">▶ ${T('riprendi')}${ep ? ` S${ep.n_stagione}:E${ep.n_episodio}` : ''} ${T('da')} ${fmtDurata(r.secondi_riprodotti)}</button>`;
+          return `<button class="btn bianco" data-azione="play" data-id="${c.id_contenuto}" ${c.tipo === 'serie' ? 'data-s="1" data-e="1"' : ''}>▶ ${T('riproduci')}${c.tipo === 'serie' ? ' S1:E1' : ''}</button>`;
         })()}
-        <label class="btn grigio sel-pl">＋ La mia playlist
+        <label class="btn grigio sel-pl">${T('la_mia_lista_btn')}
           <select data-azione="aggiungi-pl" data-id="${c.id_contenuto}" aria-label="Aggiungi a playlist">
-            <option value="">Scegli…</option>${mie.map(pl => `<option value="${pl.id_playlist}">${esc(pl.nome)}</option>`).join('')}<option value="nuova">＋ Nuova playlist…</option>
+            <option value="">${T('scegli')}</option>${mie.map(pl => `<option value="${pl.id_playlist}">${esc(pl.nome)}</option>`).join('')}<option value="nuova">${T('nuova_pl')}</option>
           </select></label>
-        <span class="voto" title="Il tuo voto (relazione VALUTA)">${[1, 2, 3, 4, 5].map(i => `<button data-azione="vota" data-id="${c.id_contenuto}" data-v="${i}" class="${mio && i <= mio.voto ? 'on' : ''}" aria-label="Voto ${i} su 5">★</button>`).join('')}</span>
+        <span class="voto" title="★">${[1, 2, 3, 4, 5].map(i => `<button data-azione="vota" data-id="${c.id_contenuto}" data-v="${i}" class="${mio && i <= mio.voto ? 'on' : ''}" aria-label="Voto ${i} su 5">★</button>`).join('')}</span>
       </div>
     </div>
   </section>
@@ -369,22 +465,23 @@ pagine.c = (id) => {
     <div>
       <p class="trama">${esc(c.trama || '')}</p>
       <div class="scheda">${scheda.map(([k, v]) => `<div><small>${k}</small><b>${esc(v)}</b></div>`).join('')}</div>
-      <p class="fonte">🎞️ Video in streaming gratuito dall'<a href="${paginaArchivio(c)}" target="_blank" rel="noopener">Internet Archive ↗</a> · ${c.anno_uscita >= 2008 ? 'licenza Creative Commons (Blender Foundation)' : 'pubblico dominio'}</p>
+      <p class="fonte">🎞️ Internet Archive · <a href="${paginaArchivio(c)}" target="_blank" rel="noopener">archive.org ↗</a> · ${c.anno_uscita >= 2005 ? 'Creative Commons' : 'pubblico dominio'}</p>
     </div>
     <div class="det-lato">
       ${['regista', 'attore'].filter(r => cast.some(x => x.ruolo === r)).map(r => `<p><span class="muted">${ruoli[r]}:</span> ${perRuolo(r)}</p>`).join('')}
-      <p><span class="muted">Generi:</span> ${gen.map(g => `<a href="#/genere/${g.id_genere}">${esc(g.nome)}</a>`).join(', ')}</p>
+      <p><span class="muted">${T('generi_k')}:</span> ${gen.map(g => `<a href="#/genere/${g.id_genere}">${esc(nomeGenere(g))}</a>`).join(', ')}</p>
+      ${c.regista && !cast.some(x => x.ruolo === 'regista') ? `<p><span class="muted">${T('regia')}:</span> ${esc(c.regista)}</p>` : ''}
       ${med ? `<p><span class="muted">Valutazione:</span> ${stelle(med.m)} <b>${med.m.toFixed(1)}</b> <small class="muted">(${med.n} voti)</small></p>` : ''}
     </div>
   </div>
   ${episodi}
-  ${c.tipo === 'film' ? `<section class="blocco"><h2>Scene <small class="muted">· fotogrammi veri del film: tocca una scena per guardarla da quel punto</small></h2>
+  ${c.tipo === 'film' ? `<section class="blocco"><h2>${T('scene')}</h2>
     <div class="galleria" data-scene="${esc(s.file_video)}" data-id="${c.id_contenuto}">${[0, 1, 2, 3, 4, 5].map(i => `<button class="scena skel" data-azione="play" data-id="${c.id_contenuto}" data-da="${Math.round(s.durata_min * 60 * (i + 0.5) / 6)}" aria-label="Guarda da ${fmtDurata(s.durata_min * 60 * (i + 0.5) / 6)}">
       <span class="scena-t">${fmtDurata(s.durata_min * 60 * (i + 0.5) / 6)}</span></button>`).join('')}</div></section>` : ''}
-  ${cast.length ? `<section class="blocco"><h2>Persone <small class="muted">· relazione N:M PARTECIPA (ruolo, personaggio)</small></h2>
+  ${cast.length ? `<section class="blocco"><h2>${T('persone')}</h2>
     <div class="cast">${cast.map(r => `<a class="persona" href="#/p/${r.id_persona}">${fotoPersona(r.p)}
       <span><b>${esc(nomePersona(r.p))}</b><small>${ruoli[r.ruolo]}${r.personaggio ? ' · ' + esc(r.personaggio) : ''}</small></span></a>`).join('')}</div></section>` : ''}
-  ${simili.length ? `<section class="blocco"><h2>Altri titoli simili</h2><div class="griglia riempi">${simili.slice(0, 6).map(x => card(x)).join('')}</div></section>` : ''}
+  ${simili.length ? `<section class="blocco"><h2>${T('simili')}</h2><div class="griglia riempi">${simili.slice(0, 6).map(x => card(x)).join('')}</div></section>` : ''}
   `)}`;
 };
 
@@ -423,13 +520,16 @@ function risultati() {
     if (cerca.anno && c.anno_uscita !== +cerca.anno) return false;
     if (cerca.eta && c.classificazione_eta !== cerca.eta) return false;
     if (!q) return true;
-    const testo = [c.titolo, c.trama, ...(c.tipo === 'serie' ? episodiDi(c.id_contenuto).map(e => e.titolo) : []), ...castDi(c).map(r => nomePersona(r.p) + ' ' + (r.personaggio || '')), ...generiDi(c).map(g => g.nome)].join(' ').toLowerCase();
+    const testo = [c.titolo, c.trama, c.regista || '', nomeLingua(c.lingua_originale), ...(c.tipo === 'serie' ? episodiDi(c.id_contenuto).map(e => e.titolo) : []), ...castDi(c).map(r => nomePersona(r.p) + ' ' + (r.personaggio || '')), ...generiDi(c).map(g => g.nome + ' ' + nomeGenere(g))].join(' ').toLowerCase();
     return testo.includes(q);
   });
   const persone = q ? DB.persona.filter(p => nomePersona(p).toLowerCase().includes(q)) : [];
   return `${persone.length ? `<h2 class="h2">Persone</h2><div class="cast">${persone.map(p => `<a class="persona" href="#/p/${p.id_persona}">${fotoPersona(p)}<span><b>${esc(nomePersona(p))}</b><small>${[...new Set(DB.partecipa.filter(r => r.id_persona === p.id_persona).map(r => r.ruolo))].join(', ')}</small></span></a>`).join('')}</div>` : ''}
-    <h2 class="h2">${q || cerca.tipo || cerca.genere || cerca.anno || cerca.eta ? 'Risultati' : 'Esplora tutto il catalogo'} <span class="muted">(${lista.length})</span></h2>
-    <div class="griglia">${lista.map(c => card(c)).join('') || vuoto('Nessun risultato. Prova a cambiare i filtri.')}</div>`;
+    ${q.length >= 2 ? `<div class="dove-guardarlo"><span>🎬 ${T('dove_tit', esc(cerca.q.trim()))}</span>
+      <a class="btn bianco" href="https://www.justwatch.com/it/cerca?q=${encodeURIComponent(cerca.q.trim())}" target="_blank" rel="noopener">${T('dove_btn')} ↗</a>
+      <small class="muted">${T('dove_nota')}</small></div>` : ''}
+    <h2 class="h2">${q || cerca.tipo || cerca.genere || cerca.anno || cerca.eta ? T('risultati') : T('esplora')} <span class="muted">(${lista.length})</span></h2>
+    ${lista.length ? grigliaProgressiva(lista) : vuoto(T('nessun_ris'))}`;
 }
 
 // --- Playlist ---
@@ -454,7 +554,7 @@ pagine.playlist = (id) => {
       ${pl.descrizione ? `<p class="muted">${esc(pl.descrizione)}</p>` : ''}<p class="muted small">${righe.length} titoli · ${fmtDurata(tot)} · creata il ${fmtData(pl.data_creazione)}</p>
       <div class="hero-btn">${righe.length ? `<button class="btn bianco" data-azione="play" data-id="${righe[0].id_contenuto}" ${cont(righe[0].id_contenuto).tipo === 'serie' ? 'data-s="1" data-e="1"' : ''}>▶ Riproduci</button>` : ''}
       ${mia && pl.id_playlist >= 1000 ? `<button class="btn grigio" data-azione="elimina-pl" data-id="${pl.id_playlist}">Elimina</button>` : ''}</div></div></div>
-      <p class="nota">Relazione N:M <b>CONTIENE</b> con gli attributi <i>posizione</i> e <i>data_aggiunta</i>.</p>
+      
       <ol class="lista">${righe.map((r, i) => {
         const c = cont(r.id_contenuto);
         return `<li><span class="pos">${r.posizione}</span><a href="#/c/${c.id_contenuto}" class="lista-item"><span class="mini" ${sfondo(c)}>${arte(c, 'larga')}${locandina(c)}</span><span><b>${esc(c.titolo)}</b><small>${TIPO[c.tipo].label} · ${esc(infoBreve(c))} · aggiunto il ${fmtData(r.data_aggiunta)}</small></span></a>
@@ -526,10 +626,10 @@ pagine.account = () => {
     </section>
   </div>
   <section class="box"><h2>Piani disponibili</h2><div class="piani">
-    ${DB.piano.map(pi => `<div class="piano ${att && att.id_piano === pi.id_piano ? 'corrente' : ''}"><div class="piano-top"><b>${esc(pi.nome)}</b><span>${pi.qualita_max}</span></div><div class="prezzo">${euro(pi.prezzo_mensile)}<small>/mese</small></div>
+    ${[...DB.piano].sort((a, b) => a.prezzo_mensile - b.prezzo_mensile).map(pi => `<div class="piano ${att && att.id_piano === pi.id_piano ? 'corrente' : ''}"><div class="piano-top"><b>${esc(pi.nome)}</b><span>${pi.qualita_max}</span></div><div class="prezzo">${pi.prezzo_mensile ? `${euro(pi.prezzo_mensile)}<small>/mese</small>` : T('gratis')}</div>
       <ul><li>${pi.schermi_max} schermi contemporanei</li><li>${pi.download ? '✓ Download offline' : '✕ Niente download'}</li><li>${pi.pubblicita ? 'Con pubblicità' : '✓ Senza pubblicità'}</li></ul>
       ${att && att.id_piano === pi.id_piano ? '<span class="badge rosso">Il tuo piano</span>' : `<button class="btn grigio piccolo-g" data-azione="cambia-piano" data-piano="${pi.id_piano}">Passa a ${esc(pi.nome)}</button>`}</div>`).join('')}
-  </div><p class="muted">Cambiare piano chiude l'abbonamento attuale e ne apre uno nuovo (nuove righe in ABBONAMENTO e PAGAMENTO). Pagamento simulato: nessun addebito.</p></section>
+  </div><p class="muted">Puoi cambiare piano quando vuoi: il nuovo piano parte da oggi. Pagamento simulato: nessun addebito. Con i piani con pubblicità prima di ogni film partono 1 o 2 spot.</p></section>
   <section class="box"><h2>Pagamenti <small class="muted">· ${pag.length} addebiti · totale pagato ${euro(totale)}</small></h2>
     <div class="tab-scroll"><table class="tabella"><thead><tr><th>#</th><th>Data</th><th>Abb.</th><th>Importo</th><th>Metodo</th><th>Esito</th><th>Transazione</th></tr></thead><tbody>
     ${pag.map((x, i) => `<tr class="${i >= 8 ? 'extra' : ''}"><td>${x.id_pagamento}</td><td>${fmtData(x.data_ora)}</td><td>${x.id_abbonamento}</td><td>${euro(x.importo)}</td><td>${x.metodo}</td><td><span class="stato ${x.esito}">${x.esito}</span></td><td><code>${x.codice_transazione || '—'}</code></td></tr>`).join('')}
@@ -537,334 +637,76 @@ pagine.account = () => {
     ${pag.length > 8 ? `<button class="btn grigio piccolo-g" data-azione="tutti-pag">Mostra tutti i ${pag.length} pagamenti</button>` : ''}</section>`);
 };
 
-// --- Esplora database: ogni tabella così come sarebbe nel DB ---
-pagine.db = (nome) => {
-  const tabelle = Object.keys(DB.meta);
-  nome = tabelle.includes(nome) ? nome : 'contenuto';
-  const righe = tab(nome);
-  const m = DB.meta[nome];
-  const col = righe.length ? Object.keys(righe[0]) : [];
-  const val = v => v === null || v === undefined ? '<span class="null">NULL</span>' : typeof v === 'boolean' ? (v ? 'TRUE' : 'FALSE') : esc(v);
-  return pagina(`${datiNav('db')}<h1>Database</h1>
-    <p class="nota">Le 17 tabelle dello schema logico (13 entità + 4 relazioni N:M) con i dati usati dall'app. <b>PK</b> = chiave primaria · <b>FK</b> = chiave esterna.</p>
-    <div class="db-layout">
-      <nav class="db-tabs">${tabelle.map(t => `<a href="#/db/${t}" class="${t === nome ? 'on' : ''}"><span>${t}</span><small>${tab(t).length}</small></a>`).join('')}</nav>
-      <section class="box db-box"><h2>${nome.toUpperCase()} <small class="muted">· ${m.tipo} · ${righe.length} righe</small></h2>
-      <div class="tab-scroll"><table class="tabella db"><thead><tr>${col.map(k => `<th>${k}${m.pk.includes(k) ? ' <span class="k pk">PK</span>' : ''}${m.fk.includes(k) ? ' <span class="k fk">FK</span>' : ''}</th>`).join('')}</tr></thead>
-      <tbody>${righe.slice(0, 200).map(r => `<tr>${col.map(k => `<td>${val(r[k])}</td>`).join('')}</tr>`).join('')}</tbody></table></div></section>
-    </div>`);
+// (Le pagine Database, SQL Lab, Statistiche e Diagramma E/R sono nel repository separato "flusso-database".)
+
+// --- Nuovi e popolari: prossimamente (con promemoria e conto alla rovescia), Top 10 film e serie, nuovi arrivi ---
+let schedaNovita = 'arrivo';
+const miniPoster = c => `<span class="mini-pos" ${sfondo(c)}>${c.copertina ? `<img src="${c.copertina}" alt="" loading="lazy" decoding="async">` : arte(c, 'poster')}</span>`;
+pagine.novita = (sch) => {
+  if (sch) schedaNovita = sch;
+  const ricordati = stato.ricorda_titoli || [];
+  const tabs = [['arrivo', '🍿 ' + T('prossimamente')], ['top-film', '🔟 ' + T('top_film')], ['top-serie', '🔟 ' + T('top_serie')], ['nuovi', '🔥 ' + T('nuovi')]];
+  let corpo = '';
+  if (schedaNovita === 'arrivo') {
+    const lista = inArrivo();
+    corpo = lista.map((c, i) => {
+      const d = new Date(c.data_aggiunta + 'T12:00'), giorni = Math.ceil((d - Date.parse(OGGI + 'T12:00')) / 864e5);
+      const on = ricordati.includes(c.id_contenuto);
+      return `<article class="arrivo" style="--i:${Math.min(i, 8)}">
+        <div class="arrivo-data"><small>${d.toLocaleDateString(linguaUI(), { month: 'short' })}</small><b>${d.getDate()}</b></div>
+        <div class="arrivo-card"><a class="arrivo-img" href="#/c/${c.id_contenuto}" ${sfondo(c)}>${c.copertina ? `<img src="${c.copertina}" alt="" loading="lazy">` : arte(c, 'poster')}</a>
+          <div class="arrivo-txt"><span class="conto">${T('disponibile_tra', giorni)}</span><h3>${esc(c.titolo)}</h3>
+            <small class="muted">${c.anno_uscita} · ${generiDi(c).map(nomeGenere).join(' · ')} · ${nomeLingua(c.lingua_originale)}</small>
+            <p>${esc(c.trama)}</p>
+            <div class="arrivo-az"><button class="btn-ricorda ${on ? 'on' : ''}" data-azione="ricordamelo" data-id="${c.id_contenuto}"><i>🔔</i><span>${on ? T('ti_avviseremo') : T('ricordamelo')}</span></button>
+              <a class="btn grigio piccolo-g" href="#/c/${c.id_contenuto}">ⓘ ${T('altre_info')}</a></div></div></div></article>`;
+    }).join('') || vuoto('🍿 —');
+  } else if (schedaNovita === 'nuovi') {
+    corpo = `<div class="griglia">${[...catalogo()].sort((a, b) => b.data_aggiunta.localeCompare(a.data_aggiunta)).slice(0, 40).map(c => card(c)).join('')}</div>`;
+  } else {
+    const lista = topDieci(schedaNovita === 'top-film' ? 'film' : 'serie');
+    corpo = `<div class="top-lista">${lista.map((c, i) => `<a class="top-voce" href="#/c/${c.id_contenuto}" style="--i:${i}"><span class="num">${i + 1}</span>${miniPoster(c)}
+      <span><b>${esc(c.titolo)}</b><small>${c.anno_uscita} · ${generiDi(c).slice(0, 2).map(nomeGenere).join(' · ')}<br>👁 ${popolarita(c).toLocaleString(linguaUI())}</small></span></a>`).join('')}</div>`;
+  }
+  return pagina(`<h1>${T('novita')}</h1>
+    <div class="np-tabs" role="tablist">${tabs.map(([k, l]) => `<a class="np-tab ${schedaNovita === k ? 'on' : ''}" href="#/novita/${k}" role="tab">${l}</a>`).join('')}</div>${corpo}`);
 };
 
-// --- Navigazione comune alle pagine "dati" ---
-const datiNav = att => `<nav class="dati-nav" aria-label="Sezione dati">${[
-  ['db', '🗄️', 'Tabelle'], ['sql', '⌨️', 'SQL Lab'], ['statistiche', '📊', 'Statistiche'], ['er', '🧩', 'Schema E/R'],
-].map(([k, i, t]) => `<a href="#/${k}" class="${k === att ? 'on' : ''}">${i} ${t}</a>`).join('')}<a href="presentazione.html">🎤 Presentazione</a></nav>`;
-
-/* =========================== SQL LAB =========================== */
-// Le tabelle che il motore SQL può interrogare: le stesse della pagina Database (dati di esempio + dati creati nell'app).
-const TABELLE_SQL = Object.fromEntries(Object.keys(DB.meta).map(k => [k, () => tab(k)]));
-const ESEMPI_SQL = [
-  { t: 'I film più recenti', c: 'SELECT · WHERE · ORDER BY', s: `SELECT titolo, anno_uscita, classificazione_eta
-FROM contenuto
-WHERE tipo = 'film'
-ORDER BY anno_uscita DESC;`, d: 'La query più semplice: filtra con WHERE e ordina con ORDER BY. Il campo <i>tipo</i> è il discriminatore della generalizzazione.' },
-  { t: 'Film con la loro durata', c: 'Generalizzazione · JOIN', s: `-- padre (contenuto) + figlia (film): stessa chiave id_contenuto
-SELECT c.titolo, f.durata_min, f.paese_produzione
-FROM contenuto c
-JOIN film f ON f.id_contenuto = c.id_contenuto
-ORDER BY f.durata_min DESC;`, d: 'La generalizzazione è stata ristrutturata con tabelle figlie: per leggere un film si unisce la riga del padre con quella della figlia sulla stessa chiave.' },
-  { t: 'Il cast di ogni titolo', c: 'N:M · 3 tabelle', s: `SELECT c.titolo, pe.nome, pe.cognome, pa.ruolo, pa.personaggio
-FROM partecipa pa
-JOIN persona pe   ON pe.id_persona   = pa.id_persona
-JOIN contenuto c  ON c.id_contenuto  = pa.id_contenuto
-ORDER BY c.titolo, pa.ruolo;`, d: 'PARTECIPA è una relazione molti a molti: diventa una tabella con le chiavi di PERSONA e CONTENUTO più i suoi attributi (ruolo, personaggio).' },
-  { t: 'Generi con almeno 3 titoli', c: 'GROUP BY · HAVING', s: `SELECT g.nome AS genere, COUNT(*) AS titoli
-FROM classificato cl
-JOIN genere g ON g.id_genere = cl.id_genere
-GROUP BY g.nome
-HAVING COUNT(*) >= 3
-ORDER BY titoli DESC;`, d: 'GROUP BY crea un gruppo per genere, COUNT(*) conta le righe di ogni gruppo e HAVING filtra i gruppi (WHERE invece filtra le singole righe).' },
-  { t: 'Classifica per voto medio', c: 'AVG · ROUND · N:M', s: `SELECT c.titolo,
-       ROUND(AVG(v.voto), 1) AS media,
-       COUNT(*)              AS voti
-FROM valuta v
-JOIN contenuto c ON c.id_contenuto = v.id_contenuto
-GROUP BY c.titolo
-ORDER BY media DESC, voti DESC;`, d: 'I voti stanno nella relazione N:M VALUTA. AVG calcola la media del gruppo; è la stessa query che usa la home per il "% di gradimento".' },
-  { t: 'Profili e il loro utente', c: 'Entità debole', s: `-- PROFILO è debole: la chiave è (id_utente, nome_profilo)
-SELECT u.email, p.nome_profilo, p.tipo, p.lingua
-FROM profilo p
-JOIN utente u ON u.id_utente = p.id_utente
-ORDER BY u.id_utente, p.nome_profilo;`, d: 'Nel profilo la chiave primaria è composta: id_utente (ereditata dall\'UTENTE tramite POSSIEDE) + nome_profilo. Per questo due utenti possono avere un profilo con lo stesso nome.' },
-  { t: 'Titoli mai guardati', c: 'NOT EXISTS · subquery correlata', s: `SELECT c.titolo, c.tipo
-FROM contenuto c
-WHERE NOT EXISTS (
-  SELECT * FROM riproduzione r
-  WHERE r.id_contenuto = c.id_contenuto
-)
-ORDER BY c.tipo, c.titolo;`, d: 'La subquery è <b>correlata</b>: per ogni contenuto cerca se esiste almeno una riproduzione. Prova a guardare uno di questi titoli e riesegui: sparisce dalla lista!' },
-  { t: 'Stesso risultato con LEFT JOIN', c: 'LEFT JOIN · IS NULL', s: `SELECT c.titolo, c.tipo
-FROM contenuto c
-LEFT JOIN riproduzione r ON r.id_contenuto = c.id_contenuto
-WHERE r.id_riproduzione IS NULL
-ORDER BY c.tipo, c.titolo;`, d: 'Il LEFT JOIN tiene anche i contenuti senza riproduzioni: per loro le colonne di <i>r</i> sono NULL. È un modo alternativo alla query precedente.' },
-  { t: 'Quanti episodi ha ogni serie', c: 'Subquery scalare', s: `SELECT c.titolo,
-       (SELECT COUNT(*) FROM episodio e WHERE e.id_serie = c.id_contenuto) AS episodi,
-       (SELECT MAX(n_stagione) FROM episodio e WHERE e.id_serie = c.id_contenuto) AS stagioni
-FROM contenuto c
-WHERE c.tipo = 'serie'
-ORDER BY episodi DESC;`, d: 'Le stagioni sono un <b>attributo derivato</b> di SERIE: non si salvano, si calcolano con MAX(n_stagione) sugli episodi.' },
-  { t: 'Chi ha guardato cosa', c: '4 tabelle · LEFT JOIN', s: `SELECT r.nome_profilo AS profilo, c.titolo,
-       e.n_stagione AS st, e.n_episodio AS ep,
-       ROUND(r.secondi_riprodotti / 60) AS minuti, r.dispositivo
-FROM riproduzione r
-JOIN contenuto c      ON c.id_contenuto = r.id_contenuto
-LEFT JOIN episodio e  ON e.id_episodio  = r.id_episodio
-ORDER BY r.data_ora_inizio DESC;`, d: 'RIF_EPISODIO è (0,1): per i film l\'episodio non c\'è, quindi serve LEFT JOIN. Le riproduzioni che fai nell\'app (con i secondi guardati davvero) compaiono qui in cima.' },
-  { t: 'Dove si trova ogni video', c: 'CONCAT · generalizzazione', s: `-- l'indirizzo del video si costruisce con due attributi:
--- id_archivio (CONTENUTO) + file_video (FILM)
-SELECT c.titolo,
-       CONCAT('https://archive.org/download/', c.id_archivio, '/', f.file_video) AS url_video
-FROM contenuto c
-JOIN film f ON f.id_contenuto = c.id_contenuto
-ORDER BY c.anno_uscita;`, d: 'Il database non contiene i video, solo dove trovarli: <i>id_archivio</i> è l\'oggetto sull\'Internet Archive e <i>file_video</i> il file. Il player dell\'app costruisce proprio questo indirizzo.' },
-  { t: 'Incassi mese per mese', c: 'SUM · SUBSTR · GROUP BY alias', s: `SELECT SUBSTR(data_ora, 1, 7) AS mese,
-       COUNT(*)                AS pagamenti,
-       ROUND(SUM(importo), 2)  AS incasso
-FROM pagamento
-WHERE esito = 'ok'
-GROUP BY mese
-ORDER BY mese DESC;`, d: 'Si raggruppano i pagamenti riusciti per mese (i primi 7 caratteri della data). Il grafico degli incassi nella pagina Statistiche usa proprio questa query.' },
-  { t: 'Abbonamenti attivi', c: '3 tabelle · 1:N', s: `SELECT u.nome, u.cognome, p.nome AS piano, p.prezzo_mensile, a.data_inizio
-FROM abbonamento a
-JOIN utente u ON u.id_utente = a.id_utente
-JOIN piano  p ON p.id_piano  = a.id_piano
-WHERE a.stato = 'attivo';`, d: 'ABBONAMENTO è dal lato N di due relazioni 1:N (SOTTOSCRIVE e RIF_PIANO): per questo contiene le chiavi esterne id_utente e id_piano.' },
-  { t: 'Profilo più attivo', c: 'CASE · SUM', s: `SELECT nome_profilo AS profilo,
-       COUNT(*) AS riproduzioni,
-       ROUND(SUM(secondi_riprodotti) / 60) AS minuti,
-       CASE WHEN SUM(secondi_riprodotti) > 7200 THEN 'Super fan'
-            WHEN SUM(secondi_riprodotti) > 1800 THEN 'Abituale'
-            ELSE 'Occasionale' END AS livello
-FROM riproduzione
-GROUP BY id_utente, nome_profilo
-ORDER BY minuti DESC;`, d: 'CASE WHEN assegna un\'etichetta in base a una condizione, come un if. Il gruppo usa la chiave completa del profilo: (id_utente, nome_profilo).' },
-];
-let sqlTesto = (() => { try { return sessionStorage.getItem('flusso-sql') || ESEMPI_SQL[0].s; } catch (e) { return ESEMPI_SQL[0].s; } })();
-let sqlEsempio = 0;
-
-const KW_SQL = new Set([...FlussoSQL.KW, 'COUNT', 'SUM', 'AVG', 'MIN', 'MAX', 'ROUND', 'UPPER', 'LOWER', 'LENGTH', 'COALESCE', 'IFNULL', 'ABS', 'YEAR', 'MONTH', 'SUBSTR', 'SUBSTRING', 'CONCAT', 'NOW']);
-function evidenziaSQL(src, err) {
-  // colori della sintassi; l'eventuale errore viene sottolineato nel punto esatto
-  let out = '', i = 0;
-  const re = /(--[^\n]*)|('(?:[^']|'')*'?)|(\b\d+(?:\.\d+)?\b)|([A-Za-z_À-ÿ][\wÀ-ÿ]*)|([\s\S])/g;
-  let m;
-  while ((m = re.exec(src))) {
-    const [t, com, str, n, w] = m;
-    const pos = m.index;
-    let h = esc(t);
-    if (com) h = `<span class="s-com">${h}</span>`;
-    else if (str) h = `<span class="s-str">${h}</span>`;
-    else if (n) h = `<span class="s-num">${h}</span>`;
-    else if (w) h = KW_SQL.has(w.toUpperCase()) ? `<span class="s-kw">${h}</span>` : DB.meta[w.toLowerCase()] ? `<span class="s-tab">${h}</span>` : h;
-    if (err !== undefined && err !== null && pos <= err && err < pos + t.length) h = `<mark>${h}</mark>`;
-    out += h; i = pos + t.length;
-    if (!t.length) re.lastIndex++;
-  }
-  // errore alla fine della query (es. manca un pezzo): un segnaposto evidenziato dopo l'ultimo carattere
-  if (err !== undefined && err !== null && err >= src.length) out += '<mark class="fine">␣</mark>';
-  return out + '\n';
-}
-pagine.sql = () => {
-  const ex = ESEMPI_SQL[sqlEsempio] || { c: 'Query di un grafico', d: 'Questa query genera un grafico della pagina Statistiche: prova a modificarla ed eseguila di nuovo.' };
-  return pagina(`${datiNav('sql')}
-  <div class="sql-head"><div><h1>SQL Lab</h1>
-    <p class="muted">Interroga il database di Flusso con il <b>SQL vero</b>. Il motore è scritto da zero in JavaScript
-    (<code>js/sql.js</code>): tokenizer, parser ed esecutore di JOIN, GROUP BY, HAVING, subquery. Lavora sui dati <b>vivi</b> dell'app.</p></div></div>
-  <div class="sql-layout">
-    <aside class="sql-esempi" aria-label="Query di esempio">
-      <h3>Query di esempio</h3>
-      ${ESEMPI_SQL.map((e, i) => `<button class="sql-es ${i === sqlEsempio ? 'on' : ''}" data-azione="sql-esempio" data-i="${i}"><b>${esc(e.t)}</b><small>${esc(e.c)}</small></button>`).join('')}
-    </aside>
-    <section class="sql-centro">
-      <div class="sql-spiega" id="sql-spiega"><span class="kicker">${esc(ex.c)}</span><p>${ex.d}</p></div>
-      <div class="editor">
-        <pre class="evidenza" id="sql-evid" aria-hidden="true">${evidenziaSQL(sqlTesto)}</pre>
-        <textarea id="sql-in" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Query SQL">${esc(sqlTesto)}</textarea>
-      </div>
-      <div class="sql-barra">
-        <button class="btn rosso" data-azione="sql-esegui">▶ Esegui <kbd>Ctrl</kbd>+<kbd>Invio</kbd></button>
-        <button class="btn grigio" data-azione="sql-copia">Copia</button>
-        <button class="btn grigio" data-azione="sql-pulisci">Pulisci</button>
-        <span class="sql-stato" id="sql-stato"></span>
-      </div>
-      <div id="sql-out" class="sql-out" aria-live="polite"></div>
-    </section>
-    <aside class="sql-schema" aria-label="Tabelle del database">
-      <h3>Tabelle <small class="muted">tocca per inserire</small></h3>
-      ${Object.entries(DB.meta).map(([t, m]) => {
-        const righe = tab(t); const cols = righe.length ? Object.keys(righe[0]) : [];
-        return `<details${t === 'contenuto' ? ' open' : ''}><summary><span data-azione="sql-inserisci" data-v="${t}">${t}</span><small>${righe.length}</small></summary>
-          <ul>${cols.map(c => `<li data-azione="sql-inserisci" data-v="${c}">${c}${m.pk.includes(c) ? ' <span class="k pk">PK</span>' : ''}${m.fk.includes(c) ? ' <span class="k fk">FK</span>' : ''}</li>`).join('')}</ul></details>`;
-      }).join('')}
-    </aside>
-  </div>`, 'pagina-sql');
-};
-function eseguiSQL() {
-  const ta = $('#sql-in'); if (!ta) return;
-  sqlTesto = ta.value;
-  try { sessionStorage.setItem('flusso-sql', sqlTesto); } catch (e) { /* ignora */ }
-  const out = $('#sql-out'), st = $('#sql-stato');
-  try {
-    const r = FlussoSQL.query(sqlTesto, TABELLE_SQL);
-    $('#sql-evid').innerHTML = evidenziaSQL(sqlTesto);
-    st.innerHTML = `<b>${r.righe.length}</b> ${r.righe.length === 1 ? 'riga' : 'righe'} · ${r.ms < 1 ? r.ms.toFixed(2) : r.ms.toFixed(1)} ms`;
-    st.className = 'sql-stato ok';
-    const val = v => v === null || v === undefined ? '<span class="null">NULL</span>' : typeof v === 'boolean' ? (v ? 'TRUE' : 'FALSE') : typeof v === 'number' ? `<span class="s-num">${Number.isInteger(v) ? v : Math.round(v * 100) / 100}</span>` : esc(v);
-    out.innerHTML = r.righe.length ? `<div class="tab-scroll sql-tab"><table class="tabella db"><thead><tr><th>#</th>${r.colonne.map(c => `<th>${esc(c)}</th>`).join('')}</tr></thead>
-      <tbody>${r.righe.slice(0, 300).map((rw, i) => `<tr style="--i:${Math.min(i, 20)}"><td class="muted">${i + 1}</td>${rw.map(v => `<td>${val(v)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`
-      : `<div class="vuoto">La query è corretta ma non restituisce righe.</div>`;
-  } catch (e) {
-    const pos = e.pos ?? null;
-    $('#sql-evid').innerHTML = evidenziaSQL(sqlTesto, pos);
-    st.textContent = 'Errore'; st.className = 'sql-stato ko';
-    const riga = pos !== null ? sqlTesto.slice(0, pos).split('\n').length : null;
-    out.innerHTML = `<div class="sql-errore"><b>⚠ ${esc(e.name === 'ErroreSQL' ? 'Errore nella query' : 'Errore')}${riga ? ` (riga ${riga})` : ''}</b><p>${esc(e.message)}</p></div>`;
-  }
-}
-
-/* =========================== STATISTICHE (ogni grafico è una query) =========================== */
-const STAT_SQL = {
-  generi: { t: 'Minuti guardati per genere', s: `SELECT g.nome AS genere, ROUND(SUM(r.secondi_riprodotti) / 60) AS minuti
-FROM riproduzione r
-JOIN classificato cl ON cl.id_contenuto = r.id_contenuto
-JOIN genere g        ON g.id_genere     = cl.id_genere
-GROUP BY g.nome
-ORDER BY minuti DESC;`, tipo: 'barre-o', unita: 'min' },
-  dispositivi: { t: 'Riproduzioni per dispositivo', s: `SELECT dispositivo, COUNT(*) AS riproduzioni
-FROM riproduzione
-GROUP BY dispositivo
-ORDER BY riproduzioni DESC;`, tipo: 'barre-v', unita: '' },
-  incassi: { t: 'Incassi mensili (pagamenti riusciti)', s: `SELECT SUBSTR(data_ora, 1, 7) AS mese, ROUND(SUM(importo), 2) AS incasso
-FROM pagamento
-WHERE esito = 'ok'
-GROUP BY mese
-ORDER BY mese;`, tipo: 'linea', unita: '€' },
-  voti: { t: 'I titoli più votati', s: `SELECT c.titolo, ROUND(AVG(v.voto), 1) AS media, COUNT(*) AS voti
-FROM valuta v
-JOIN contenuto c ON c.id_contenuto = v.id_contenuto
-GROUP BY c.titolo
-ORDER BY media DESC, voti DESC
-LIMIT 8;`, tipo: 'barre-o', unita: '★', max: 5 },
-};
-const KPI_SQL = [
-  ['Utenti', `SELECT COUNT(*) FROM utente`, ''],
-  ['Profili', `SELECT COUNT(*) FROM profilo`, ''],
-  ['Titoli nel catalogo', `SELECT COUNT(*) FROM contenuto`, ''],
-  ['Ore guardate', `SELECT ROUND(SUM(secondi_riprodotti) / 3600, 1) FROM riproduzione`, 'h'],
-  ['Incasso totale', `SELECT ROUND(SUM(importo), 2) FROM pagamento WHERE esito = 'ok'`, '€'],
-];
-const fmtNum = (v, u) => u === '€' ? euro(v) : (Number.isInteger(v) ? v.toLocaleString('it-IT') : v.toLocaleString('it-IT', { maximumFractionDigits: 1 })) + (u && u !== '€' ? ' ' + u : '');
-function grafico(id) {
-  const g = STAT_SQL[id];
-  let r; try { r = FlussoSQL.query(g.s, TABELLE_SQL); } catch (e) { return vuoto('Errore: ' + esc(e.message)); }
-  const et = r.righe.map(x => x[0]), val = r.righe.map(x => +x[1] || 0);
-  const max = g.max || Math.max(1, ...val);
-  if (g.tipo === 'barre-o') {
-    return `<div class="g-barre-o">${et.map((e, i) => `<div class="g-riga" data-tip="${esc(e)}: ${fmtNum(val[i], g.unita)}${r.colonne[2] ? ' · ' + r.righe[i][2] + ' ' + r.colonne[2] : ''}">
-      <span class="g-et">${esc(e)}</span><span class="g-traccia"><i style="--v:${val[i] / max};--i:${i}"></i></span><b>${fmtNum(val[i], g.unita)}</b></div>`).join('')}</div>`;
-  }
-  if (g.tipo === 'barre-v') {
-    return `<div class="g-barre-v">${et.map((e, i) => `<div class="g-col" data-tip="${esc(e)}: ${val[i]} riproduzioni"><b>${val[i]}</b><span class="g-traccia-v"><i style="--v:${val[i] / max};--i:${i}"></i></span><span class="g-et">${esc(e)}</span></div>`).join('')}</div>`;
-  }
-  // linea: incassi nel tempo
-  const W = 1180, H = 300, px = 44, py = 18, n = val.length;
-  const x = i => px + (W - px - 12) * (n > 1 ? i / (n - 1) : .5), y = v => H - 26 - (H - 26 - py) * (v / max);
-  const pts = val.map((v, i) => `${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(' ');
-  const passi = 4, griglia = Array.from({ length: passi + 1 }, (_, k) => max * k / passi);
-  const mesi = ['gen', 'feb', 'mar', 'apr', 'mag', 'giu', 'lug', 'ago', 'set', 'ott', 'nov', 'dic'];
-  const etMese = s => `${mesi[+s.slice(5, 7) - 1]} ${s.slice(2, 4)}`;
-  const ogni = Math.ceil(n / 12);
-  return `<svg class="g-linea" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(g.t)}">
-    ${griglia.map(v => `<line x1="${px}" x2="${W - 12}" y1="${y(v)}" y2="${y(v)}" class="g-grid"/><text x="${px - 8}" y="${y(v) + 4}" class="g-ax" text-anchor="end">${Math.round(v)}</text>`).join('')}
-    <polygon class="g-area" points="${x(0)},${y(0)} ${pts} ${x(n - 1)},${y(0)}"/>
-    <polyline class="g-tratto" points="${pts}" pathLength="1"/>
-    ${et.map((m, i) => i % ogni === 0 ? `<text x="${x(i)}" y="${H - 6}" class="g-ax" text-anchor="middle">${etMese(m)}</text>` : '').join('')}
-    ${val.map((v, i) => `<g class="g-punto" data-tip="${etMese(et[i])}: ${euro(v)}"><rect x="${x(i) - (W / n) / 2}" y="0" width="${W / n}" height="${H - 20}" fill="transparent"/><line x1="${x(i)}" x2="${x(i)}" y1="${py}" y2="${H - 26}" class="g-croce"/><circle cx="${x(i)}" cy="${y(v)}" r="4.5"/></g>`).join('')}
-  </svg>`;
-}
-pagine.statistiche = () => {
-  const kpi = KPI_SQL.map(([t, s, u]) => { let v = '—'; try { v = fmtNum(FlussoSQL.query(s, TABELLE_SQL).righe[0][0] ?? 0, u); } catch (e) { /* ignora */ } return `<div class="kpi" data-tip="${esc(s)}"><small>${t}</small><b>${v}</b></div>`; }).join('');
-  const card = (id, cls = '') => `<section class="box g-card ${cls}"><div class="g-top"><h2>${STAT_SQL[id].t}</h2>
-      <button class="g-q" data-azione="g-query" aria-expanded="false">⌨️ Query</button></div>
-      ${grafico(id)}
-      <div class="g-sql" hidden><pre class="evidenza statica">${evidenziaSQL(STAT_SQL[id].s)}</pre>
-      <button class="btn grigio piccolo-g" data-azione="sql-apri" data-id="${id}">Apri nel SQL Lab ›</button></div></section>`;
-  return pagina(`${datiNav('statistiche')}<h1>Statistiche</h1>
-    <p class="nota">Ogni numero e ogni grafico è il risultato di una <b>query SQL</b> eseguita dal motore di Flusso sui dati vivi: tocca "Query" per vederla.</p>
-    <div class="kpi-riga">${kpi}</div>
-    <div class="g-griglia">${card('incassi', 'largo')}${card('generi')}${card('voti')}${card('dispositivi')}</div>`);
-};
-// tooltip unico per i grafici
-document.addEventListener('mouseover', ev => {
-  const t = ev.target.closest('[data-tip]'); let tip = $('#g-tip');
-  if (!t) { tip?.classList.remove('on'); return; }
-  if (!tip) { tip = document.createElement('div'); tip.id = 'g-tip'; document.body.appendChild(tip); }
-  tip.textContent = t.dataset.tip; tip.classList.add('on');
-});
-document.addEventListener('mousemove', ev => {
-  const tip = $('#g-tip'); if (!tip || !tip.classList.contains('on')) return;
-  tip.style.transform = `translate(${Math.min(ev.clientX + 14, innerWidth - tip.offsetWidth - 8)}px, ${ev.clientY - 40}px)`;
-}, { passive: true });
-
-// --- Diagramma E/R ---
-pagine.er = () => pagina(`${datiNav('er')}<h1>Diagramma E/R</h1>
-  <div class="stat">
-    <div><b>13</b><small>entità</small></div><div><b>4</b><small>relazioni N:M</small></div>
-    <div><b>1</b><small>generalizzazione (t,e)</small></div><div><b>1</b><small>entità debole (PROFILO)</small></div>
-  </div>
-  <div class="er-guida">
-    <div><span class="er-pallino centro"></span><b>Centro</b><small>CONTENUTO, il cuore del catalogo</small></div>
-    <div><span class="er-pallino a1"></span><b>Anello 1</b><small>relazioni dirette di CONTENUTO</small></div>
-    <div><span class="er-pallino a2"></span><b>Anello 2</b><small>entità collegate (generi, persone, playlist…)</small></div>
-    <div><span class="er-pallino a3"></span><b>Anelli 3-5</b><small>utenti, abbonamenti e pagamenti, più lontani</small></div>
-  </div>
-  <div class="er-vista" aria-label="Diagramma E/R: trascina per spostare, rotellina o pulsanti per lo zoom">
-    <div class="er-tela"><img src="docs/er-diagram.svg" alt="Diagramma E/R di Flusso a orbite" draggable="false"></div>
-    <div class="er-comandi">
-      <button data-er="meno" aria-label="Riduci">−</button><span class="er-zoom-val">100%</span><button data-er="piu" aria-label="Ingrandisci">+</button>
-      <button data-er="adatta" aria-label="Adatta allo schermo">⤢</button>
-      <a href="docs/er-diagram.svg" target="_blank" rel="noopener" aria-label="Apri a schermo intero">↗</a>
+// --- Bambini: solo titoli adatti, divisi per tipo ---
+pagine.bambini = () => {
+  const lista = DB.contenuto.filter(c => !prossimamente(c) && perBambini(c));
+  const ind = generiIndice(lista);
+  const perPop = l => [...(l || [])].sort((a, b) => popolarita(b) - popolarita(a));
+  const bolle = [[8, 20, 120], [70, 60, 80], [40, -30, 160], [88, 10, 60]].map(([x, y, s], i) => `<i class="bolla" style="left:${x}%;top:${y}%;width:${s}px;height:${s}px;animation-delay:${-i * 2}s"></i>`).join('');
+  return `<div class="bambini-testa">${bolle}<h1>🧸 ${T('bambini_tit')}</h1><p>${T('bambini_sotto')}</p></div>
+    <div class="righe">
+      ${riga('🎨 ' + T('cartoni'), perPop(ind[5]).map(c => card(c)).join(''))}
+      ${riga('😂 ' + T('comiche'), perPop(ind[2]).slice(0, 30).map(c => card(c)).join(''))}
+      ${riga('🗺️ ' + T('avventure'), perPop(ind[8]).slice(0, 30).map(c => card(c)).join(''))}
+      ${riga('🤠 ' + nomeGenere({ id_genere: 10, nome: 'Western' }), perPop(ind[10]).slice(0, 30).map(c => card(c)).join(''))}
+      ${riga('🚀 ' + nomeGenere({ id_genere: 3, nome: 'Fantascienza' }), perPop(ind[3]).slice(0, 30).map(c => card(c)).join(''))}
     </div>
-    <p class="er-suggerimento">Trascina per spostarti · rotellina o doppio clic per lo zoom</p>
-  </div>
-  <p class="nota">In buildER: <i>Importa schema .erschema</i> → <code>docs/flusso-orbite.erschema</code> (stessa disposizione a orbite).</p>
-  <div class="acc-griglia">
-  <section class="box"><h2>Entità</h2><ul class="lista-er">
-    ${Object.entries(DB.meta).filter(([, m]) => !m.tipo.startsWith('Relazione')).map(([k, m]) => `<li><a href="#/db/${k}"><b>${k.toUpperCase()}</b></a> <small>${m.tipo} · PK (${m.pk.join(', ')})</small></li>`).join('')}
-  </ul></section>
-  <section class="box"><h2>Relazioni</h2><ul class="lista-er">
-    <li><b>POSSIEDE</b> UTENTE (1,N) — PROFILO (1,1) <small>identificante, max 5 profili</small></li>
-    <li><b>SOTTOSCRIVE</b> UTENTE (0,N) — ABBONAMENTO (1,1)</li>
-    <li><b>RIF_PIANO</b> PIANO (0,N) — ABBONAMENTO (1,1)</li>
-    <li><b>SALDATO_DA</b> ABBONAMENTO (0,N) — PAGAMENTO (1,1)</li>
-    <li><b>COMPOSTA_DA</b> SERIE (1,N) — EPISODIO (1,1)</li>
-    <li><b>CREA</b> PROFILO (0,N) — PLAYLIST (1,1)</li>
-    <li><b>EFFETTUA</b> PROFILO (0,N) — RIPRODUZIONE (1,1)</li>
-    <li><b>RIPRODUCE</b> CONTENUTO (0,N) — RIPRODUZIONE (1,1)</li>
-    <li><b>RIF_EPISODIO</b> EPISODIO (0,N) — RIPRODUZIONE (0,1)</li>
-    <li class="nm"><b>CLASSIFICATO</b> CONTENUTO (1,N) — GENERE (0,N) <small>N:M</small></li>
-    <li class="nm"><b>PARTECIPA</b> PERSONA (1,N) — CONTENUTO (0,N) <small>N:M · ruolo, personaggio</small></li>
-    <li class="nm"><b>CONTIENE</b> PLAYLIST (0,N) — CONTENUTO (0,N) <small>N:M · posizione, data_aggiunta</small></li>
-    <li class="nm"><b>VALUTA</b> PROFILO (0,N) — CONTENUTO (0,N) <small>N:M · voto, data</small></li>
-    <li><b>Generalizzazione</b> CONTENUTO → FILM | SERIE <small>totale, esclusiva</small></li>
-  </ul></section></div>`);
+    ${pagina(`<h2>${T('tutti_bambini')} <span class="muted">(${lista.length})</span></h2>${grigliaProgressiva(perPop(lista))}`)}`;
+};
+
+// --- Lingua del profilo (cambia davvero l'interfaccia) ---
+const BANDIERE = { it: '🇮🇹', en: '🇬🇧', fr: '🇫🇷', es: '🇪🇸', de: '🇩🇪' };
+pagine.lingua = () => {
+  const p = profiloCorr(), att = linguaUI();
+  const conSub = catalogo().filter(c => (c.sottotitoli || []).length).length;
+  return pagina(`<h1>${T('lingua_tit')}</h1><p class="muted">${T('lingua_sotto', esc(p.nome_profilo))}</p>
+    <div class="lingue-griglia">${Object.entries(LINGUE_UI).map(([k, n], i) => `<button class="lingua-btn ${att === k ? 'on' : ''}" data-azione="imposta-lingua" data-l="${k}" style="--i:${i}"><span>${BANDIERE[k]}</span>${n}${att === k ? ' ✓' : ''}</button>`).join('')}</div>
+    <section class="box"><h2>${T('lingua_audio')}</h2><p>${T('lingua_audio_sotto')}</p>
+      <p class="muted">💬 ${conSub} ${T('titoli', '').trim()} · ${T('sottotitoli')}</p>
+      <div class="chips">${[...new Set(catalogo().map(c => c.lingua_originale))].map(l => `<a class="chip" href="#/" data-azione="filtro-tipo" data-t="film" data-lingua="${l}">${nomeLingua(l)}</a>`).join('')}</div></section>`);
+};
 
 /* =========================== PLAYER (crea una RIPRODUZIONE) =========================== */
 let player = null;
 function apriPlayer(id, s, e, da = 0) {
   const c = cont(id); if (!c) return;
   if (!visibile(c)) return toast('Titolo non adatto a questo profilo');
+  if (prossimamente(c)) return toast(T('in_arrivo', fmtGiorno(c.data_aggiunta)));
   let ep = null;
   if (c.tipo === 'serie') ep = DB.episodio.find(x => x.id_serie === c.id_contenuto && x.n_stagione === +(s || 1) && x.n_episodio === +(e || 1));
   const url = videoDi(c, ep);
@@ -876,36 +718,82 @@ function apriPlayer(id, s, e, da = 0) {
   const el = document.createElement('div');
   el.className = 'player vero'; el.id = 'player';
   el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Riproduzione di ' + c.titolo);
-  el.innerHTML = `<video id="pl-video" playsinline controls autoplay preload="auto" src="${url}${player.da ? '#t=' + Math.floor(player.da) : ''}"></video>
+  const nSpot = typeof spotPerPiano === 'function' ? spotPerPiano(profiloCorr().id_utente) : 0;
+  const subs = c.sottotitoli || [];
+  el.innerHTML = `<video id="pl-video" playsinline ${nSpot ? '' : 'controls'} autoplay preload="auto"></video>
     <div class="pl-top">
-      <button class="pl-indietro" data-azione="pl-chiudi" aria-label="Chiudi e salva la riproduzione">‹</button>
+      <button class="pl-indietro" data-azione="pl-chiudi" aria-label="${T('chiudi_player')}">‹</button>
       <div class="pl-titolo"><b>${esc(c.titolo)}</b><small>${ep ? `S${ep.n_stagione}:E${ep.n_episodio} «${esc(ep.titolo)}»` : esc(infoBreve(c))}</small></div>
-      <a class="pl-fonte" href="${paginaArchivio(c)}" target="_blank" rel="noopener" title="Apri la pagina del video sull'Internet Archive">archive.org ↗</a>
+      <button class="pl-cc" data-azione="pl-lingue" aria-haspopup="true" title="${T('audio_sub')}">💬 <span>${T('audio_sub')}</span></button>
     </div>
-    <div class="pl-stato" id="pl-stato" role="status"><span class="spinner" aria-hidden="true"></span><span>Caricamento del video…</span></div>
-    ${prossimo ? `<button class="btn bianco pl-prossimo" id="pl-prossimo" data-azione="pl-prossimo" hidden>Episodio successivo ›</button>` : ''}`;
+    <div class="pl-lingue" id="pl-lingue" hidden>
+      <div><h3>${T('audio')}</h3><button class="on" disabled>✓ ${nomeLingua(c.lingua_originale)} <small>(${T('originale')})</small></button></div>
+      <div><h3>${T('sottotitoli')}</h3><button class="on" data-azione="pl-sub" data-l="">✓ ${T('disattivati')}</button>
+        ${subs.map(([l]) => `<button data-azione="pl-sub" data-l="${l}">${nomeLingua(l)}</button>`).join('') || `<small class="muted">${T('nessun_sub')}</small>`}</div>
+    </div>
+    <div class="pl-stato" id="pl-stato" role="status"><span class="spinner" aria-hidden="true"></span><span>${T('caricamento_video')}</span></div>
+    ${nSpot ? `<div class="pl-pub" id="pl-pub" role="status"><span class="pub-tag">${T('pubblicita')} <b class="pub-n"></b></span><span class="pub-marca"></span>
+      <span class="pub-dx"><span>${T('film_tra')}</span> <b class="pub-t">0:30</b></span><div class="pub-barra"><i></i></div>
+      <button class="pub-up" data-azione="pub-upgrade">${T('senza_pub')}</button></div>` : ''}
+    ${prossimo ? `<button class="btn bianco pl-prossimo" id="pl-prossimo" data-azione="pl-prossimo" hidden>${T('ep_successivo')} ›</button>` : ''}`;
   document.body.appendChild(el);
   document.body.classList.add('no-scroll');
   const v = $('#pl-video'), st = $('#pl-stato');
   const mostraStato = (html, errore = false) => { st.innerHTML = html; st.classList.toggle('errore', errore); st.hidden = false; };
-  v.addEventListener('waiting', () => mostraStato('<span class="spinner" aria-hidden="true"></span><span>Caricamento…</span>'));
+  v.addEventListener('waiting', () => mostraStato(`<span class="spinner" aria-hidden="true"></span><span>${T('caricamento')}</span>`));
   v.addEventListener('playing', () => { st.hidden = true; });
   v.addEventListener('timeupdate', () => {
+    if (player?.pub) return; // durante la pubblicità non conta come visione del film
     player.max = Math.max(player.max, v.currentTime);
     // negli ultimi 20 secondi di un episodio compare "Episodio successivo"
     const pb = $('#pl-prossimo'); if (pb && v.duration) pb.hidden = v.duration - v.currentTime > 20;
   });
-  v.addEventListener('ended', () => { if (player?.prossimo) avantiEpisodio(); });
-  v.addEventListener('error', () => mostraStato(`<span>⚠️ Il video non si carica (rete lenta o server dell'Internet Archive occupato).</span>
-    <span class="pl-err-az"><button class="btn bianco" data-azione="pl-riprova">↻ Riprova</button><a class="btn grigio" href="${paginaArchivio(c)}" target="_blank" rel="noopener">Guardalo su archive.org ↗</a></span>`, true));
-  v.play?.().catch(() => mostraStato('<span>▶ Tocca il video per avviarlo</span>'));
+  v.addEventListener('ended', () => { if (!player?.pub && player?.prossimo) avantiEpisodio(); });
+  v.addEventListener('error', () => { if (player?.pub) return; mostraStato(`<span>⚠️ ${T('errore_video')}</span>
+    <span class="pl-err-az"><button class="btn bianco" data-azione="pl-riprova">↻ ${T('riprova')}</button><a class="btn grigio" href="${paginaArchivio(c)}" target="_blank" rel="noopener">archive.org ↗</a></span>`, true); });
+  const avviaFilm = () => {
+    if (!player) return;
+    player.pub = false; v.controls = true;
+    v.src = url + (player.da ? '#t=' + Math.floor(player.da) : '');
+    v.play?.().catch(() => mostraStato(`<span>▶ ${T('tocca_avvia')}</span>`));
+    caricaSottotitoli(v, c);
+  };
+  if (nSpot) { player.pub = true; riproduciPubblicita(v, scegliSpot(nSpot), avviaFilm); }
+  else avviaFilm();
   v.focus();
+}
+// Sottotitoli veri: i file .srt/.vtt dell'Internet Archive vengono scaricati, convertiti in WebVTT e aggiunti al video
+async function caricaSottotitoli(v, c) {
+  const subs = c.sottotitoli || [];
+  const voluta = profiloCorr()?.lingua || 'it';
+  for (const [l, file] of subs) {
+    try {
+      const r = await fetch(DB.urlVideo(c.id_archivio, file));
+      if (!r.ok) continue;
+      let t = await r.text();
+      if (!/^WEBVTT/.test(t)) t = 'WEBVTT\n\n' + t.replace(/\r/g, '').replace(/(\d\d:\d\d:\d\d),(\d\d\d)/g, '$1.$2');
+      if (!player || !v.isConnected) return;
+      const tr = document.createElement('track');
+      tr.kind = 'subtitles'; tr.srclang = l; tr.label = nomeLingua(l);
+      tr.src = URL.createObjectURL(new Blob([t], { type: 'text/vtt' }));
+      v.appendChild(tr);
+      // se il film non è nella lingua del profilo e ci sono i sottotitoli nella sua lingua, si attivano da soli
+      if (l === voluta && c.lingua_originale !== voluta) setTimeout(() => scegliSub(l), 300);
+    } catch (e) { /* sottotitolo non disponibile */ }
+  }
+}
+function scegliSub(l) {
+  const v = $('#pl-video'); if (!v) return;
+  [...v.textTracks].forEach(t => { t.mode = t.language === l ? 'showing' : 'disabled'; });
+  document.querySelectorAll('[data-azione="pl-sub"]').forEach(b => { const on = b.dataset.l === l; b.classList.toggle('on', on); b.textContent = (on ? '✓ ' : '') + (b.dataset.l ? nomeLingua(b.dataset.l) : T('disattivati')); });
+  if (l && ![...v.textTracks].some(t => t.language === l)) toast(T('sub_caricamento'));
 }
 // dispositivo della riproduzione (attributo "dispositivo" di RIPRODUZIONE), ricavato dallo schermo in uso
 const dispositivo = () => /iPad|Tablet/i.test(navigator.userAgent) || (/Android/i.test(navigator.userAgent) && !/Mobi/i.test(navigator.userAgent)) ? 'tablet' : /Mobi|iPhone|Android/i.test(navigator.userAgent) ? 'smartphone' : 'pc';
 function salvaRiproduzione() {
   const v = $('#pl-video'); if (!player || !v) return null;
-  const secondi = Math.round(Math.max(v.currentTime || 0, player.max));
+  if (player.pub && !player.max) return null; // uscito durante la pubblicità: il film non è ancora iniziato
+  const secondi = Math.round(Math.max(player.pub ? 0 : v.currentTime || 0, player.max));
   if (secondi - player.da < 3) return null; // guardato meno di 3 secondi: non si salva niente
   const p = profiloCorr();
   const pad = n => String(n).padStart(2, '0'); const d = player.inizio;
@@ -929,7 +817,7 @@ function chiudiPlayer(poi) {
   if (pel.animate && !RIDOTTO) pel.animate([{ opacity: 1 }, { opacity: 0, transform: 'scale(1.03)' }], { duration: 220, easing: 'ease-in' }).onfinish = () => pel.remove();
   else pel.remove();
   document.body.classList.remove('no-scroll');
-  toast(r ? `Riproduzione #${r.id} salvata in RIPRODUZIONE (${fmtDurata(r.secondi)})` : 'Riproduzione troppo breve: non salvata');
+  if (r) toast(`✓ ${T('riprendi')} ${T('da')} ${fmtDurata(r.secondi)}`);
   player = null;
   if (poi) { poi(); return; }
   render();
@@ -979,7 +867,9 @@ document.addEventListener('click', ev => {
   }
   if (a === 'filtro-tipo') {
     ev.preventDefault();
-    const cambia = filtroTipo !== d.t || (location.hash !== '#/' && location.hash !== '');
+    const cambia = filtroTipo !== d.t || d.lingua !== undefined || (location.hash !== '#/' && location.hash !== '');
+    if (filtroTipo !== d.t) { filtroGenere = ''; if (d.lingua === undefined) filtroLingua = ''; }
+    if (d.lingua !== undefined) filtroLingua = d.lingua;
     filtroTipo = d.t;
     if (location.hash !== '#/' && location.hash !== '') { location.hash = '#/'; return; }
     if (cambia) transizione(() => { render(); window.scrollTo(0, 0); });
@@ -999,36 +889,28 @@ document.addEventListener('click', ev => {
   if (a === 'play') { ev.preventDefault(); chiudiAnteprima(true); apriPlayer(+d.id, d.s, d.e, d.da); return; }
   if (a === 'pl-chiudi') { chiudiPlayer(); return; }
   if (a === 'pl-prossimo') { avantiEpisodio(); return; }
+  if (a === 'pl-lingue') { const pn = $('#pl-lingue'); pn.hidden = !pn.hidden; return; }
+  if (a === 'pl-sub') { scegliSub(d.l); setTimeout(() => { const pn = $('#pl-lingue'); if (pn) pn.hidden = true; }, 250); return; }
+  if (a === 'pub-upgrade') { chiudiPlayer(() => { location.hash = '#/account'; }); return; }
+  if (a === 'ricordami') {
+    const k = +d.id; stato.ricorda_titoli = stato.ricorda_titoli || [];
+    const on = !stato.ricorda_titoli.includes(k);
+    stato.ricorda_titoli = on ? [...stato.ricorda_titoli, k] : stato.ricorda_titoli.filter(x => x !== k);
+    salva(); b.classList.toggle('on', on); b.querySelector('span').textContent = on ? T('ti_avviseremo') : T('ricordamelo');
+    if (on && !RIDOTTO) b.querySelector('i')?.animate([{ transform: 'rotate(0)' }, { transform: 'rotate(18deg)' }, { transform: 'rotate(-16deg)' }, { transform: 'rotate(10deg)' }, { transform: 'rotate(0)' }], { duration: 600, easing: 'ease-out' });
+    toast(on ? T('avviso_on', cont(k).titolo, fmtGiorno(cont(k).data_aggiunta)) : T('avviso_off')); return;
+  }
+  if (a === 'filtro-lingua') { filtroLingua = d.l; transizione(() => render()); return; }
+  if (a === 'apri-cerca') { const ct = $('#cerca-top'); ct.classList.add('aperta'); $('#cerca-input').focus(); return; }
+  if (a === 'imposta-lingua') {
+    const p = profiloCorr(); stato.lingue = stato.lingue || {};
+    stato.lingue[p.id_utente + '|' + p.nome_profilo] = d.l; p.lingua = d.l; salva();
+    transizione(() => render()); toast(T('lingua_ok')); return;
+  }
   if (a === 'pl-riprova') { const v = $('#pl-video'); const t = Math.floor(player.max || player.da); v.src = videoDi(player.c, player.ep) + (t ? '#t=' + t : ''); v.load(); v.play().catch(() => {}); return; }
   if (a === 'audio') { // attiva/disattiva l'audio del video di anteprima nel banner
     const v = b.closest('.hero, .det-hero')?.querySelector('.hero-video'); if (!v) return;
     v.muted = !v.muted; b.textContent = v.muted ? '🔇' : '🔊'; b.setAttribute('aria-label', v.muted ? "Attiva l'audio dell'anteprima" : "Disattiva l'audio dell'anteprima"); return;
-  }
-  if (a === 'sql-esempio') {
-    sqlEsempio = +d.i; sqlTesto = ESEMPI_SQL[sqlEsempio].s;
-    document.querySelectorAll('.sql-es').forEach((x, i) => x.classList.toggle('on', i === sqlEsempio));
-    $('#sql-in').value = sqlTesto;
-    $('#sql-spiega').innerHTML = `<span class="kicker">${esc(ESEMPI_SQL[sqlEsempio].c)}</span><p>${ESEMPI_SQL[sqlEsempio].d}</p>`;
-    eseguiSQL(); return;
-  }
-  if (a === 'sql-esegui') { eseguiSQL(); return; }
-  if (a === 'sql-pulisci') { const ta = $('#sql-in'); ta.value = ''; $('#sql-evid').innerHTML = '\n'; ta.focus(); return; }
-  if (a === 'sql-copia') { navigator.clipboard?.writeText($('#sql-in').value).then(() => toast('Query copiata'), () => toast('Copia non disponibile')); return; }
-  if (a === 'sql-inserisci') {
-    ev.preventDefault();
-    const ta = $('#sql-in'), s = ta.selectionStart, e2 = ta.selectionEnd;
-    ta.value = ta.value.slice(0, s) + d.v + ta.value.slice(e2);
-    ta.focus(); ta.selectionStart = ta.selectionEnd = s + d.v.length;
-    $('#sql-evid').innerHTML = evidenziaSQL(ta.value); return;
-  }
-  if (a === 'g-query') {
-    const box = b.closest('.g-card').querySelector('.g-sql');
-    box.hidden = !box.hidden; b.setAttribute('aria-expanded', String(!box.hidden)); return;
-  }
-  if (a === 'sql-apri') {
-    sqlTesto = STAT_SQL[d.id].s; sqlEsempio = -1;
-    try { sessionStorage.setItem('flusso-sql', sqlTesto); } catch (e) { /* ignora */ }
-    location.hash = '#/sql'; return;
   }
   if (a === 'tutti-pag') { b.closest('.box').classList.add('aperto'); b.remove(); return; }
   if (a === 'vota') {
@@ -1068,25 +950,31 @@ document.addEventListener('change', ev => {
     else if (t.value) aggiungiA(+t.value, idC);
     t.value = ''; return;
   }
-  if (t.dataset.f) { cerca[t.dataset.f] = t.value; $('#risultati').innerHTML = risultati(); }
+  if (t.dataset.f) { cerca[t.dataset.f] = t.value; $('#risultati').innerHTML = risultati(); attivaAltri(); }
+  if (t.dataset.azione === 'filtro-genere') { filtroGenere = t.value; transizione(() => render()); }
+  if (t.dataset.azione === 'filtro-ordine') { filtroOrdine = t.value; transizione(() => render()); }
+});
+// ricerca dall'intestazione: i risultati si aggiornano mentre scrivi, come nelle app di streaming
+let cercaTimer;
+document.addEventListener('input', ev => {
+  if (ev.target.id !== 'cerca-input') return;
+  clearTimeout(cercaTimer);
+  cercaTimer = setTimeout(() => {
+    cerca.q = ev.target.value;
+    if (!location.hash.startsWith('#/cerca')) { location.hash = '#/cerca'; return; }
+    const r = $('#risultati'); if (r) { r.innerHTML = risultati(); attivaAltri(); }
+    const q = $('#q'); if (q && q.value !== cerca.q) q.value = cerca.q;
+  }, 180);
+});
+document.addEventListener('focusout', ev => {
+  if (ev.target.id === 'cerca-input' && !ev.target.value) $('#cerca-top')?.classList.remove('aperta');
+});
+document.addEventListener('keydown', ev => {
+  if (ev.target.id === 'cerca-input' && ev.key === 'Escape') { ev.target.value = ''; ev.target.blur(); }
 });
 document.addEventListener('input', ev => {
-  if (ev.target.id === 'q') { cerca.q = ev.target.value; $('#risultati').innerHTML = risultati(); }
-  if (ev.target.id === 'sql-in') { $('#sql-evid').innerHTML = evidenziaSQL(ev.target.value); }
+  if (ev.target.id === 'q') { cerca.q = ev.target.value; $('#risultati').innerHTML = risultati(); attivaAltri(); }
 });
-// editor SQL: Ctrl+Invio esegue, Tab inserisce spazi, il testo colorato segue lo scroll
-document.addEventListener('keydown', ev => {
-  if (ev.target.id !== 'sql-in') return;
-  if ((ev.ctrlKey || ev.metaKey) && ev.key === 'Enter') { ev.preventDefault(); eseguiSQL(); }
-  if (ev.key === 'Tab' && !ev.shiftKey) {
-    ev.preventDefault(); const ta = ev.target, s = ta.selectionStart;
-    ta.value = ta.value.slice(0, s) + '  ' + ta.value.slice(ta.selectionEnd); ta.selectionStart = ta.selectionEnd = s + 2;
-    $('#sql-evid').innerHTML = evidenziaSQL(ta.value);
-  }
-});
-document.addEventListener('scroll', ev => {
-  if (ev.target.id === 'sql-in') { const p = $('#sql-evid'); p.scrollTop = ev.target.scrollTop; p.scrollLeft = ev.target.scrollLeft; }
-}, true);
 document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && player) chiudiPlayer(); });
 
 let toastT;
@@ -1174,10 +1062,14 @@ function preparaRivela(stessa = false) {
   }
   const gruppi = ['.riga', '.blocco', '.box', '.stat > div', '.griglia > *', '.lista > li', '.pl-griglia > *', '.cast > *', '.scheda > div', '.generi > *', '.episodi > li'];
   const piega = innerHeight + 40;
-  document.querySelectorAll(gruppi.join(',')).forEach((el, i) => {
+  // prima si misurano tutti gli elementi, poi si modificano: così il browser calcola la pagina una volta sola
+  // (con 1000 titoli, misurare e modificare a turno bloccava la pagina per molti secondi)
+  const els = [...document.querySelectorAll(gruppi.join(','))];
+  const tops = els.map(el => el.getBoundingClientRect().top);
+  els.forEach((el, i) => {
     if (el.closest('.hero') || el.classList.contains('rivela')) return;
     // ciò che è già sullo schermo all'apertura si vede subito (entra con la pagina); si anima solo il resto
-    if (el.getBoundingClientRect().top < piega) return;
+    if (tops[i] < piega) return;
     // ritardo "a cascata" solo per gli elementi di una griglia; righe e riquadri compaiono subito
     const inGriglia = !el.matches('.riga, .blocco, .box');
     const fratelli = inGriglia && el.parentElement ? [...el.parentElement.children].indexOf(el) : 0;
@@ -1300,36 +1192,6 @@ document.addEventListener('click', ev => {
 }, true);
 
 /* =========================== SCHEMA E/R: zoom e trascinamento =========================== */
-function preparaSchema() {
-  const v = $('.er-vista'); if (!v) return;
-  const tela = v.querySelector('.er-tela'), img = tela.querySelector('img');
-  let s = 1, x = 0, y = 0, base = 1;
-  const applica = (anim) => {
-    tela.style.transition = anim && !RIDOTTO ? `transform .35s ${EASE}` : 'none';
-    tela.style.transform = `translate(${x}px, ${y}px) scale(${s})`;
-    v.querySelector('.er-zoom-val').textContent = Math.round(s / base * 100) + '%';
-  };
-  const adatta = (anim) => {
-    const W = img.naturalWidth || 3306, H = img.naturalHeight || 2953;
-    base = s = Math.min(v.clientWidth / W, v.clientHeight / H);
-    x = (v.clientWidth - W * s) / 2; y = (v.clientHeight - H * s) / 2; applica(anim);
-  };
-  const zoom = (f, cx = v.clientWidth / 2, cy = v.clientHeight / 2, anim = true) => {
-    const ns = Math.min(base * 6, Math.max(base * .8, s * f));
-    x = cx - (cx - x) * (ns / s); y = cy - (cy - y) * (ns / s); s = ns; applica(anim);
-  };
-  img.complete ? adatta(false) : img.addEventListener('load', () => adatta(false), { once: true });
-  v.addEventListener('wheel', e => { e.preventDefault(); const r = v.getBoundingClientRect(); zoom(e.deltaY < 0 ? 1.15 : 1 / 1.15, e.clientX - r.left, e.clientY - r.top, false); }, { passive: false });
-  let drag = null;
-  v.addEventListener('pointerdown', e => { if (e.target.closest('button')) return; drag = { px: e.clientX, py: e.clientY, x, y }; v.setPointerCapture(e.pointerId); v.classList.add('trascina'); });
-  v.addEventListener('pointermove', e => { if (!drag) return; x = drag.x + e.clientX - drag.px; y = drag.y + e.clientY - drag.py; applica(false); });
-  const fine = () => { drag = null; v.classList.remove('trascina'); };
-  v.addEventListener('pointerup', fine); v.addEventListener('pointercancel', fine);
-  v.addEventListener('dblclick', e => { const r = v.getBoundingClientRect(); zoom(1.8, e.clientX - r.left, e.clientY - r.top); });
-  v.querySelector('[data-er="piu"]').onclick = () => zoom(1.4);
-  v.querySelector('[data-er="meno"]').onclick = () => zoom(1 / 1.4);
-  v.querySelector('[data-er="adatta"]').onclick = () => adatta(true);
-}
 
 /* =========================== FOTOGRAMMI VERI E VIDEO DI ANTEPRIMA =========================== */
 // L'Internet Archive genera da ogni video delle miniature (cartella "<id>.thumbs/", il numero nel nome è il secondo).
@@ -1414,6 +1276,7 @@ function intro(fatto) {
 
 /* =========================== ROUTER =========================== */
 function render() {
+  _medie = null; // i voti possono essere cambiati
   const [, nome = '', arg] = location.hash.replace(/^#/, '').split('/');
   const p = profiloCorr();
   // come nelle app di streaming: senza accesso si vede solo la pagina di benvenuto, accedi e registrati;
@@ -1423,7 +1286,7 @@ function render() {
   // senza accesso la prima cosa che si vede è il login (la presentazione del servizio è su #/benvenuto)
   const pag = !stato.sessione ? (PUBBLICHE.includes(nome) ? nome : 'accedi')
     : !p ? (PRIMA_DEL_PROFILO.includes(nome) ? nome : 'chi')
-    : PUBBLICHE.includes(nome) ? 'home' : (nome || 'home');
+    : PUBBLICHE.includes(nome) || !pagine[nome] ? 'home' : (nome || 'home');
   document.body.classList.toggle('ospite', !stato.sessione);
   const fn = pagine[pag] || pagine.home;
   if (pag !== 'c') stagioneSel = 1;
@@ -1436,6 +1299,13 @@ function render() {
   const pb = $('#profilo-corrente');
   pb.innerHTML = p ? `${avatarProfilo(p, p.id_utente + DB.profilo.filter(x => x.id_utente === p.id_utente).indexOf(p), 'mini')}<span class="pnome">${esc(p.nome_profilo)}</span>` : '';
   pb.hidden = !p;
+  // menu del profilo: gli altri profili dell'account (cambio al volo) e "Gestisci profili e immagine"
+  const mp = $('#menu-profili');
+  if (mp) mp.innerHTML = p ? DB.profilo.filter(x => x.id_utente === p.id_utente && !stessoProfilo(x, p)).map((x, i) =>
+    `<a href="#/" data-azione="scegli-profilo" data-u="${x.id_utente}" data-p="${esc(x.nome_profilo)}">${avatarProfilo(x, x.id_utente + i + 1)}${esc(x.nome_profilo)}</a>`).join('') : '';
+  const mm = $('#menu-modifica'); if (mm && p) mm.href = '#/modifica-profilo/' + encodeURIComponent(p.nome_profilo);
+  document.body.classList.toggle('profilo-bambino', !!p && p.tipo === 'bambino');
+  traduciPagina();
   document.body.classList.toggle('senza-profilo', !p);
   document.body.classList.toggle('con-hero', pag === 'home' && filtroTipo === 'tutti' || pag === 'c');
   document.title = 'Flusso' + (pag !== 'home' && pag !== 'chi' ? ' · ' + pag : '');
@@ -1443,9 +1313,8 @@ function render() {
   const chiave = pag + '/' + (arg || '') + '/' + filtroTipo;
   const stessa = chiave === ultimaChiave;
   preparaCaroselli(); preparaRivela(stessa); ultimaChiave = chiave;
-  if (pag === 'er') preparaSchema();
-  if (pag === 'sql') eseguiSQL();
   if (typeof dopoRender === 'function') dopoRender(stessa, pag);
+  attivaAltri();
   caricaFotogrammi();
   avviaVideoSfondo();
 }

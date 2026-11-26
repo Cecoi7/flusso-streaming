@@ -185,15 +185,18 @@ const INGRESSO = [
 function ingressoInSequenza() {
   if (RIDOTTO || !Element.prototype.animate) return;
   const piega = innerHeight + 20;
-  let n = 0;
-  document.querySelectorAll('#app ' + INGRESSO.split(',').join(', #app ')).forEach(el => {
-    if (n > 18 || el.classList.contains('rivela') || el.closest('.rivela')) return;
+  // prima si misura (solo i primi elementi: con 1000 titoli misurarli tutti costerebbe troppo), poi si anima
+  const scelti = [];
+  for (const el of document.querySelectorAll('#app ' + INGRESSO.split(',').join(', #app '))) {
+    if (scelti.length > 18) break;
+    if (el.classList.contains('rivela') || el.closest('.rivela')) continue;
     const r = el.getBoundingClientRect();
-    if (r.top > piega || r.bottom < 0 || r.left > innerWidth) return;
-    el.animate([{ opacity: 0, transform: 'translateY(16px)' }, { opacity: 1, transform: 'none' }],
-      { duration: 420, delay: Math.min(n, 14) * 45, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'backwards' });
-    n++;
-  });
+    if (r.top > piega * 1.5) break; // in ordine di pagina: oltre lo schermo non serve continuare
+    if (r.top > piega || r.bottom < 0 || r.left > innerWidth) continue;
+    scelti.push(el);
+  }
+  scelti.forEach((el, n) => el.animate([{ opacity: 0, transform: 'translateY(16px)' }, { opacity: 1, transform: 'none' }],
+    { duration: 420, delay: Math.min(n, 14) * 45, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'backwards' }));
 }
 
 /* ---------- 11. Liste che si riordinano in modo fluido (playlist: ↑ ↓ ✕) ---------- */

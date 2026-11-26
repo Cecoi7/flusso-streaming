@@ -3,7 +3,7 @@
 Progetto individuale di **Informatica · classe 5G** — *Progettare un database* (prof. Buccino).
 **Tema B: Piattaforma di streaming** (film e serie TV che si guardano davvero).
 
-👉 **App online:** `https://TUO-UTENTE.github.io/flusso-streaming/` *(sostituisci TUO-UTENTE)*
+👉 **App online:** **https://cecoi7.github.io/flusso-streaming/**
 
 Flusso è una PWA (Progressive Web App) installabile su telefono e PC. Mostra i dati di un database
 progettato con il modello **Entità/Relazioni**: utenti, profili, abbonamenti, pagamenti, catalogo
@@ -165,7 +165,7 @@ docs/
 1. Crea un repository pubblico chiamato `flusso-streaming` su github.com.
 2. *Add file → Upload files* e trascina **tutto il contenuto** della cartella (non la cartella stessa).
 3. *Settings → Pages → Branch: `main`, cartella `/ (root)` → Save*.
-4. Dopo 1-2 minuti l'app è su `https://TUO-UTENTE.github.io/flusso-streaming/`.
+4. Dopo 1-2 minuti l'app è su `https://cecoi7.github.io/flusso-streaming/`.
 5. Su telefono: apri il link in Chrome → menu ⋮ → *Installa app* (su iPhone: Safari → Condividi → *Aggiungi alla schermata Home*).
 
 ## Provarla sul PC

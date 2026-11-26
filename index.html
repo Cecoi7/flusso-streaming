@@ -31,7 +31,8 @@
       <a class="btn rosso solo-ospite" href="#/accedi">Accedi</a>
       <div class="cerca-top" id="cerca-top">
         <button class="cerca-ico" data-azione="apri-cerca" aria-label="Cerca">🔍</button>
-        <input id="cerca-input" type="search" placeholder="Titoli, persone, generi" autocomplete="off" aria-label="Cerca titoli, persone, generi">
+        <input id="cerca-input" type="search" placeholder="Titoli, persone, generi" autocomplete="off" aria-label="Cerca titoli, persone, generi" role="combobox" aria-controls="cerca-sugg" aria-expanded="false" aria-autocomplete="list">
+        <div id="cerca-sugg" class="cerca-sugg" role="listbox" hidden></div>
       </div>
       <button id="guida-btn" class="guida-btn" data-guida aria-label="Come funziona: guide animate" title="Come funziona">?</button>
       <button id="installa" class="btn piccolo" hidden>⬇ Installa</button>

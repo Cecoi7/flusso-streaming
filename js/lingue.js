@@ -4,6 +4,7 @@
 
 const DIZ = {
   it: {
+    sg_recenti: 'Ricerche recenti', sg_cancella: 'Cancella', sg_popolari: 'I più cercati', sg_tutti: 'Tutti i risultati per «{0}»', sg_titoli: 'Titoli', sg_nessuno: 'Nessun titolo per «{0}»: premi Invio per cercare ovunque', sg_correlati: 'Esplora titoli correlati a:',
     miei: '🎞️ I miei film',
     dove_tit: 'Cerchi «{0}» e non è su Flusso?', dove_btn: 'Dove guardarlo legalmente', dove_nota: 'Ti mostriamo su quali servizi è disponibile (RaiPlay, Netflix, Prime Video…), anche gratis.',
     home: 'Home', serie: 'Serie TV', film: 'Film', novita: 'Nuovi e popolari', bambini: 'Bambini', lista: 'La mia lista', cerca: 'Cerca',
@@ -28,6 +29,7 @@ const DIZ = {
     gratis: 'Gratis',
   },
   en: {
+    sg_recenti: 'Recent searches', sg_cancella: 'Clear', sg_popolari: 'Top searches', sg_tutti: 'All results for “{0}”', sg_titoli: 'Titles', sg_nessuno: 'No titles for “{0}”: press Enter to search everywhere', sg_correlati: 'Explore titles related to:',
     miei: '🎞️ My videos',
     dove_tit: 'Looking for “{0}” and it is not on Flusso?', dove_btn: 'Where to watch it legally', dove_nota: 'See which services have it (Netflix, Prime Video, free services…).',
     home: 'Home', serie: 'TV Shows', film: 'Movies', novita: 'New & Popular', bambini: 'Kids', lista: 'My List', cerca: 'Search',
@@ -52,6 +54,7 @@ const DIZ = {
     gratis: 'Free',
   },
   fr: {
+    sg_recenti: 'Recherches récentes', sg_cancella: 'Effacer', sg_popolari: 'Les plus recherchés', sg_tutti: 'Tous les résultats pour « {0} »', sg_titoli: 'Titres', sg_nessuno: 'Aucun titre pour « {0} »', sg_correlati: 'Découvrez des titres en rapport avec :',
     miei: '🎞️ Mes vidéos',
     dove_tit: 'Vous cherchez « {0} » ?', dove_btn: 'Où le regarder légalement', dove_nota: 'Découvrez sur quels services il est disponible.',
     home: 'Accueil', serie: 'Séries', film: 'Films', novita: 'Nouveautés les plus regardées', bambini: 'Jeunesse', lista: 'Ma liste', cerca: 'Rechercher',
@@ -76,6 +79,7 @@ const DIZ = {
     gratis: 'Gratuit',
   },
   es: {
+    sg_recenti: 'Búsquedas recientes', sg_cancella: 'Borrar', sg_popolari: 'Lo más buscado', sg_tutti: 'Todos los resultados de «{0}»', sg_titoli: 'Títulos', sg_nessuno: 'Ningún título para «{0}»', sg_correlati: 'Explora títulos relacionados con:',
     miei: '🎞️ Mis vídeos',
     dove_tit: '¿Buscas «{0}» y no está en Flusso?', dove_btn: 'Dónde verla legalmente', dove_nota: 'Descubre en qué servicios está disponible.',
     home: 'Inicio', serie: 'Series', film: 'Películas', novita: 'Novedades populares', bambini: 'Niños', lista: 'Mi lista', cerca: 'Buscar',
@@ -100,6 +104,7 @@ const DIZ = {
     gratis: 'Gratis',
   },
   de: {
+    sg_recenti: 'Letzte Suchen', sg_cancella: 'Löschen', sg_popolari: 'Meistgesucht', sg_tutti: 'Alle Ergebnisse für „{0}“', sg_titoli: 'Titel', sg_nessuno: 'Keine Titel für „{0}“', sg_correlati: 'Ähnliche Titel entdecken:',
     miei: '🎞️ Meine Videos',
     dove_tit: 'Du suchst „{0}“?', dove_btn: 'Wo du ihn legal siehst', dove_nota: 'Zeigt, bei welchen Diensten er verfügbar ist.',
     home: 'Startseite', serie: 'Serien', film: 'Filme', novita: 'Neu und beliebt', bambini: 'Kinder', lista: 'Meine Liste', cerca: 'Suchen',

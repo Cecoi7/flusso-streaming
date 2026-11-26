@@ -514,20 +514,23 @@ pagine.cerca = () => pagina(`
 
 function risultati() {
   const q = cerca.q.trim().toLowerCase();
-  const lista = catalogo().filter(c => {
+  const filtrati = catalogo().filter(c => {
     if (cerca.tipo && c.tipo !== cerca.tipo) return false;
-    if (cerca.genere && !DB.classificato.some(r => r.id_contenuto === c.id_contenuto && r.id_genere === +cerca.genere)) return false;
+    if (cerca.genere && !generiDi(c).some(g => g.id_genere === +cerca.genere)) return false;
     if (cerca.anno && c.anno_uscita !== +cerca.anno) return false;
     if (cerca.eta && c.classificazione_eta !== cerca.eta) return false;
-    if (!q) return true;
-    const testo = [c.titolo, c.trama, c.regista || '', nomeLingua(c.lingua_originale), ...(c.tipo === 'serie' ? episodiDi(c.id_contenuto).map(e => e.titolo) : []), ...castDi(c).map(r => nomePersona(r.p) + ' ' + (r.personaggio || '')), ...generiDi(c).map(g => g.nome + ' ' + nomeGenere(g))].join(' ').toLowerCase();
-    return testo.includes(q);
+    return true;
   });
+  // con una ricerca i risultati sono ordinati per pertinenza (prima i titoli che iniziano con quello che scrivi)
+  const lista = q ? cercaTitoli(q, filtrati) : [...filtrati].sort((a, b) => popolarita(b) - popolarita(a));
+  // "Esplora titoli correlati a": i generi e i titoli più vicini ai primi risultati
+  const correlati = q && lista.length ? [...new Map(lista.slice(0, 8).flatMap(c => generiDi(c)).map(g => [g.id_genere, g])).values()].slice(0, 5) : [];
   const persone = q ? DB.persona.filter(p => nomePersona(p).toLowerCase().includes(q)) : [];
   return `${persone.length ? `<h2 class="h2">Persone</h2><div class="cast">${persone.map(p => `<a class="persona" href="#/p/${p.id_persona}">${fotoPersona(p)}<span><b>${esc(nomePersona(p))}</b><small>${[...new Set(DB.partecipa.filter(r => r.id_persona === p.id_persona).map(r => r.ruolo))].join(', ')}</small></span></a>`).join('')}</div>` : ''}
     ${q.length >= 2 ? `<div class="dove-guardarlo"><span>🎬 ${T('dove_tit', esc(cerca.q.trim()))}</span>
       <a class="btn bianco" href="https://www.justwatch.com/it/cerca?q=${encodeURIComponent(cerca.q.trim())}" target="_blank" rel="noopener">${T('dove_btn')} ↗</a>
       <small class="muted">${T('dove_nota')}</small></div>` : ''}
+    ${correlati.length ? `<div class="correlati"><span class="muted">${T('sg_correlati')}</span>${correlati.map(g => `<a href="#/genere/${g.id_genere}">${esc(nomeGenere(g))}</a>`).join('<i>|</i>')}${lista.slice(0, 3).map(c => `<i>|</i><a href="#/c/${c.id_contenuto}">${esc(c.titolo)}</a>`).join('')}</div>` : ''}
     <h2 class="h2">${q || cerca.tipo || cerca.genere || cerca.anno || cerca.eta ? T('risultati') : T('esplora')} <span class="muted">(${lista.length})</span></h2>
     ${lista.length ? grigliaProgressiva(lista) : vuoto(T('nessun_ris'))}`;
 }
@@ -954,26 +957,114 @@ document.addEventListener('change', ev => {
   if (t.dataset.azione === 'filtro-genere') { filtroGenere = t.value; transizione(() => render()); }
   if (t.dataset.azione === 'filtro-ordine') { filtroOrdine = t.value; transizione(() => render()); }
 });
-// ricerca dall'intestazione: i risultati si aggiornano mentre scrivi, come nelle app di streaming
+// ricerca dall'intestazione con suggerimenti mentre scrivi (come nelle app di streaming)
+// testo normalizzato (senza accenti e maiuscole) per confrontare "citta" con "città"
+const norm = t => String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+const _testoCerca = new Map();
+function testoRicerca(c) {
+  let t = _testoCerca.get(c.id_contenuto);
+  if (!t) {
+    t = norm([c.titolo, c.regista || '', c.anno_uscita, nomeLingua(c.lingua_originale), ...generiDi(c).map(g => g.nome + ' ' + nomeGenere(g)),
+      ...castDi(c).map(r => nomePersona(r.p) + ' ' + (r.personaggio || '')), ...(c.tipo === 'serie' ? episodiDi(c.id_contenuto).map(e => e.titolo) : []), c.trama].join(' | '));
+    _testoCerca.set(c.id_contenuto, t);
+  }
+  return t;
+}
+// punteggio: titolo che inizia con la ricerca > parola del titolo > titolo che la contiene > resto della scheda
+function punteggio(c, q) {
+  const tit = norm(c.titolo);
+  if (tit === q) return 100;
+  if (tit.startsWith(q)) return 80;
+  if (tit.split(/[^a-z0-9]+/).some(w => w.startsWith(q))) return 60;
+  if (tit.includes(q)) return 45;
+  const t = testoRicerca(c);
+  if (t.includes(q)) return t.indexOf(q) < tit.length + 60 ? 25 : 10;
+  return 0;
+}
+function cercaTitoli(q, lista = catalogo()) {
+  q = norm(q.trim()); if (!q) return [];
+  return lista.map(c => ({ c, p: punteggio(c, q) })).filter(x => x.p).sort((a, b) => b.p - a.p || popolarita(b.c) - popolarita(a.c)).map(x => x.c);
+}
+const evidenzia = (testo, q) => {
+  const i = norm(testo).indexOf(norm(q.trim()));
+  return i < 0 || !q.trim() ? esc(testo) : esc(testo.slice(0, i)) + '<mark>' + esc(testo.slice(i, i + q.trim().length)) + '</mark>' + esc(testo.slice(i + q.trim().length));
+};
+const recenti = () => (stato.ricerche || []).slice(0, 5);
+function ricordaRicerca(q) {
+  q = q.trim(); if (q.length < 2) return;
+  stato.ricerche = [q, ...(stato.ricerche || []).filter(x => norm(x) !== norm(q))].slice(0, 8); salva();
+}
+let suggSel = -1;
+function mostraSuggerimenti() {
+  const inp = $('#cerca-input'), box = $('#cerca-sugg'); if (!inp || !box) return;
+  const q = inp.value;
+  let html = '';
+  if (!q.trim()) {
+    const rec = recenti(), pop = topDieci('film').slice(0, 6);
+    html = (rec.length ? `<div class="sg-tit">🕘 ${T('sg_recenti')}<button class="sg-pulisci" data-azione="sg-pulisci">${T('sg_cancella')}</button></div>${rec.map(r => `<a class="sg-voce sg-testo" href="#/cerca" data-sg-q="${esc(r)}"><span class="sg-ic">🕘</span><span>${esc(r)}</span></a>`).join('')}` : '')
+      + `<div class="sg-tit">🔥 ${T('sg_popolari')}</div>${pop.map(c => voceSugg(c, '')).join('')}`;
+  } else {
+    const ris = cercaTitoli(q), primi = ris.slice(0, 7);
+    const generi = DB.genere.filter(g => norm(nomeGenere(g)).includes(norm(q.trim())) || norm(g.nome).includes(norm(q.trim()))).slice(0, 3);
+    html = `<a class="sg-voce sg-testo sg-tutti" href="#/cerca" data-sg-q="${esc(q)}"><span class="sg-ic">🔍</span><span>${T('sg_tutti', esc(q.trim()))}</span><small>${ris.length}</small></a>`
+      + generi.map(g => `<a class="sg-voce sg-testo" href="#/genere/${g.id_genere}"><span class="sg-ic">🏷️</span><span>${T('generi_k')}: <b>${esc(nomeGenere(g))}</b></span></a>`).join('')
+      + (primi.length ? `<div class="sg-tit">${T('sg_titoli')}</div>${primi.map(c => voceSugg(c, q)).join('')}` : `<div class="sg-vuoto">${T('sg_nessuno', esc(q.trim()))}</div>`);
+  }
+  box.innerHTML = html; box.hidden = false; suggSel = -1;
+  inp.setAttribute('aria-expanded', 'true');
+}
+function voceSugg(c, q) {
+  return `<a class="sg-voce" href="#/c/${c.id_contenuto}" role="option">
+    <span class="sg-img" ${sfondo(c)}>${c.copertina ? `<img src="${c.copertina}" alt="" loading="lazy" decoding="async">` : ''}</span>
+    <span class="sg-txt"><b>${evidenzia(c.titolo, q)}</b><small>${c.anno_uscita} · ${generiDi(c).slice(0, 2).map(nomeGenere).join(' · ')}${c.lingua_originale !== 'en' ? ' · ' + nomeLingua(c.lingua_originale) : ''}</small></span>
+    ${prossimamente(c) ? `<span class="badge-pross">${fmtGiorno(c.data_aggiunta)}</span>` : `<span class="sg-play" data-azione="play" data-id="${c.id_contenuto}" ${c.tipo === 'serie' ? 'data-s="1" data-e="1"' : ''} title="${T('riproduci')}">▶</span>`}
+  </a>`;
+}
+function chiudiSuggerimenti() { const box = $('#cerca-sugg'); if (box) box.hidden = true; $('#cerca-input')?.setAttribute('aria-expanded', 'false'); suggSel = -1; }
+function vaiRisultati(q) {
+  cerca.q = q; ricordaRicerca(q); chiudiSuggerimenti();
+  const inp = $('#cerca-input'); if (inp) inp.value = q;
+  if (!location.hash.startsWith('#/cerca')) location.hash = '#/cerca';
+  else { const r = $('#risultati'); if (r) { r.innerHTML = risultati(); attivaAltri(); } const qi = $('#q'); if (qi) qi.value = q; }
+}
 let cercaTimer;
 document.addEventListener('input', ev => {
   if (ev.target.id !== 'cerca-input') return;
   clearTimeout(cercaTimer);
   cercaTimer = setTimeout(() => {
-    cerca.q = ev.target.value;
-    if (!location.hash.startsWith('#/cerca')) { location.hash = '#/cerca'; return; }
-    const r = $('#risultati'); if (r) { r.innerHTML = risultati(); attivaAltri(); }
-    const q = $('#q'); if (q && q.value !== cerca.q) q.value = cerca.q;
-  }, 180);
+    mostraSuggerimenti();
+    // se sei già nella pagina dei risultati, si aggiornano anche quelli
+    if (location.hash.startsWith('#/cerca')) { cerca.q = ev.target.value; const r = $('#risultati'); if (r) { r.innerHTML = risultati(); attivaAltri(); } const q = $('#q'); if (q) q.value = cerca.q; }
+  }, 120);
 });
-document.addEventListener('focusout', ev => {
-  if (ev.target.id === 'cerca-input' && !ev.target.value) $('#cerca-top')?.classList.remove('aperta');
+document.addEventListener('focusin', ev => { if (ev.target.id === 'cerca-input') { $('#cerca-top')?.classList.add('aperta'); mostraSuggerimenti(); } });
+document.addEventListener('click', ev => {
+  const v = ev.target.closest('#cerca-sugg [data-sg-q]');
+  if (v) { ev.preventDefault(); vaiRisultati(v.dataset.sgQ); return; }
+  if (ev.target.closest('[data-azione="sg-pulisci"]')) { ev.preventDefault(); stato.ricerche = []; salva(); mostraSuggerimenti(); $('#cerca-input')?.focus(); return; }
+  if (ev.target.closest('#cerca-sugg a')) { const q = $('#cerca-input')?.value; if (q) ricordaRicerca(q); chiudiSuggerimenti(); $('#cerca-input')?.blur(); return; }
+  if (!ev.target.closest('#cerca-top')) { chiudiSuggerimenti(); const i = $('#cerca-input'); if (i && !i.value) $('#cerca-top')?.classList.remove('aperta'); }
 });
 document.addEventListener('keydown', ev => {
-  if (ev.target.id === 'cerca-input' && ev.key === 'Escape') { ev.target.value = ''; ev.target.blur(); }
+  if (ev.target.id !== 'cerca-input') return;
+  const voci = [...document.querySelectorAll('#cerca-sugg .sg-voce')];
+  if (ev.key === 'ArrowDown' || ev.key === 'ArrowUp') {
+    ev.preventDefault(); if (!voci.length) return;
+    if (ev.key === 'ArrowDown') suggSel = suggSel + 1 >= voci.length ? -1 : suggSel + 1;
+    else suggSel = suggSel - 1 < -1 ? voci.length - 1 : suggSel - 1;
+    voci.forEach((x, i) => x.classList.toggle('sel', i === suggSel));
+    voci[suggSel]?.scrollIntoView({ block: 'nearest' });
+  }
+  if (ev.key === 'Enter') {
+    ev.preventDefault();
+    const v = voci[suggSel];
+    if (v) { if (v.dataset.sgQ !== undefined) vaiRisultati(v.dataset.sgQ); else { ricordaRicerca(ev.target.value); chiudiSuggerimenti(); location.hash = v.getAttribute('href'); ev.target.blur(); } }
+    else if (ev.target.value.trim()) vaiRisultati(ev.target.value);
+  }
+  if (ev.key === 'Escape') { if (!$('#cerca-sugg')?.hidden) chiudiSuggerimenti(); else { ev.target.value = ''; ev.target.blur(); } }
 });
 document.addEventListener('input', ev => {
-  if (ev.target.id === 'q') { cerca.q = ev.target.value; $('#risultati').innerHTML = risultati(); attivaAltri(); }
+  if (ev.target.id === 'q') { cerca.q = ev.target.value; $('#risultati').innerHTML = risultati(); attivaAltri(); const ci = $('#cerca-input'); if (ci) ci.value = cerca.q; }
 });
 document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && player) chiudiPlayer(); });
 

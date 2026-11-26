@@ -11,6 +11,20 @@ const stato = (() => {
 })();
 function salva() { try { localStorage.setItem(KEY, JSON.stringify(stato)); } catch (e) { /* storage non disponibile */ } }
 
+// Account creati con la registrazione (js/accesso.js): sono salvati nel browser e aggiunti alle tabelle del DB,
+// così compaiono anche in "Database", in SQL Lab e nelle statistiche, come righe vere.
+for (const k of ['utenti', 'profili', 'abbonamenti', 'pagamenti']) stato[k] = stato[k] || [];
+stato.immagini = stato.immagini || {};      // immagine scelta per ogni profilo: { "id_utente|nome": percorso o foto }
+stato.chiusi = stato.chiusi || {};         // abbonamenti chiusi cambiando piano: { id_abbonamento: data_fine }
+if (!('sessione' in stato)) stato.sessione = null; // id_utente di chi ha fatto l'accesso (null = nessuno)
+// senza "Ricordami" l'accesso dura solo finché il browser resta aperto
+try { if (stato.sessione && stato.ricorda === false && !sessionStorage.getItem('flusso-attiva')) { stato.sessione = null; stato.profilo = null; } } catch (e) { /* niente */ }
+DB.utente.push(...stato.utenti); DB.profilo.push(...stato.profili);
+DB.abbonamento.push(...stato.abbonamenti); DB.pagamento.push(...stato.pagamenti);
+DB.abbonamento.forEach(a => { if (stato.chiusi[a.id_abbonamento]) { a.stato = 'cancellato'; a.data_fine = stato.chiusi[a.id_abbonamento]; a.rinnovo_auto = false; } });
+if (stato.sessione && !DB.utente.some(u => u.id_utente === stato.sessione)) stato.sessione = null;
+if (stato.profilo && stato.profilo.id_utente !== stato.sessione) stato.profilo = null;
+
 // Unisce i dati di esempio con quelli creati dall'utente
 function tab(nome) {
   const base = DB[nome] || [];
@@ -116,9 +130,12 @@ const fotoPersona = p => `<span class="avatar-p" style="--h:${p.id_persona * 37 
 const PROFILI_LOCALI = { 'Marco': 'marco.jpg', 'Laura': 'laura.jpg', 'Ahmed': 'ahmed.jpg', 'Nonna Pina': 'nonna-pina.svg', 'Sofia': 'sofia.svg', 'Yasmin': 'yasmin.svg', 'Ospite': 'ospite.svg' };
 function fotoProfilo(p) {
   const seme = [...(p.id_utente + p.nome_profilo)].reduce((a, ch) => a * 31 + ch.charCodeAt(0) >>> 0, 7);
-  const loc = PROFILI_LOCALI[p.nome_profilo];
-  // i profili creati dall'utente prendono un avatar disegnato da DiceBear
-  const src = loc ? 'img/profili/' + loc
+  const loc = p.id_utente <= 3 && PROFILI_LOCALI[p.nome_profilo]; // solo gli account d'esempio
+  // immagine scelta dall'utente (galleria o foto caricata) → "emoji" = nessuna immagine, solo l'emoji
+  const scelta = stato.immagini && stato.immagini[p.id_utente + '|' + p.nome_profilo];
+  if (scelta === 'emoji') return '';
+  // i profili creati dall'utente senza immagine prendono un avatar disegnato da DiceBear
+  const src = scelta ? scelta : loc ? 'img/profili/' + loc
     : p.tipo === 'bambino'
     ? `https://api.dicebear.com/9.x/adventurer/svg?seed=${encodeURIComponent(p.nome_profilo)}&mouth=variant23,variant24,variant26&backgroundColor=transparent`
     : `https://api.dicebear.com/9.x/notionists/svg?seed=${seme}&backgroundColor=transparent`;
@@ -175,21 +192,31 @@ const pagina = (html, cls = '') => `<div class="pagina ${cls}">${html}</div>`;
 const pagine = {};
 
 // --- Scelta profilo ("Chi sta guardando?") ---
+// Si vedono solo i profili dell'account con cui si è fatto l'accesso. "Gestisci profili" permette di eliminare
+// quelli creati da te; i profili con PIN chiedono il codice prima di entrare.
+let gestisciProfili = false;
 pagine.chi = () => {
-  const gruppi = DB.utente.map(u => `
-    <div class="account-gruppo">
-      <div class="account-nome">${esc(u.nome)} ${esc(u.cognome)} <span>${esc(pianoAttivo(u.id_utente)?.nome || 'nessun piano attivo')}</span></div>
-      <div class="profili">
-        ${DB.profilo.filter(p => p.id_utente === u.id_utente).map((p, i) => `
-          <button class="profilo-btn" data-azione="scegli-profilo" data-u="${p.id_utente}" data-p="${esc(p.nome_profilo)}">
-            ${avatarProfilo(p, u.id_utente + i)}
-            <span class="pn">${esc(p.nome_profilo)}</span>
-            ${p.tipo === 'bambino' ? '<span class="badge">Bambini</span>' : ''}
-          </button>`).join('')}
-      </div>
+  const u = DB.utente.find(x => x.id_utente === stato.sessione);
+  const profili = DB.profilo.filter(p => p.id_utente === u.id_utente);
+  const creati = new Set(stato.profili.filter(p => p.id_utente === u.id_utente).map(p => p.nome_profilo));
+  const tile = profili.map((p, i) => `
+    <div class="profilo-cella" style="--i:${i}">
+      <button class="profilo-btn" data-azione="${gestisciProfili ? 'modifica-profilo' : 'scegli-profilo'}" data-u="${p.id_utente}" data-p="${esc(p.nome_profilo)}">
+        ${avatarProfilo(p, u.id_utente + i)}${gestisciProfili ? '<span class="matita" aria-hidden="true">✎</span>' : ''}
+        <span class="pn">${esc(p.nome_profilo)}${p.pin ? ' <span class="lucchetto" title="Protetto da PIN">🔒</span>' : ''}</span>
+        ${p.tipo === 'bambino' ? '<span class="badge">Bambini</span>' : ''}
+      </button>
+      ${gestisciProfili && creati.has(p.nome_profilo) ? `<button class="elimina-prof" data-azione="elimina-profilo" data-p="${esc(p.nome_profilo)}" aria-label="Elimina il profilo ${esc(p.nome_profilo)}">✕</button>` : ''}
     </div>`).join('');
-  return `<div class="chi"><h1>Chi vuole guardare Flusso?</h1><div class="gruppi">${gruppi}</div>
-    <p class="nota">Ogni profilo è un'<b>entità debole</b>: esiste solo dentro un account UTENTE ed è identificato da utente + nome del profilo.</p></div>`;
+  const nuovo = profili.length < 5 ? `<div class="profilo-cella" style="--i:${profili.length}"><a class="profilo-btn" href="#/nuovo-profilo"><span class="avatar aggiungi">＋</span><span class="pn">Aggiungi profilo</span></a></div>` : '';
+  return `<div class="chi"><h1>${gestisciProfili ? 'Gestisci profili' : 'Chi vuole guardare Flusso?'}</h1>
+    <div class="profili grandi">${tile}${nuovo}</div>
+    <div class="chi-azioni">
+      <button class="btn contorno" data-azione="gestisci-profili">${gestisciProfili ? 'Fatto' : 'Gestisci profili'}</button>
+      <button class="btn testo" data-azione="esci">Esci da Flusso</button>
+    </div>
+    ${gestisciProfili ? '<p class="muted">Clicca su un profilo per cambiarne l\'immagine. Con ✕ elimini i profili che hai creato tu.</p>' : ''}
+    <p class="nota">Account di <b>${esc(u.nome)} ${esc(u.cognome)}</b> · ${esc(pianoAttivo(u.id_utente)?.nome || 'nessun piano attivo')}. Ogni profilo è un'<b>entità debole</b>: esiste solo dentro un account UTENTE ed è identificato da utente + nome del profilo.</p></div>`;
 };
 
 // --- Home / catalogo ---
@@ -479,7 +506,7 @@ pagine.account = () => {
   const piano = id => DB.piano.find(x => x.id_piano === id);
   const totale = pag.filter(x => x.esito === 'ok').reduce((s, x) => s + x.importo, 0);
   const profili = DB.profilo.filter(x => x.id_utente === u.id_utente);
-  return pagina(`<h1>Account</h1><p class="muted">Iscritto da ${fmtData(u.data_registrazione)}</p>
+  return pagina(`<div class="acc-testa"><div><h1>Account</h1><p class="muted">Iscritto da ${fmtData(u.data_registrazione)}</p></div><button class="btn grigio" data-azione="esci">Esci da Flusso</button></div>
   <div class="acc-griglia">
     <section class="box"><h2>Abbonamento</h2>
       ${att ? `<div class="piano-att"><small>PIANO ATTUALE</small><b>${esc(piano(att.id_piano).nome)}</b><span>${euro(piano(att.id_piano).prezzo_mensile)} al mese · ${piano(att.id_piano).qualita_max} · ${piano(att.id_piano).schermi_max} schermi</span>
@@ -501,8 +528,8 @@ pagine.account = () => {
   <section class="box"><h2>Piani disponibili</h2><div class="piani">
     ${DB.piano.map(pi => `<div class="piano ${att && att.id_piano === pi.id_piano ? 'corrente' : ''}"><div class="piano-top"><b>${esc(pi.nome)}</b><span>${pi.qualita_max}</span></div><div class="prezzo">${euro(pi.prezzo_mensile)}<small>/mese</small></div>
       <ul><li>${pi.schermi_max} schermi contemporanei</li><li>${pi.download ? '✓ Download offline' : '✕ Niente download'}</li><li>${pi.pubblicita ? 'Con pubblicità' : '✓ Senza pubblicità'}</li></ul>
-      ${att && att.id_piano === pi.id_piano ? '<span class="badge rosso">Il tuo piano</span>' : ''}</div>`).join('')}
-  </div></section>
+      ${att && att.id_piano === pi.id_piano ? '<span class="badge rosso">Il tuo piano</span>' : `<button class="btn grigio piccolo-g" data-azione="cambia-piano" data-piano="${pi.id_piano}">Passa a ${esc(pi.nome)}</button>`}</div>`).join('')}
+  </div><p class="muted">Cambiare piano chiude l'abbonamento attuale e ne apre uno nuovo (nuove righe in ABBONAMENTO e PAGAMENTO). Pagamento simulato: nessun addebito.</p></section>
   <section class="box"><h2>Pagamenti <small class="muted">· ${pag.length} addebiti · totale pagato ${euro(totale)}</small></h2>
     <div class="tab-scroll"><table class="tabella"><thead><tr><th>#</th><th>Data</th><th>Abb.</th><th>Importo</th><th>Metodo</th><th>Esito</th><th>Transazione</th></tr></thead><tbody>
     ${pag.map((x, i) => `<tr class="${i >= 8 ? 'extra' : ''}"><td>${x.id_pagamento}</td><td>${fmtData(x.data_ora)}</td><td>${x.id_abbonamento}</td><td>${euro(x.importo)}</td><td>${x.metodo}</td><td><span class="stato ${x.esito}">${x.esito}</span></td><td><code>${x.codice_transazione || '—'}</code></td></tr>`).join('')}
@@ -944,14 +971,10 @@ document.addEventListener('click', ev => {
   if (!b || b.tagName === 'SELECT') return;
   const a = b.dataset.azione, d = b.dataset;
   if (a === 'scegli-profilo') {
-    stato.profilo = { id_utente: +d.u, nome_profilo: d.p }; salva();
-    filtroTipo = 'tutti'; heroIdx = 0;
-    const btn = b.querySelector('.avatar');
-    if (btn && !RIDOTTO) btn.classList.add('scelto');
-    setTimeout(() => {
-      if (location.hash === '#/' || location.hash === '') transizione(() => { render(); window.scrollTo(0, 0); });
-      else location.hash = '#/';
-    }, btn && !RIDOTTO ? 380 : 0);
+    const prof = DB.profilo.find(x => x.id_utente === +d.u && x.nome_profilo === d.p);
+    // profilo bloccato: prima il PIN (js/accesso.js), poi si entra
+    if (prof && prof.pin && !(stato.profilo && stessoProfilo(prof))) { chiediPin(prof, () => entraNelProfilo(prof, b)); return; }
+    entraNelProfilo(prof, b);
     return;
   }
   if (a === 'filtro-tipo') {
@@ -1393,7 +1416,15 @@ function intro(fatto) {
 function render() {
   const [, nome = '', arg] = location.hash.replace(/^#/, '').split('/');
   const p = profiloCorr();
-  const pag = !p ? 'chi' : (nome || 'home');
+  // come nelle app di streaming: senza accesso si vede solo la pagina di benvenuto, accedi e registrati;
+  // dopo l'accesso si sceglie il profilo; poi tutto il resto
+  const PUBBLICHE = ['benvenuto', 'accedi', 'registrati'];
+  const PRIMA_DEL_PROFILO = ['chi', 'nuovo-profilo', 'modifica-profilo'];
+  // senza accesso la prima cosa che si vede è il login (la presentazione del servizio è su #/benvenuto)
+  const pag = !stato.sessione ? (PUBBLICHE.includes(nome) ? nome : 'accedi')
+    : !p ? (PRIMA_DEL_PROFILO.includes(nome) ? nome : 'chi')
+    : PUBBLICHE.includes(nome) ? 'home' : (nome || 'home');
+  document.body.classList.toggle('ospite', !stato.sessione);
   const fn = pagine[pag] || pagine.home;
   if (pag !== 'c') stagioneSel = 1;
   fermaVideoSfondo();
@@ -1421,7 +1452,7 @@ function render() {
 let ultimaChiave = '';
 // ?profilo=1:Marco seleziona subito un profilo (utile per demo e screenshot)
 const qp = new URLSearchParams(location.search).get('profilo');
-if (qp) { const [u, n] = qp.split(':'); if (DB.profilo.some(p => p.id_utente === +u && p.nome_profilo === n)) stato.profilo = { id_utente: +u, nome_profilo: n }; }
+if (qp) { const [u, n] = qp.split(':'); if (DB.profilo.some(p => p.id_utente === +u && p.nome_profilo === n)) { stato.profilo = { id_utente: +u, nome_profilo: n }; stato.sessione = +u; } }
 let ultimoHash = location.hash;
 window.addEventListener('hashchange', () => {
   const [, n1, a1] = ultimoHash.replace(/^#/, '').split('/');
@@ -1439,7 +1470,8 @@ window.addEventListener('scroll', () => {
 // avvio: skeleton già visibile (in index.html) → intro → contenuti
 // mentre scorre l'intro si scaricano già le locandine (file piccoli, nel progetto): quando la home compare sono pronte
 if (!SENZA_FOTO) DB.contenuto.forEach(c => { if (c.copertina) { const i = new Image(); i.decoding = 'async'; i.src = c.copertina; } });
-intro(() => { render(); $('#app').classList.add('entra'); });
+// si parte quando tutti gli script (anche accesso.js e guide.js) sono stati letti
+document.addEventListener('DOMContentLoaded', () => intro(() => { render(); $('#app').classList.add('entra'); }));
 
 /* =========================== PWA =========================== */
 if ('serviceWorker' in navigator && location.protocol !== 'file:') {

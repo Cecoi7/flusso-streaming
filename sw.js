@@ -1,7 +1,7 @@
 // Service worker: salva l'app in cache così funziona anche offline.
-const CACHE = 'flusso-v11';
+const CACHE = 'flusso-v13';
 const FILES = [
-  './', './index.html', './presentazione.html', './css/style.css', './js/data.js', './js/arte.js', './js/sql.js', './js/app.js', './js/effetti.js', './js/guide.js',
+  './', './index.html', './presentazione.html', './css/style.css', './js/data.js', './js/arte.js', './js/sql.js', './js/app.js', './js/accesso.js', './js/effetti.js', './js/guide.js',
   './manifest.webmanifest', './icons/icon.svg', './icons/icon-192.png', './icons/icon-512.png',
   './docs/er-diagram.svg',
 ];

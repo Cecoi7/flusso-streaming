@@ -280,9 +280,10 @@ document.addEventListener('keydown', ev => {
   try { viste = localStorage.getItem('flusso-guide-viste') === '1'; } catch (e) { viste = true; }
   if (viste || new URLSearchParams(location.search).has('noguide')) return;
   const attendi = setInterval(() => {
-    if (document.getElementById('intro') || !document.querySelector('#app > :not(.skel-pagina)')) return;
+    // la guida parte solo dopo l'accesso (non sopra la pagina di benvenuto o il login)
+    if (!stato.sessione || document.getElementById('intro') || document.getElementById('pin') || !document.querySelector('#app > :not(.skel-pagina)')) return;
     clearInterval(attendi);
     // prima si lascia vedere il sito per qualche secondo, poi parte la guida
-    setTimeout(() => apriGuide(true), 3500);
+    setTimeout(() => { if (stato.sessione && !document.getElementById('pin') && !document.getElementById('entra-prof')) apriGuide(true); }, 3500);
   }, 300);
 })();

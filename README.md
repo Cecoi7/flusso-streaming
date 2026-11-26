@@ -88,6 +88,18 @@ subquery scalari, CASE…
 Numeri chiave e grafici animati (incassi mensili, minuti per genere, titoli più votati, dispositivi).
 **Ogni grafico è una query**: il pulsante "Query" la mostra e "Apri nel SQL Lab" la esegue e la rende modificabile.
 
+## 🔐 Account, login e profili (come in una vera app di streaming)
+
+All'apertura Flusso chiede di **accedere** con email e password.
+
+- **Account di prova:** `marco.rossi@example.com`, `laura.verdi@example.com`, `ahmed.benali@example.com` · password `flusso` · il profilo di Marco è bloccato con il PIN `1234`.
+- **Registrati:** 4 passi con barra di avanzamento: email e password (con indicatore di sicurezza), scelta del piano, pagamento **simulato** (si sceglie solo il metodo: nessun dato della carta, nessun addebito), profili della famiglia.
+- La password non è mai salvata in chiaro: si salva l'impronta **SHA-256** nella colonna `password_hash`.
+- L'account creato diventa una riga vera in **UTENTE**, **PROFILO**, **ABBONAMENTO** e **PAGAMENTO**: si vede in *Database* e si interroga in *SQL Lab*.
+- **Chi vuole guardare Flusso?** mostra solo i profili del tuo account. Con *Gestisci profili* scegli l'**immagine** di ogni profilo (16 avatar o una tua foto, ritagliata a 160×160) ed elimini quelli creati da te. *Aggiungi profilo* crea un profilo, anche Bambini o con PIN.
+- **Account:** puoi cambiare piano (chiude l'abbonamento attuale e ne apre uno nuovo, con il suo pagamento) e uscire. *Ricordami* tiene l'accesso anche dopo aver chiuso il browser.
+- Tutto è salvato nel browser (localStorage): è una simulazione didattica senza server.
+- **#/benvenuto** è la pagina di presentazione del servizio, con il muro di locandine che scorre e le domande frequenti.
 ## 🎞️ Video veri: streaming gratuito dall'Internet Archive
 
 Il catalogo è **vero**: 17 film e 3 serie (30 episodi) di **pubblico dominio**, più i cortometraggi della Blender

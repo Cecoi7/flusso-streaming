@@ -32,11 +32,12 @@ async function passwordGiusta(u, pw) {
 
 /* ---------- muro di locandine che scorre (sfondo della pagina di benvenuto) ---------- */
 function muroLocandine() {
-  const cop = DB.contenuto.filter(c => c.copertina);
+  // 4 righe da 18 locandine (le più viste): con tutto il catalogo il nastro era lunghissimo e correva troppo
+  const cop = [...DB.contenuto].filter(c => c.copertina).sort((a, b) => (b.popolarita || 0) - (a.popolarita || 0)).slice(0, 72);
   const righe = [0, 1, 2, 3].map(r => {
-    const giro = cop.slice(r * 5).concat(cop.slice(0, r * 5));
+    const giro = cop.slice(r * 18, r * 18 + 18);
     const html = giro.map(c => `<img src="${c.copertina}" alt="" loading="${r < 2 ? 'eager' : 'lazy'}" decoding="async">`).join('');
-    return `<div class="muro-riga ${r % 2 ? 'inversa' : ''}" style="--d:${70 + r * 12}s"><div class="muro-nastro">${html}${html}</div></div>`;
+    return `<div class="muro-riga ${r % 2 ? 'inversa' : ''}" style="--d:${200 + r * 30}s"><div class="muro-nastro">${html}${html}</div></div>`;
   }).join('');
   return `<div class="land-muro" aria-hidden="true"><div class="muro-inclinato">${righe}</div></div>`;
 }

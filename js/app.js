@@ -630,36 +630,73 @@ pagine.account = () => {
   const piano = id => DB.piano.find(x => x.id_piano === id);
   const totale = pag.filter(x => x.esito === 'ok').reduce((s, x) => s + x.importo, 0);
   const profili = DB.profilo.filter(x => x.id_utente === u.id_utente);
-  return pagina(`<div class="acc-testa"><div><h1>Account</h1><p class="muted">Iscritto da ${fmtData(u.data_registrazione)}</p></div><button class="btn grigio" data-azione="esci">Esci da Lanterna</button></div>
-  <div class="acc-griglia">
-    <section class="box"><h2>Abbonamento</h2>
-      ${att ? `<div class="piano-att"><small>PIANO ATTUALE</small><b>${esc(piano(att.id_piano).nome)}</b><span>${euro(piano(att.id_piano).prezzo_mensile)} al mese · ${piano(att.id_piano).qualita_max} · ${piano(att.id_piano).schermi_max} schermi</span>
-        <small>Attivo dal ${fmtData(att.data_inizio)} · rinnovo automatico ${att.rinnovo_auto ? 'attivo' : 'disattivato'}</small></div>` : '<p>Nessun abbonamento attivo.</p>'}
-      <h3>Storico abbonamenti</h3>
-      <table class="tabella"><thead><tr><th>#</th><th>Piano</th><th>Dal</th><th>Al</th><th>Stato</th></tr></thead><tbody>
-      ${abb.map(a => `<tr><td>${a.id_abbonamento}</td><td>${esc(piano(a.id_piano).nome)}</td><td>${fmtData(a.data_inizio)}</td><td>${a.data_fine ? fmtData(a.data_fine) : '—'}</td><td><span class="stato ${a.stato}">${a.stato}</span></td></tr>`).join('')}
-      </tbody></table></section>
-    <section class="box"><h2>Dettagli account</h2>
-      <dl class="dati">
-        <dt>Nome</dt><dd>${esc(u.nome)} ${esc(u.cognome)}</dd><dt>Email</dt><dd>${esc(u.email)}</dd>
-        <dt>Data di nascita</dt><dd>${fmtData(u.data_nascita)}</dd><dt>Paese</dt><dd>${u.paese}</dd>
-        <dt>Telefono</dt><dd>${esc(u.telefono || '— (opzionale)')}</dd><dt>Password</dt><dd>••••••••</dd>
-      </dl>
-      <h3>Profili (${profili.length} di 5)</h3>
-      <div class="profili piccoli">${profili.map((x, i) => `<button class="profilo-btn ${stessoProfilo(x, p) ? 'on' : ''}" data-azione="scegli-profilo" data-u="${x.id_utente}" data-p="${esc(x.nome_profilo)}">${avatarProfilo(x, u.id_utente + i)}<span class="pn">${esc(x.nome_profilo)}</span>${x.tipo === 'bambino' ? '<span class="badge">Bambini</span>' : ''}</button>`).join('')}</div>
-    </section>
-  </div>
-  <section class="box"><h2>Piani disponibili</h2><div class="piani">
-    ${[...DB.piano].sort((a, b) => a.prezzo_mensile - b.prezzo_mensile).map(pi => `<div class="piano ${att && att.id_piano === pi.id_piano ? 'corrente' : ''}"><div class="piano-top"><b>${esc(pi.nome)}</b><span>${pi.qualita_max}</span></div><div class="prezzo">${pi.prezzo_mensile ? `${euro(pi.prezzo_mensile)}<small>/mese</small>` : T('gratis')}</div>
-      <ul><li>${pi.schermi_max} schermi contemporanei</li><li>${pi.download ? '✓ Download offline' : '✕ Niente download'}</li><li>${pi.pubblicita ? 'Con pubblicità' : '✓ Senza pubblicità'}</li></ul>
-      ${att && att.id_piano === pi.id_piano ? '<span class="badge rosso">Il tuo piano</span>' : `<button class="btn grigio piccolo-g" data-azione="cambia-piano" data-piano="${pi.id_piano}">Passa a ${esc(pi.nome)}</button>`}</div>`).join('')}
-  </div><p class="muted">Puoi cambiare piano quando vuoi: il nuovo piano parte da oggi. Pagamento simulato: nessun addebito. Con i piani con pubblicità prima di ogni film partono 1 o 2 spot.</p></section>
-  <section class="box"><h2>Pagamenti <small class="muted">· ${pag.length} addebiti · totale pagato ${euro(totale)}</small></h2>
-    <div class="tab-scroll"><table class="tabella"><thead><tr><th>#</th><th>Data</th><th>Abb.</th><th>Importo</th><th>Metodo</th><th>Esito</th><th>Transazione</th></tr></thead><tbody>
-    ${pag.map((x, i) => `<tr class="${i >= 8 ? 'extra' : ''}"><td>${x.id_pagamento}</td><td>${fmtData(x.data_ora)}</td><td>${x.id_abbonamento}</td><td>${euro(x.importo)}</td><td>${x.metodo}</td><td><span class="stato ${x.esito}">${x.esito}</span></td><td><code>${x.codice_transazione || '—'}</code></td></tr>`).join('')}
-    </tbody></table></div>
-    ${pag.length > 8 ? `<button class="btn grigio piccolo-g" data-azione="tutti-pag">Mostra tutti i ${pag.length} pagamenti</button>` : ''}</section>`);
+  const pa = att && piano(att.id_piano);
+  const prossimo = att ? (() => { const d = new Date(); d.setMonth(d.getMonth() + 1, Math.min(28, +att.data_inizio.slice(8, 10))); return fmtData(d.toISOString().slice(0, 10)); })() : '';
+  const riga = (etichetta, valore, azione = '') => `<div class="acc-riga"><span class="acc-et">${etichetta}</span><span class="acc-val">${valore}</span>${azione}</div>`;
+  return `<div class="acc">
+  <header class="acc-intesta">
+    ${avatarProfilo(p, u.id_utente + profili.indexOf(profili.find(x => stessoProfilo(x, p))), 'acc-av')}
+    <div><h1>Account</h1><p class="muted">${esc(u.nome)} ${esc(u.cognome)} · ${esc(u.email)} · su Lanterna dal ${fmtData(u.data_registrazione)}</p></div>
+  </header>
+
+  <section class="acc-sez">
+    <h2>Abbonamento</h2>
+    ${pa ? `<div class="acc-piano">
+      <div><span class="acc-pill">Piano attuale</span><b>${esc(pa.nome)}</b>
+      <p>${pa.prezzo_mensile ? `${euro(pa.prezzo_mensile)} al mese` : 'Gratis'} · qualità ${pa.qualita_max} · ${pa.schermi_max} ${pa.schermi_max === 1 ? 'schermo' : 'schermi'} · ${pa.pubblicita ? 'con pubblicità' : 'senza pubblicità'}</p>
+      <small>${pa.prezzo_mensile ? `Prossimo rinnovo: ${prossimo}` : 'Nessun pagamento previsto'} · attivo dal ${fmtData(att.data_inizio)}</small></div>
+      <button class="btn bianco" data-azione="vai-piani">Cambia piano</button>
+    </div>` : '<div class="acc-piano vuoto"><b>Nessun abbonamento attivo</b><p>Scegli un piano qui sotto per ricominciare a guardare.</p></div>'}
+    <div class="acc-piani" id="acc-piani">
+      ${[...DB.piano].sort((a, b) => a.prezzo_mensile - b.prezzo_mensile).map(pi => {
+        const mio = att && att.id_piano === pi.id_piano;
+        return `<div class="acc-pianino ${mio ? 'mio' : ''}">
+          <b>${esc(pi.nome)}</b><span class="acc-prezzo">${pi.prezzo_mensile ? `${euro(pi.prezzo_mensile)}<small>/mese</small>` : 'Gratis'}</span>
+          <small>${pi.qualita_max} · ${pi.schermi_max} ${pi.schermi_max === 1 ? 'schermo' : 'schermi'} · ${pi.pubblicita ? 'pubblicità' : 'niente pubblicità'}${pi.download ? ' · download' : ''}</small>
+          ${mio ? '<span class="acc-tuo">Il tuo piano</span>' : `<button class="btn grigio piccolo-g" data-azione="cambia-piano" data-piano="${pi.id_piano}">Scegli</button>`}
+        </div>`; }).join('')}
+    </div>
+    <p class="muted small">Il nuovo piano parte da oggi. Pagamento simulato: nessun addebito reale.</p>
+  </section>
+
+  <section class="acc-sez">
+    <h2>Profili <span class="muted">${profili.length} di 5</span></h2>
+    <div class="acc-profili">
+      ${profili.map((x, i) => `<a class="acc-prof ${stessoProfilo(x, p) ? 'on' : ''}" style="--i:${i}" href="#/modifica-profilo/${encodeURIComponent(x.nome_profilo)}">
+        ${avatarProfilo(x, u.id_utente + i)}
+        <span><b>${esc(x.nome_profilo)}</b><small>${x.tipo === 'bambino' ? 'Bambini' : 'Adulto'}${x.pin ? ' · con PIN' : ''}${stessoProfilo(x, p) ? ' · in uso' : ''}</small></span>
+        <span class="acc-freccia" aria-hidden="true">›</span></a>`).join('')}
+      ${profili.length < 5 ? '<a class="acc-prof nuovo" href="#/nuovo-profilo"><span class="avatar aggiungi">＋</span><span><b>Aggiungi profilo</b><small>Fino a 5 per account</small></span></a>' : ''}
+    </div>
+  </section>
+
+  <section class="acc-sez">
+    <h2>Dati dell'account</h2>
+    <div class="acc-lista">
+      ${riga('Email', esc(u.email))}
+      ${riga('Password', '••••••••')}
+      ${riga('Nome', `${esc(u.nome)} ${esc(u.cognome)}`)}
+      ${riga('Data di nascita', fmtData(u.data_nascita))}
+      ${riga('Paese', esc(PAESI_NOMI[u.paese] || u.paese))}
+      ${riga('Telefono', esc(u.telefono || 'Non indicato'))}
+    </div>
+  </section>
+
+  <section class="acc-sez">
+    <h2>Pagamenti <span class="muted">${pag.length} · totale ${euro(totale)}</span></h2>
+    ${pag.length ? `<div class="acc-lista">${pag.map((x, i) => `<div class="acc-riga ${i >= 6 ? 'extra' : ''}" style="--i:${Math.min(i, 8)}"><span class="acc-et">${fmtData(x.data_ora)}</span><span class="acc-val">${euro(x.importo)} · ${esc(x.metodo)}</span><span class="stato ${x.esito}">${x.esito === 'ok' ? 'pagato' : x.esito}</span></div>`).join('')}</div>
+    ${pag.length > 6 ? `<button class="btn grigio piccolo-g" data-azione="tutti-pag">Mostra tutti i ${pag.length} pagamenti</button>` : ''}` : '<p class="muted">Nessun pagamento: stai usando il piano gratuito.</p>'}
+  </section>
+
+  <section class="acc-sez">
+    <h2>Storico abbonamenti</h2>
+    <div class="acc-lista">${abb.map(a => `<div class="acc-riga"><span class="acc-et">${fmtData(a.data_inizio)} – ${a.data_fine ? fmtData(a.data_fine) : 'oggi'}</span><span class="acc-val">${esc(piano(a.id_piano).nome)}</span><span class="stato ${a.stato}">${a.stato}</span></div>`).join('')}</div>
+  </section>
+
+  <button class="btn grigio acc-esci" data-azione="esci">Esci da Lanterna</button>
+</div>`;
 };
+const PAESI_NOMI = { IT: 'Italia', FR: 'Francia', ES: 'Spagna', DE: 'Germania', CH: 'Svizzera', GB: 'Regno Unito', US: 'Stati Uniti' };
 
 // (Le pagine Database, SQL Lab, Statistiche e Diagramma E/R sono nel repository separato "flusso-database".)
 
@@ -936,7 +973,8 @@ document.addEventListener('click', ev => {
     const v = b.closest('.hero, .det-hero')?.querySelector('.hero-video'); if (!v) return;
     v.muted = !v.muted; b.textContent = v.muted ? '🔇' : '🔊'; b.setAttribute('aria-label', v.muted ? "Attiva l'audio dell'anteprima" : "Disattiva l'audio dell'anteprima"); return;
   }
-  if (a === 'tutti-pag') { b.closest('.box').classList.add('aperto'); b.remove(); return; }
+  if (a === 'tutti-pag') { b.closest('.acc-sez, .box').classList.add('aperto'); b.remove(); return; }
+  if (a === 'vai-piani') { $('#acc-piani')?.scrollIntoView({ behavior: RIDOTTO ? 'auto' : 'smooth', block: 'center' }); return; }
   if (a === 'vota') {
     const p = profiloCorr();
     stato.valuta = stato.valuta.filter(v => !(stessoProfilo(v, p) && v.id_contenuto === +d.id));

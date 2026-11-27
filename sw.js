@@ -1,7 +1,7 @@
 // Service worker: salva l'app in cache così funziona anche offline.
-const CACHE = 'lanterna-v1';
+const CACHE = 'lanterna-v2';
 const FILES = [
-  './', './index.html', './css/style.css', './css/lanterna.css', './fonts/bricolage.woff2', './fonts/instrument-sans.woff2', './js/data.js', './js/catalogo.js', './js/pubblicita.js', './js/lingue.js', './js/arte.js', './js/app.js', './js/accesso.js', './js/miei.js', './js/effetti.js', './js/guide.js',
+  './', './index.html', './css/style.css', './css/lanterna.css',  './js/data.js', './js/catalogo.js', './js/pubblicita.js', './js/lingue.js', './js/arte.js', './js/app.js', './js/accesso.js', './js/miei.js', './js/effetti.js', './js/guide.js',
   './manifest.webmanifest', './icons/icon.svg', './icons/icon-192.png', './icons/icon-512.png',
 ];
 

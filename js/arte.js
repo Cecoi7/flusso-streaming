@@ -102,7 +102,7 @@ const ARTE = (() => {
 <rect width="${w}" height="${h}" fill="${pal[0]}"/><rect width="${w}" height="${h}" fill="url(#bg)"/>
 ${motivo(g, w, h, pal, R)}
 <rect width="${w}" height="${h}" fill="url(#vel)" opacity="${senzaTesto ? .55 : 1}"/>
-${senzaTesto ? '' : `<g transform="translate(${forma === 'larga' ? 26 : 18} 26) scale(1.4)"><path d="M13 12.5 47 1v30L13 19.5Z" fill="#f0a53a" opacity=".45"/><circle cx="9" cy="16" r="8" fill="#f0a53a"/><circle cx="9" cy="16" r="3.6" fill="#fff4dc"/></g>
+${senzaTesto ? '' : `<g transform="translate(${forma === 'larga' ? 26 : 18} 26) scale(1.4)"><path d="M13 12.5 47 1v30L13 19.5Z" fill="#e50914" opacity=".45"/><circle cx="9" cy="16" r="8" fill="#e50914"/><circle cx="9" cy="16" r="3.6" fill="#fff"/></g>
 <text x="${forma === 'larga' ? 70 : 60}" y="48" font-family="Arial" font-weight="700" font-size="15" letter-spacing="4" fill="#fff" opacity=".85">${tipo}</text>
 ${linee.map((l, i) => `<text x="${tx}" y="${y0 + i * fs * 1.02}" font-family="Arial Black,Impact,Arial" font-weight="900" font-size="${fs}" fill="#fff" text-anchor="${anchor}" letter-spacing="1">${escXml(l)}</text>`).join('')}`}
 </svg>`;

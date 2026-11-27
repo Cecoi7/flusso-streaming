@@ -276,3 +276,28 @@ function aggiornaAmbiente() {
   if (!src) { document.documentElement.style.setProperty('--amb', '#ffb224'); return; }
   coloreDi(src).then(c => document.documentElement.style.setProperty('--amb', c));
 }
+
+/* ---------- Torcia: un alone di luce rossa segue il mouse sul muro di locandine ---------- */
+document.addEventListener('pointermove', ev => {
+  if (RIDOTTO || ev.pointerType !== 'mouse') return;
+  const z = ev.target.closest?.('.land, .auth');
+  if (!z) { document.querySelectorAll('.torcia-luce.on').forEach(l => l.classList.remove('on')); return; }
+  let l = z.querySelector(':scope > .torcia-luce');
+  if (!l) { l = document.createElement('i'); l.className = 'torcia-luce'; l.setAttribute('aria-hidden', 'true'); z.insertBefore(l, z.querySelector('.land-txt, .auth-box')); }
+  const r = z.getBoundingClientRect();
+  l.style.transform = `translate(${ev.clientX - r.left}px, ${ev.clientY - r.top}px)`;
+  l.classList.add('on');
+}, { passive: true });
+
+/* ---------- La card del piano si inclina seguendo il mouse ---------- */
+document.addEventListener('pointermove', ev => {
+  if (RIDOTTO || ev.pointerType !== 'mouse') return;
+  const el = ev.target.closest?.('.acc-piano');
+  if (!el) return;
+  const r = el.getBoundingClientRect(), px = (ev.clientX - r.left) / r.width - .5, py = (ev.clientY - r.top) / r.height - .5;
+  el.style.transform = `perspective(900px) rotateX(${-py * 6}deg) rotateY(${px * 8}deg)`;
+}, { passive: true });
+document.addEventListener('pointerout', ev => {
+  const el = ev.target.closest?.('.acc-piano');
+  if (el && !el.contains(ev.relatedTarget)) el.style.transform = '';
+});

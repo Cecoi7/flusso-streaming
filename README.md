@@ -15,7 +15,7 @@
 ## Le funzioni
 | | |
 |---|---|
-| 🏠 **Home** | Banner con anteprima video e luce ambientale del colore del film, *Continua a guardare*, **Top 10 film**, *Nuovi arrivi*, **Per decennio**, **Prossimamente**, una riga per ogni genere, *Top 10 serie*, *Dal mondo* |
+| 🏠 **Home** | Banner con anteprima video, *Continua a guardare*, **Top 10 film**, *Nuovi arrivi*, **Per decennio**, **Prossimamente**, una riga per ogni genere, *Top 10 serie*, *Dal mondo* |
 | 🎬 **Film / 📺 Serie TV** | Tutto il catalogo con filtri per **lingua**, **genere** e ordine (più visti, più recenti, A-Z) |
 | 🔥 **Nuovi e popolari** | Prossimamente (con 🔔 *Ricordamelo* e giorni mancanti), Top 10 film, Top 10 serie, Nuovi arrivi |
 | 🧸 **Bambini** | Solo titoli per tutti e 7+, senza horror, thriller o guerra; i profili Bambini vedono solo questi |
@@ -40,5 +40,5 @@ PWA in HTML, CSS e JavaScript puro (nessuna libreria): si installa come un'app e
 
 Progetto scolastico · classe 5G Informatica.
 
-## Identità visiva
-Nome **Lanterna** (dalla lanterna magica, l'antenata del proiettore). Marchio: una lampada ambra con il suo fascio di luce. Caratteri: Bricolage Grotesque per i titoli, Instrument Sans per il testo (Google Fonts, licenza OFL, inclusi nel progetto). Lo sfondo prende il colore del film mostrato nel banner.
+## Stile
+Nero e rosso come le grandi app di streaming. Nome **Lanterna**, dalla lanterna magica, l'antenata del proiettore. Animazioni proprie: intro con la lampada che si accende, alone di luce che segue il mouse nelle pagine di accesso, bordo di luce che gira intorno al piano scelto, riflesso sulla card dell'abbonamento.

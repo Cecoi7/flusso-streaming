@@ -136,6 +136,10 @@ function foto(src, fb, alt = '', cls = '') {
   return `<img class="foto ${cls}" src="${src}" data-fb="${fb}" alt="${esc(alt)}" ${carica} decoding="async" onload="this.classList.add('ok')" onerror="imgErr(this)">`;
 }
 // Locandina vera (attributo "copertina", da Wikimedia Commons) sopra la copertina generata di riserva
+// Locandina vera? (le 20 di partenza e quelle scaricate da Wikimedia Commons in img/poster)
+const haPoster = c => /img\/(locandine|poster)\//.test(c.copertina || '');
+// Vetrina: se manca la locandina, sopra l'immagine del film si scrive il titolo come su un manifesto
+const vetrina = c => c.copertina && !haPoster(c) ? `<span class="vetrina-tit" aria-hidden="true"><i></i><b>${esc(c.titolo)}</b><small>${c.anno_uscita}${c.regista ? ' · ' + esc(c.regista) : ''}</small></span>` : '';
 const locandina = (c, cls = '') => c.copertina ? foto(c.copertina, '', '', 'su-arte ' + cls) : '';
 // Sfondo dei banner: locandina sfocata + (su computer) il video vero che parte in silenzio
 const sfondoBanner = (c) => `${arte(c, 'sfondo', 'b')}${locandina(c, 'no-lazy sfocata')}`;
@@ -190,6 +194,7 @@ function card(c, opz = {}) {
       ${c.copertina ? '' : arte(c, 'poster', '', c.titolo)}
       ${locandina(c)}
       ${c.copertina ? `<span class="card-tit-riserva" aria-hidden="true">${esc(c.titolo)}</span>` : ''}
+      ${vetrina(c)}
       <span class="riflesso" aria-hidden="true"></span>
       ${prossimamente(c) ? `<span class="badge-pross">${fmtGiorno(c.data_aggiunta)}</span>` : nuovo(c) ? '<span class="badge-nuovo">Nuovo</span>' : ''}
       ${opz.perc != null ? `<span class="barra"><i style="width:${opz.perc}%"></i></span>` : ''}
@@ -204,7 +209,7 @@ function card(c, opz = {}) {
 function poster(c, n) {
   return `<a class="top10" href="#/c/${c.id_contenuto}" aria-label="${n}. ${esc(c.titolo)}" style="--n:${n}">
     <span class="top-n">${n}</span>
-    <span class="poster" data-card="${c.id_contenuto}" ${sfondo(c)}>${c.copertina ? '' : arte(c, 'poster', '', c.titolo)}${locandina(c)}</span>
+    <span class="poster" data-card="${c.id_contenuto}" ${sfondo(c)}>${c.copertina ? '' : arte(c, 'poster', '', c.titolo)}${locandina(c)}${vetrina(c)}</span>
   </a>`;
 }
 const riga = (titolo, html, cls = '', link = '') => html ? `<section class="riga ${cls}">
@@ -300,7 +305,7 @@ function heroHtml(c) {
   const med = media(c), gen = generiDi(c).map(g => g.nome).join(' · ');
   return `<div class="hero-bg" ${sfondo(c)}>${sfondoBanner(c)}${videoSfondo(c)}</div>
     <button class="hero-audio" data-azione="audio" aria-label="Attiva l'audio dell'anteprima" hidden>🔇</button>
-    <div class="hero-locandina">${locandina(c, 'no-lazy')}</div>
+    ${haPoster(c) ? `<div class="hero-locandina">${locandina(c, 'no-lazy')}</div>` : '<div class="hero-locandina" hidden></div>'}
     <div class="hero-txt">
       <span class="kicker"><svg class="marchio" aria-hidden="true"><use href="#marchio"/></svg> ${TIPO[c.tipo].label.toUpperCase()}</span>
       <h1>${esc(c.titolo)}</h1>
@@ -459,7 +464,7 @@ pagine.c = (id) => {
   <section class="det-hero">
     <div class="hero-bg" ${sfondo(c)}>${sfondoBanner(c)}${videoSfondo(c)}</div>
     <button class="hero-audio" data-azione="audio" aria-label="Attiva l'audio dell'anteprima" hidden>🔇</button>
-    <div class="det-poster" style="view-transition-name: poster-${c.id_contenuto}">${arte(c, 'poster', '', c.titolo)}${locandina(c, 'no-lazy')}</div>
+    <div class="det-poster" style="view-transition-name: poster-${c.id_contenuto}">${arte(c, 'poster', '', c.titolo)}${locandina(c, 'no-lazy')}${vetrina(c)}</div>
     <div class="det-hero-txt">
       <a class="indietro" href="#/">‹ Indietro</a>
       <span class="kicker"><svg class="marchio" aria-hidden="true"><use href="#marchio"/></svg> ${TIPO[c.tipo].label.toUpperCase()}</span>

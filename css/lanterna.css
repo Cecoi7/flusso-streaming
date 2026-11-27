@@ -109,7 +109,7 @@ body.scrollato .top { padding-inline: calc(var(--pad) + 6px); }
 .acc-prezzo { font-size: 24px; font-weight: 800; } .acc-prezzo small { font-size: 13px; color: var(--muted); font-weight: 500; }
 .acc-pianino > small { color: var(--muted); font-size: 12.5px; flex: 1; }
 .acc-pianino .btn { align-self: flex-start; margin-top: 4px; }
-.acc-tuo { align-self: flex-start; margin-top: 4px; font-size: 12px; font-weight: 800; color: var(--acc); }
+.acc-tuo { align-self: flex-start; margin-top: 4px; font-size: 12px; font-weight: 800; color: #ff4d55; }
 /* elenchi a righe (profili, dati, pagamenti) */
 .acc-lista, .acc-profili { background: var(--bg2); border: 1px solid #262626; border-radius: 12px; overflow: hidden; }
 .acc-riga { display: flex; align-items: center; gap: 14px; padding: 14px 18px; border-top: 1px solid #262626; font-size: 14.5px; }
@@ -170,7 +170,7 @@ body.ospite:has(.reg) .top { background: linear-gradient(180deg, rgba(0,0,0,.85)
 .simulato { background: rgba(255,255,255,.06); color: #ddd; border-left: 3px solid var(--acc); }
 .reg-prof { border-color: #2a2a2a; background: #141414; }
 .reg .reg-prof input:not([type]) { background: #222; color: #fff; border-color: #444; }
-.reg .reg-prof input:not([type])::placeholder { color: #888; }
+.reg .reg-prof input:not([type])::placeholder { color: #999; }
 .reg .reg-prof input:not([type]):focus { border-color: #fff; box-shadow: 0 0 0 2px rgba(255,255,255,.2); }
 .reg-prof .mini-check { color: #ccc; }
 .reg-prof.io small { color: #999; }
@@ -225,3 +225,36 @@ body.ospite:has(.reg) .top { background: linear-gradient(180deg, rgba(0,0,0,.85)
   .acc > *, .acc-prof, .acc-riga, .reg-passo { animation: none; }
   .torcia-luce { display: none; }
 }
+
+/* =====================================================================
+   VETRINE: locandine vere; se manca, l'immagine del film diventa un manifesto col titolo
+   ===================================================================== */
+.vetrina-tit {
+  position: absolute; inset: 0; z-index: 1; pointer-events: none; display: flex; flex-direction: column; justify-content: flex-end; padding: 12px 11px 13px;
+  background: linear-gradient(180deg, rgba(0,0,0,0) 38%, rgba(0,0,0,.55) 62%, rgba(0,0,0,.92) 100%);
+}
+.vetrina-tit i { width: 22px; height: 3px; background: var(--acc); border-radius: 2px; margin-bottom: 8px; }
+.vetrina-tit b { font-size: clamp(14px, 1.25vw, 19px); font-weight: 900; line-height: 1.05; text-transform: uppercase; letter-spacing: .01em; text-wrap: balance; text-shadow: 0 2px 10px rgba(0,0,0,.6);
+  display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+.vetrina-tit small { margin-top: 5px; font-size: 11px; color: #cfcfcf; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.det-poster .vetrina-tit b { font-size: clamp(18px, 1.8vw, 26px); }
+/* la vetrina sostituisce il vecchio titolo di riserva */
+.thumb:has(.vetrina-tit) .card-tit-riserva, .foto-tit { display: none; }
+.thumb .eta { z-index: 2; }
+
+/* =====================================================================
+   TOP 10: tutte le locandine uguali, il numero dietro a sinistra (prima il "1" stretto allargava la prima)
+   ===================================================================== */
+.top10 { position: relative; display: block; height: auto; padding-left: 40%; }
+.top-n { position: absolute; left: 0; bottom: -.04em; z-index: 0; margin: 0; line-height: .8; font-size: clamp(92px, 10vw, 180px); letter-spacing: -.06em; }
+.top10[style*="--n:10"] .top-n { letter-spacing: -.16em; left: -4%; }
+.top10 .poster { display: block; width: 100%; position: relative; z-index: 1; box-shadow: -6px 0 18px rgba(0,0,0,.55); }
+.riga-top .scroller { padding-top: 10px; }
+@media (max-width: 760px) { .top-n { font-size: 96px; } }
+/* Top 10 più grande: 5 per riga su computer */
+.riga-top .scroller { grid-auto-columns: calc((100% - 2 * var(--pad) - 4 * 8px) / 5); }
+@media (max-width: 1100px) { .riga-top .scroller { grid-auto-columns: calc((100% - 2 * var(--pad) - 3 * 8px) / 3.4); } }
+@media (max-width: 760px) { .riga-top .scroller { grid-auto-columns: 58%; } }
+.poster .vetrina-tit { padding: 9px 8px 10px; }
+.poster .vetrina-tit b { font-size: clamp(12px, 1vw, 15px); -webkit-line-clamp: 3; }
+.poster .vetrina-tit small { display: none; }

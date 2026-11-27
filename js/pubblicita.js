@@ -1,4 +1,4 @@
-// Flusso — pubblicità per i piani "con pubblicità".
+// Lanterna — pubblicità per i piani "con pubblicità".
 // Sono spot televisivi veri degli anni '50-'70, di pubblico dominio, presi dall'Internet Archive
 // (raccolte "Classic TV Commercials" e Prelinger). Prima del film parte 1 spot (piano Base) o 2 spot (piano Gratis):
 // si vede il conto alla rovescia e non si possono saltare, come nelle app di streaming con pubblicità.

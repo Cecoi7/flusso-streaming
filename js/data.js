@@ -1,4 +1,4 @@
-// Flusso — dati del database.
+// Lanterna — dati del database.
 // Ogni array corrisponde a una TABELLA dello schema logico (docs/schema.sql),
 // cioè a un'entità o a una relazione N:M del diagramma E/R.
 // Il CATALOGO è vero: film e serie di pubblico dominio (o con licenza Creative Commons) che si guardano

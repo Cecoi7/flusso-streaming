@@ -1,10 +1,10 @@
-// Flusso — accesso come in una vera app di streaming:
+// Lanterna — accesso come in una vera app di streaming:
 // pagina di benvenuto → registrazione (password, piano, pagamento simulato, profili) → accesso con email e password
 // → "Chi vuole guardare?" (con PIN sui profili bloccati) → catalogo. "Esci" riporta alla pagina di benvenuto.
 // Tutto è salvato nel browser (localStorage) e le righe nuove finiscono nelle tabelle UTENTE, PROFILO,
 // ABBONAMENTO e PAGAMENTO, quindi si vedono anche in "Database" e in SQL Lab.
 
-const PASSWORD_DEMO = 'flusso'; // password degli account d'esempio (marco.rossi@example.com, …)
+const PASSWORD_DEMO = 'lanterna'; // (funziona anche la vecchia password 'flusso') // password degli account d'esempio (marco.rossi@example.com, …)
 const AVATAR_SCELTA = ['😎', '🦄', '🐱', '🐶', '🦊', '🐼', '🚀', '🌸', '🎮', '⚽', '🎸', '🍕'];
 const PAESI = { IT: 'Italia', FR: 'Francia', ES: 'Spagna', DE: 'Germania', CH: 'Svizzera', GB: 'Regno Unito', US: 'Stati Uniti' };
 
@@ -27,7 +27,7 @@ async function impronta(email, pw) {
 }
 async function passwordGiusta(u, pw) {
   if (/^(sha256|djb2)\$/.test(u.password_hash)) return (await impronta(u.email, pw)) === u.password_hash;
-  return pw === PASSWORD_DEMO; // account d'esempio
+  return pw === PASSWORD_DEMO || pw === 'flusso'; // account d'esempio
 }
 
 /* ---------- muro di locandine che scorre (sfondo della pagina di benvenuto) ---------- */
@@ -43,37 +43,45 @@ function muroLocandine() {
 
 /* ---------- pagina di benvenuto ---------- */
 const FAQ = [
-  ['Che cos\'è Flusso?', 'Flusso è una piattaforma di streaming di film e serie classici: cinema muto, horror, commedie, cartoni e i cortometraggi della Blender Foundation. I video sono veri e arrivano gratis e legalmente dall\'Internet Archive.'],
-  ['Quanto costa Flusso?', 'Ci sono tre piani, da 5,99 € a 15,99 € al mese. È un progetto scolastico: il pagamento è simulato, non viene chiesto nessun dato della carta e non viene addebitato niente.'],
-  ['Dove posso guardare?', 'Su computer, tablet e telefono, dal browser. Flusso è una PWA: si può anche installare come un\'app e le pagine funzionano offline (i video richiedono internet).'],
-  ['Come si disdice?', 'Dalla pagina Account puoi cambiare piano quando vuoi: l\'abbonamento attuale si chiude e se ne apre uno nuovo, senza penali.'],
-  ['Flusso va bene per i bambini?', 'Sì: i profili Bambini vedono solo i titoli adatti (T, 7+ e 12+) e puoi proteggere i profili degli adulti con un PIN di 4 cifre.'],
+  ['Che cos\'è Lanterna?', 'Una piattaforma di streaming per il cinema classico: film muti, noir, horror, western, commedie, cartoni e cortometraggi, quasi tutti girati tra il 1902 e il 1963. I video sono veri e arrivano dall\'Internet Archive.'],
+  ['Perché questi film si possono guardare gratis?', 'Sono opere di pubblico dominio. Negli Stati Uniti i film usciti prima del 1929 lo sono tutti, e molti film fino al 1963 lo sono diventati perché nessuno ha rinnovato il copyright. I pochi titoli più recenti sono stati pubblicati dai loro autori con licenza Creative Commons.'],
+  ['Quanto costa?', 'Il piano Gratis non costa niente e non chiede la carta: prima del film va in onda la pubblicità. Gli altri piani vanno da 5,99 € a 15,99 € al mese. È un progetto scolastico: il pagamento è simulato e non viene addebitato niente.'],
+  ['Dove posso guardare?', 'Su computer, tablet e telefono, dal browser. Lanterna si installa anche come un\'app; le pagine funzionano offline, i video richiedono internet.'],
+  ['Va bene per i bambini?', 'Sì: i profili Bambini vedono solo i titoli adatti, soprattutto cartoni e comiche, e i profili degli adulti si possono proteggere con un PIN di 4 cifre.'],
   ['Posso provarlo senza registrarmi?', `Sì, con un account d'esempio: email <b>marco.rossi@example.com</b>, password <b>${PASSWORD_DEMO}</b> (il profilo di Marco ha il PIN <b>1234</b>).`],
 ];
 pagine.benvenuto = () => {
   const min = Math.min(...DB.piano.filter(p => p.prezzo_mensile > 0).map(p => p.prezzo_mensile));
+  const cat = catalogo();
+  const annoMin = Math.min(...cat.map(c => c.anno_uscita));
+  const nCorti = DB.classificato.filter(r => r.id_genere === 15).length;
+  const nLingue = new Set(cat.map(c => c.lingua_originale).filter(l => l !== 'muto')).size;
+  const nMuti = cat.filter(c => c.lingua_originale === 'muto').length;
   const formEmail = (id) => `<form class="land-form" data-form="inizia">
-      <p>Pronto a guardare? Inserisci l'indirizzo email per creare un account o riattivare l'abbonamento.</p>
+      <p>Inserisci l'email per creare un account, oppure accedi se ce l'hai già.</p>
       <div class="land-campo"><label class="campo-flottante"><input type="email" name="email" id="${id}" placeholder=" " autocomplete="email" required><span>Indirizzo email</span></label>
       <button class="btn rosso grande">Inizia <span aria-hidden="true">›</span></button></div></form>`;
   return `<div class="land">
     ${muroLocandine()}
     <div class="land-velo"></div>
     <div class="land-txt">
-      <h1><span style="--i:0">Film e serie</span> <span style="--i:1">classici,</span> <span style="--i:2">senza limiti</span></h1>
-      <p class="land-sotto" style="--i:3"><b>Gratis</b> con pubblicità, oppure da ${euro(min)} al mese. Disdici quando vuoi.</p>
+      <span class="kicker land-sotto" style="--i:0"><svg class="marchio" aria-hidden="true"><use href="#marchio"/></svg> LANTERNA</span>
+      <h1><span style="--i:1">Il cinema</span> <span style="--i:2">che <em>è di tutti</em>.</span></h1>
+      <p class="land-sotto" style="--i:3">${cat.length.toLocaleString('it-IT')} film, corti e serie dal ${annoMin} agli anni Sessanta, di pubblico dominio: si guardano gratis e legalmente. Con la pubblicità d'epoca, oppure senza da ${euro(min)} al mese.</p>
       <div style="--i:4" class="land-entra">${formEmail('email-land')}</div>
     </div>
   </div>
   <div class="land-curva" aria-hidden="true"></div>
   <section class="land-sez">
-    <h2>Altri motivi per abbonarti</h2>
-    <div class="land-motivi">
-      ${[['📺', 'Guarda dove vuoi', 'Computer, telefono, tablet: Flusso si apre nel browser e si installa come un\'app.'],
-         ['🎞️', 'Video veri, gratis', `${DB.contenuto.length} titoli in streaming dall'Internet Archive: pubblico dominio e Creative Commons.`],
-         ['🧒', 'Profili per i bambini', 'I più piccoli vedono solo titoli adatti, in un catalogo tutto loro.'],
-         ['🗄️', 'Un database vero sotto', 'Ogni click diventa una riga: riproduzioni, voti e playlist si vedono in SQL Lab.']]
-        .map(([ic, t, d], i) => `<div class="motivo" style="--i:${i}"><span class="motivo-ic">${ic}</span><h3>${t}</h3><p>${d}</p></div>`).join('')}
+    <h2>Sessant'anni di cinema, un decennio alla volta</h2>
+    <p class="muted">Ogni fotogramma è un decennio: dai primi film muti alle commedie in Technicolor.</p>
+    ${strisciaDecenni(cat)}
+  </section>
+  <section class="land-sez">
+    <div class="land-fatti">
+      <div class="fatto"><b>${nCorti}</b><p><strong>cortometraggi</strong>: le comiche di Chaplin e Keaton, Betty Boop, Popeye e il Superman dei fratelli Fleischer del 1941.</p></div>
+      <div class="fatto"><b>${nMuti}</b><p><strong>film muti</strong>, da <em>Viaggio nella Luna</em> (1902) a <em>Metropolis</em>.</p></div>
+      <div class="fatto"><b>${nLingue}</b><p><strong>lingue originali</strong>, con i sottotitoli quando ci sono.</p></div>
     </div>
   </section>
   <section class="land-sez">
@@ -82,11 +90,11 @@ pagine.benvenuto = () => {
     <div class="land-fondo">${formEmail('email-land-2')}</div>
   </section>`;
 };
-
 /* ---------- accesso ---------- */
 pagine.accedi = () => `<div class="auth">
   ${muroLocandine()}<div class="land-velo forte"></div>
   <form class="auth-box" data-form="accedi" novalidate>
+    <svg class="marchio auth-marchio" aria-hidden="true"><use href="#marchio"/></svg>
     <h1>Accedi</h1>
     <div class="auth-err" role="alert" hidden></div>
     <label class="campo-flottante"><input type="email" name="email" placeholder=" " autocomplete="username" required value="${esc(reg.email || '')}"><span>Email</span></label>
@@ -94,14 +102,14 @@ pagine.accedi = () => `<div class="auth">
       <button type="button" class="occhio" data-azione="mostra-pw" aria-label="Mostra la password">MOSTRA</button></label>
     <button class="btn rosso pieno">Accedi</button>
     <label class="ricordami"><input type="checkbox" name="ricorda" checked> Ricordami</label>
-    <p class="auth-nuovo">Prima volta su Flusso? <a href="#/registrati/1">Registrati ora</a>. · <a href="#/benvenuto">Scopri Flusso</a></p>
+    <p class="auth-nuovo">Prima volta su Lanterna? <a href="#/registrati/1">Registrati ora</a>. · <a href="#/benvenuto">Scopri Lanterna</a></p>
     <div class="auth-demo"><b>Account di prova</b><br>marco.rossi@example.com · laura.verdi@example.com · ahmed.benali@example.com<br>Password: <code>${PASSWORD_DEMO}</code> · PIN del profilo Marco: <code>1234</code>
       <button type="button" class="btn grigio piccolo-g" data-azione="riempi-demo">Usa l'account di Marco</button></div>
   </form></div>`;
 
 /* ---------- registrazione in 4 passi ---------- */
 const reg = { email: '', impronta: '', piano: 2, metodo: 'carta', nome: '', cognome: '', nascita: '', paese: 'IT', profili: [] };
-const PASSI = ['Crea una password', 'Scegli il piano', 'Pagamento', 'Chi guarderà Flusso?'];
+const PASSI = ['Crea una password', 'Scegli il piano', 'Pagamento', 'Chi guarderà Lanterna?'];
 pagine.registrati = (n) => {
   let passo = Math.min(4, Math.max(1, +n || 1));
   if (passo > 1 && !reg.impronta) passo = 1;
@@ -200,7 +208,7 @@ function riduciFoto(file) {
 
 /* ---------- nuovo profilo ---------- */
 pagine['nuovo-profilo'] = () => `<div class="chi nuovo-prof"><form class="np-box" data-form="nuovo-profilo" novalidate>
-  <h1>Aggiungi profilo</h1><p class="muted">Aggiungi un profilo per un'altra persona che guarda Flusso.</p>
+  <h1>Aggiungi profilo</h1><p class="muted">Aggiungi un profilo per un'altra persona che guarda Lanterna.</p>
   <div class="np-riga">
     ${anteprimaAv(AVATAR_SCELTA[2], GALLERIA[0])}
     <div class="np-campi">
@@ -294,7 +302,7 @@ function esci() {
   try { sessionStorage.removeItem('flusso-attiva'); } catch (e) { /* niente */ }
   if (location.hash === '#/' || location.hash === '') transizione(() => { render(); window.scrollTo(0, 0); });
   else location.hash = '#/';
-  toast('Sei uscito da Flusso. A presto!');
+  toast('Sei uscito da Lanterna. A presto!');
 }
 function accedi(u, ricorda = true) {
   stato.sessione = u.id_utente; stato.profilo = null; stato.ricorda = ricorda; salva();
@@ -472,7 +480,7 @@ document.addEventListener('submit', async ev => {
     Object.assign(reg, { email: '', impronta: '', nome: '', cognome: '', nascita: '' });
     const r = btn.getBoundingClientRect();
     if (typeof esplodi === 'function') { esplodi(r.left + r.width / 2, r.top, ['🎉', '✦', '★', '🍿'], 22); }
-    toast(`Benvenuto su Flusso, ${u.nome}! Account creato.`);
+    toast(`Benvenuto su Lanterna, ${u.nome}! Account creato.`);
     setTimeout(() => accedi(u, true), RIDOTTO ? 0 : 500);
   }
 

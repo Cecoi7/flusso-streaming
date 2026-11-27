@@ -1,4 +1,4 @@
-/* Flusso — effetti extra (caricato dopo app.js, ne usa le funzioni: cont, catalogo, arte, foto, ...).
+/* Lanterna — effetti extra (caricato dopo app.js, ne usa le funzioni: cont, catalogo, arte, foto, ...).
    Tutto si anima solo con transform e opacity; con "riduci movimento" attivo gli effetti si spengono. */
 
 /* ---------- 1. Barra di avanzamento dello scroll ---------- */
@@ -120,7 +120,7 @@ function sorprendimi() {
   const el = document.createElement('div');
   el.id = 'sorpresa'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Titolo a sorpresa');
   el.innerHTML = `<div class="sp-box">
-      <p class="kicker">🎲 Stasera su Flusso…</p>
+      <p class="kicker">Stasera su Lanterna</p>
       <div class="sp-slot"><div class="sp-rullo">${rullo.map(c => `<span class="sp-pos" style="--h:${hue(c.id_contenuto)};--h2:${(hue(c.id_contenuto) + 50) % 360}">${arte(c, 'poster', '', '')}</span>`).join('')}</div></div>
       <div class="sp-esito" hidden>
         <h2>${esc(scelto.titolo)}</h2>
@@ -240,4 +240,39 @@ function dopoRender(stessa) {
   flipPrima = null;
   contaNumeri();
   ingressoInSequenza();
+}
+
+/* ---------- Luce ambientale: lo sfondo prende il colore del film nel banner ---------- */
+// Si legge una versione piccolissima (24×24) dell'immagine e si fa la media dei pixel più colorati.
+// Le immagini sono nel progetto (stessa origine), quindi il canvas si può leggere.
+const _ambCache = new Map();
+function coloreDi(src) {
+  if (_ambCache.has(src)) return Promise.resolve(_ambCache.get(src));
+  return new Promise(ok => {
+    const img = new Image();
+    img.onload = () => {
+      try {
+        const cv = document.createElement('canvas'); cv.width = cv.height = 24;
+        const cx = cv.getContext('2d', { willReadFrequently: true }); cx.drawImage(img, 0, 0, 24, 24);
+        const d = cx.getImageData(0, 0, 24, 24).data;
+        let r = 0, g = 0, b = 0, n = 0;
+        for (let i = 0; i < d.length; i += 4) {
+          const mx = Math.max(d[i], d[i + 1], d[i + 2]), mn = Math.min(d[i], d[i + 1], d[i + 2]);
+          if (mx < 40 || mx - mn < 40) continue; // salta neri e grigi
+          r += d[i]; g += d[i + 1]; b += d[i + 2]; n++;
+        }
+        // film in bianco e nero: si usa la luce ambra del marchio
+        const col = n > 20 ? `rgb(${Math.round(r / n)} ${Math.round(g / n)} ${Math.round(b / n)})` : '#ffb224';
+        _ambCache.set(src, col); ok(col);
+      } catch (e) { ok('#ffb224'); }
+    };
+    img.onerror = () => ok('#ffb224');
+    img.src = src;
+  });
+}
+function aggiornaAmbiente() {
+  const im = document.querySelector('#hero .hero-locandina img, .det-hero .det-poster img, #hero .hero-bg:last-of-type img.foto');
+  const src = im && im.getAttribute('src');
+  if (!src) { document.documentElement.style.setProperty('--amb', '#ffb224'); return; }
+  coloreDi(src).then(c => document.documentElement.style.setProperty('--amb', c));
 }

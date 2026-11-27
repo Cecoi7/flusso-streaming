@@ -1,4 +1,4 @@
-// Flusso — "I miei film": raccolta personale del profilo, come in un lettore multimediale (Plex, VLC).
+// Lanterna — "I miei film": raccolta personale del profilo, come in un lettore multimediale (Plex, VLC).
 // Si aggiunge un file video dal proprio dispositivo oppure il link diretto a un file video (.mp4, .webm).
 // Tutto resta solo in questo browser: niente viene caricato o pubblicato.
 // I file scelti dal computer si possono guardare finché la pagina è aperta; dopo, basta ricollegarli.

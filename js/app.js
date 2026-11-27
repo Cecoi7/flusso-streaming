@@ -1,4 +1,4 @@
-// Flusso — app PWA (JavaScript puro, nessuna libreria).
+// Lanterna — app PWA (JavaScript puro, nessuna libreria).
 // I dati arrivano da js/data.js (oggetto DB): ogni array è una tabella del database.
 // Le modifiche fatte dall'utente (riproduzioni, voti, playlist) sono salvate nel browser.
 
@@ -302,9 +302,9 @@ function heroHtml(c) {
     <button class="hero-audio" data-azione="audio" aria-label="Attiva l'audio dell'anteprima" hidden>🔇</button>
     <div class="hero-locandina">${locandina(c, 'no-lazy')}</div>
     <div class="hero-txt">
-      <span class="kicker"><b>F</b> ${TIPO[c.tipo].label.toUpperCase()}</span>
+      <span class="kicker"><svg class="marchio" aria-hidden="true"><use href="#marchio"/></svg> ${TIPO[c.tipo].label.toUpperCase()}</span>
       <h1>${esc(c.titolo)}</h1>
-      <div class="hero-meta">${med ? `<span class="match">${Math.round(med.m * 20)}% di gradimento</span>` : ''}<span>${c.anno_uscita}</span><span class="eta eta-${c.classificazione_eta.replace('+', '')}">${c.classificazione_eta}</span><span>${esc(infoBreve(c).split(' · ').slice(1).join(' · '))}</span></div>
+      <div class="hero-meta">${med ? `<span class="match">${Math.round(med.m * 20)}% di gradimento</span>` : ''}<span class="hero-anno">${c.anno_uscita}</span><span class="eta eta-${c.classificazione_eta.replace('+', '')}">${c.classificazione_eta}</span><span>${esc(infoBreve(c).split(' · ').slice(1).join(' · '))}</span></div>
       <p>${esc(c.trama)}</p>
       <div class="hero-gen">${esc(gen)}</div>
       <div class="hero-btn">
@@ -329,7 +329,7 @@ pagine.home = () => {
   const generiVisibili = DB.genere.filter(g => (generiDiCat[g.id_genere] || []).length);
   const hero = heroLista()[heroIdx % heroLista().length];
   const perPop = l => [...l].sort((a, b) => popolarita(b) - popolarita(a));
-  const perGenere = [5, 2, 6, 4, 3, 10, 8, 9, 12, 13, 11, 1, 7, 14].map(id => DB.genere.find(g => g.id_genere === id)).filter(Boolean)
+  const perGenere = [5, 15, 2, 6, 4, 3, 10, 8, 9, 12, 13, 11, 1, 7, 14].map(id => DB.genere.find(g => g.id_genere === id)).filter(Boolean)
     .map(g => ({ g, lista: perPop(generiDiCat[g.id_genere] || []) })).filter(x => x.lista.length >= 4);
   const dalMondo = perPop(cat.filter(c => c.tipo === 'film' && !['en', 'muto'].includes(c.lingua_originale)));
   const arrivo = inArrivo();
@@ -362,6 +362,7 @@ pagine.home = () => {
     ${typeof mieiFilm === 'function' && mieiFilm().length ? riga(T('miei'), mieiFilm().map(cardMio).join(''), '', `<a class="vedi" href="#/miei">${T('vedi_tutto')}</a>`) : ''}
     ${riga(T('top_film'), topFilm.map((c, i) => poster(c, i + 1)).join(''), 'riga-top', `<a class="vedi" href="#/novita/top-film">${T('nuovi_popolari')}</a>`)}
     ${riga(T('nuovi'), novita.map(c => card(c)).join(''))}
+    <section class="riga riga-decenni"><div class="riga-h"><h2>${T('per_decennio')}</h2><span class="muted small">${T('decennio_sotto')}</span></div>${strisciaDecenni(cat)}</section>
     ${arrivo.length ? riga(T('prossimamente'), arrivo.map(c => card(c, { dett: T('dal', fmtGiorno(c.data_aggiunta)) })).join(''), 'riga-pross', `<a class="vedi" href="#/novita/arrivo">${T('ricordamelo_l')}</a>`) : ''}
     ${perGenere.slice(0, 3).map(x => riga(esc(nomeGenere(x.g)), x.lista.slice(0, 24).map(c => card(c)).join(''), '', `<a class="vedi" href="#/genere/${x.g.id_genere}">${T('vedi_tutti', x.lista.length)}</a>`)).join('')}
     ${topSerie.length >= 3 ? riga(T('top_serie'), topSerie.map((c, i) => poster(c, i + 1)).join(''), 'riga-top') : ''}
@@ -385,6 +386,26 @@ function consigliati(continua, top) {
   return top.concat(catalogo()).filter((c, i, a) => a.indexOf(c) === i && !visti.has(c.id_contenuto)).slice(0, Math.max(0, 6 - continua.length));
 }
 const filtri = () => `<div class="chips" role="tablist">${['tutti', 'film', 'serie'].map(t => `<button class="chip ${filtroTipo === t ? 'on' : ''}" data-azione="filtro-tipo" data-t="${t}">${t === 'tutti' ? T('tutto') : T(t)}</button>`).join('')}<button class="chip sorpresa" data-azione="sorpresa" title="Scegli un titolo a caso">${T('sorprendimi')}</button></div>`;
+
+// --- Per decennio: una striscia di pellicola, un fotogramma per ogni decennio ---
+function decenni(lista = catalogo()) {
+  const m = new Map();
+  for (const c of lista) { const d = Math.floor(c.anno_uscita / 10) * 10; if (!m.has(d)) m.set(d, []); m.get(d).push(c); }
+  return [...m.entries()].filter(([, l]) => l.length >= 4).sort((a, b) => a[0] - b[0])
+    .map(([d, l]) => ({ d, lista: l.sort((a, b) => popolarita(b) - popolarita(a)) }));
+}
+const nomeDecennio = d => linguaUI() === 'it' ? (d >= 2000 ? `Anni ${d}` : d < 1910 ? 'Primo Novecento' : `Anni '${String(d).slice(2)}`) : `${d}s`;
+const strisciaDecenni = lista => `<div class="decenni"><div class="decenni-nastro">${decenni(lista).map(({ d, lista: l }) => {
+  const c = l.find(x => x.copertina) || l[0];
+  return `<a class="fotogramma" href="#/decennio/${d}">${c.copertina ? `<img src="${c.copertina}" alt="" loading="lazy" decoding="async">` : ''}<b>${nomeDecennio(d)}</b><small>${T('titoli', l.length)}</small></a>`;
+}).join('')}</div></div>`;
+pagine.decennio = (d) => {
+  const voce = decenni().find(x => x.d === +d);
+  if (!voce) return pagina(vuoto('Nessun titolo per questo decennio.'));
+  return `<div class="sotto-header"><a class="indietro" href="#/">‹ ${T('home')}</a><span class="kicker">${d} – ${+d + 9}</span><h1>${esc(nomeDecennio(+d))}</h1>
+    <p class="muted">${T('titoli', voce.lista.length)}</p></div>
+    ${pagina(grigliaProgressiva(voce.lista))}`;
+};
 
 // --- Elenco per genere ---
 pagine.genere = (id) => {
@@ -441,9 +462,9 @@ pagine.c = (id) => {
     <div class="det-poster" style="view-transition-name: poster-${c.id_contenuto}">${arte(c, 'poster', '', c.titolo)}${locandina(c, 'no-lazy')}</div>
     <div class="det-hero-txt">
       <a class="indietro" href="#/">‹ Indietro</a>
-      <span class="kicker"><b>F</b> ${TIPO[c.tipo].label.toUpperCase()}</span>
+      <span class="kicker"><svg class="marchio" aria-hidden="true"><use href="#marchio"/></svg> ${TIPO[c.tipo].label.toUpperCase()}</span>
       <h1>${esc(c.titolo)}</h1>
-      <div class="hero-meta">${med ? `<span class="match">${Math.round(med.m * 20)}% di gradimento</span>` : ''}<span>${c.anno_uscita}</span><span class="eta eta-${c.classificazione_eta.replace('+', '')}">${c.classificazione_eta}</span><span>${esc(infoBreve(c).split(' · ').slice(1).join(' · '))}</span></div>
+      <div class="hero-meta">${med ? `<span class="match">${Math.round(med.m * 20)}% di gradimento</span>` : ''}<span class="hero-anno">${c.anno_uscita}</span><span class="eta eta-${c.classificazione_eta.replace('+', '')}">${c.classificazione_eta}</span><span>${esc(infoBreve(c).split(' · ').slice(1).join(' · '))}</span></div>
       <div class="hero-btn">
         ${(() => { // se il profilo ha lasciato a metà questo titolo, il pulsante riprende da lì
           if (prossimamente(c)) { const on = (stato.ricorda_titoli || []).includes(c.id_contenuto); return `<span class="conto">${T('in_arrivo', fmtGiorno(c.data_aggiunta))}</span><button class="btn bianco btn-ricorda-det ${on ? 'on' : ''}" data-azione="ricordamelo" data-id="${c.id_contenuto}"><i>🔔</i> <span>${on ? T('ti_avviseremo') : T('ricordamelo')}</span></button>`; }
@@ -494,7 +515,7 @@ pagine.p = (id) => {
   const ruoli = [...new Set(part.map(r => r.ruolo))].join(' · ');
   return pagina(`<a class="indietro" href="javascript:history.back()">‹ Indietro</a>
     <div class="persona-head">${fotoPersona(p)}
-    <div><span class="kicker">${esc(ruoli.toUpperCase())}</span><h1>${esc(nomePersona(p))}</h1><p class="muted">${p.data_nascita ? 'Nato/a il ' + fmtData(p.data_nascita) : ''}${p.nazionalita ? ' · ' + p.nazionalita : ''} · ${lista.length} titoli su Flusso</p></div></div>
+    <div><span class="kicker">${esc(ruoli.toUpperCase())}</span><h1>${esc(nomePersona(p))}</h1><p class="muted">${p.data_nascita ? 'Nato/a il ' + fmtData(p.data_nascita) : ''}${p.nazionalita ? ' · ' + p.nazionalita : ''} · ${lista.length} titoli su Lanterna</p></div></div>
     <div class="griglia">${lista.map(c => card(c)).join('')}</div>`);
 };
 
@@ -609,7 +630,7 @@ pagine.account = () => {
   const piano = id => DB.piano.find(x => x.id_piano === id);
   const totale = pag.filter(x => x.esito === 'ok').reduce((s, x) => s + x.importo, 0);
   const profili = DB.profilo.filter(x => x.id_utente === u.id_utente);
-  return pagina(`<div class="acc-testa"><div><h1>Account</h1><p class="muted">Iscritto da ${fmtData(u.data_registrazione)}</p></div><button class="btn grigio" data-azione="esci">Esci da Flusso</button></div>
+  return pagina(`<div class="acc-testa"><div><h1>Account</h1><p class="muted">Iscritto da ${fmtData(u.data_registrazione)}</p></div><button class="btn grigio" data-azione="esci">Esci da Lanterna</button></div>
   <div class="acc-griglia">
     <section class="box"><h2>Abbonamento</h2>
       ${att ? `<div class="piano-att"><small>PIANO ATTUALE</small><b>${esc(piano(att.id_piano).nome)}</b><span>${euro(piano(att.id_piano).prezzo_mensile)} al mese · ${piano(att.id_piano).qualita_max} · ${piano(att.id_piano).schermi_max} schermi</span>
@@ -681,13 +702,13 @@ pagine.bambini = () => {
   const ind = generiIndice(lista);
   const perPop = l => [...(l || [])].sort((a, b) => popolarita(b) - popolarita(a));
   const bolle = [[8, 20, 120], [70, 60, 80], [40, -30, 160], [88, 10, 60]].map(([x, y, s], i) => `<i class="bolla" style="left:${x}%;top:${y}%;width:${s}px;height:${s}px;animation-delay:${-i * 2}s"></i>`).join('');
-  return `<div class="bambini-testa">${bolle}<h1>🧸 ${T('bambini_tit')}</h1><p>${T('bambini_sotto')}</p></div>
+  return `<div class="bambini-testa">${bolle}<h1>${T('bambini_tit')}</h1><p>${T('bambini_sotto')}</p></div>
     <div class="righe">
-      ${riga('🎨 ' + T('cartoni'), perPop(ind[5]).map(c => card(c)).join(''))}
-      ${riga('😂 ' + T('comiche'), perPop(ind[2]).slice(0, 30).map(c => card(c)).join(''))}
-      ${riga('🗺️ ' + T('avventure'), perPop(ind[8]).slice(0, 30).map(c => card(c)).join(''))}
-      ${riga('🤠 ' + nomeGenere({ id_genere: 10, nome: 'Western' }), perPop(ind[10]).slice(0, 30).map(c => card(c)).join(''))}
-      ${riga('🚀 ' + nomeGenere({ id_genere: 3, nome: 'Fantascienza' }), perPop(ind[3]).slice(0, 30).map(c => card(c)).join(''))}
+      ${riga(T('cartoni'), perPop(ind[5]).map(c => card(c)).join(''))}
+      ${riga(T('comiche'), perPop(ind[2]).slice(0, 30).map(c => card(c)).join(''))}
+      ${riga(T('avventure'), perPop(ind[8]).slice(0, 30).map(c => card(c)).join(''))}
+      ${riga(nomeGenere({ id_genere: 10, nome: 'Western' }), perPop(ind[10]).slice(0, 30).map(c => card(c)).join(''))}
+      ${riga(nomeGenere({ id_genere: 3, nome: 'Fantascienza' }), perPop(ind[3]).slice(0, 30).map(c => card(c)).join(''))}
     </div>
     ${pagina(`<h2>${T('tutti_bambini')} <span class="muted">(${lista.length})</span></h2>${grigliaProgressiva(perPop(lista))}`)}`;
 };
@@ -1093,7 +1114,7 @@ function aggiornaHero() {
   const nuovoBg = tmp.querySelector('.hero-bg'), nuovoTxt = tmp.querySelector('.hero-txt'), nuoviDots = tmp.querySelector('.hero-dots');
   const vecchiBg = [...h.querySelectorAll('.hero-bg')], vecchioTxt = h.querySelector('.hero-txt');
   if (RIDOTTO) { h.innerHTML = tmp.innerHTML; return; }
-  nuovoBg.classList.add('in-arrivo');
+  nuovoBg.classList.add('in-arrivo', 'sfarfalla');
   h.insertBefore(nuovoBg, vecchioTxt);
   vecchioTxt?.classList.add('esce');
   requestAnimationFrame(() => requestAnimationFrame(() => nuovoBg.classList.remove('in-arrivo')));
@@ -1104,6 +1125,7 @@ function aggiornaHero() {
     vecchiBg.forEach(b => { b.querySelector('video')?.removeAttribute('src'); b.remove(); });
     if (vecchioTxt && vecchioTxt.isConnected) { nuovoTxt.classList.add('entra'); vecchioTxt.replaceWith(nuovoTxt); }
     avviaVideoSfondo();
+    if (typeof aggiornaAmbiente === 'function') aggiornaAmbiente();
   }, 450);
 }
 function avviaHero() {
@@ -1362,7 +1384,7 @@ function intro(fatto) {
     setTimeout(() => el.remove(), 650);
   };
   el.addEventListener('click', chiudi);
-  setTimeout(chiudi, 1300);
+  setTimeout(chiudi, 2100);
 }
 
 /* =========================== ROUTER =========================== */
@@ -1385,7 +1407,7 @@ function render() {
   let html;
   try { html = fn(arg ? decodeURIComponent(arg) : undefined); } catch (e) { console.error(e); html = errorePagina(e); }
   $('#app').innerHTML = html;
-  const attiva = pag === 'home' && filtroTipo !== 'tutti' ? filtroTipo : (['c', 'genere', 'p'].includes(pag) ? 'home' : pag);
+  const attiva = pag === 'home' && filtroTipo !== 'tutti' ? filtroTipo : (['c', 'genere', 'p', 'decennio'].includes(pag) ? 'home' : pag);
   document.querySelectorAll('[data-nav]').forEach(a => a.classList.toggle('on', a.dataset.nav === attiva));
   const pb = $('#profilo-corrente');
   pb.innerHTML = p ? `${avatarProfilo(p, p.id_utente + DB.profilo.filter(x => x.id_utente === p.id_utente).indexOf(p), 'mini')}<span class="pnome">${esc(p.nome_profilo)}</span>` : '';
@@ -1399,13 +1421,14 @@ function render() {
   traduciPagina();
   document.body.classList.toggle('senza-profilo', !p);
   document.body.classList.toggle('con-hero', pag === 'home' && filtroTipo === 'tutti' || pag === 'c');
-  document.title = 'Flusso' + (pag !== 'home' && pag !== 'chi' ? ' · ' + pag : '');
+  document.title = 'Lanterna' + (pag !== 'home' && pag !== 'chi' ? ' · ' + pag : '');
   if (pag === 'home') avviaHero(); else clearInterval(heroTimer);
   const chiave = pag + '/' + (arg || '') + '/' + filtroTipo;
   const stessa = chiave === ultimaChiave;
   preparaCaroselli(); preparaRivela(stessa); ultimaChiave = chiave;
   if (typeof dopoRender === 'function') dopoRender(stessa, pag);
   attivaAltri();
+  if (typeof aggiornaAmbiente === 'function') aggiornaAmbiente();
   caricaFotogrammi();
   avviaVideoSfondo();
 }
@@ -1429,7 +1452,7 @@ window.addEventListener('scroll', () => {
 }, { passive: true });
 // avvio: skeleton già visibile (in index.html) → intro → contenuti
 // mentre scorre l'intro si scaricano già le locandine (file piccoli, nel progetto): quando la home compare sono pronte
-if (!SENZA_FOTO) DB.contenuto.forEach(c => { if (c.copertina) { const i = new Image(); i.decoding = 'async'; i.src = c.copertina; } });
+if (!SENZA_FOTO) [...DB.contenuto].sort((a, b) => (b.popolarita || 0) - (a.popolarita || 0)).slice(0, 140).forEach(c => { if (c.copertina) { const i = new Image(); i.decoding = 'async'; i.src = c.copertina; } });
 // si parte quando tutti gli script (anche accesso.js e guide.js) sono stati letti
 document.addEventListener('DOMContentLoaded', () => intro(() => { render(); $('#app').classList.add('entra'); }));
 

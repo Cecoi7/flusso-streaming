@@ -1,4 +1,4 @@
-/* Flusso — guide animate "Guarda come si fa".
+/* Lanterna — guide animate "Guarda come si fa".
    Ogni guida è una piccola scena in HTML/CSS che riproduce l'interfaccia vera (stessi colori, copertine e dati),
    con un cursore finto che si muove, un alone sul pulsante giusto, un'onda al clic e il risultato.
    Niente video: tutto è generato qui, quindi resta leggero e sempre allineato all'app.
@@ -7,19 +7,19 @@
 /* ---------- pezzi di interfaccia in miniatura ---------- */
 const gC = id => cont(id) || DB.contenuto[0];
 const gArte = (c, forma, extra = '') => `<span class="gd-img" ${sfondo(c)}>${arte(c, forma, extra)}${forma === 'sfondo' ? locandina(c, 'no-lazy sfocata') : locandina(c, 'no-lazy')}</span>`;
-const gTop = (attivo = 'home') => `<div class="gd-top"><b class="gd-logo">FLUSSO</b>
-  <span class="gd-nav">${[['home', 'Home'], ['cerca', 'Cerca'], ['playlist', 'Playlist'], ['sql', 'SQL Lab']].map(([k, t]) => `<i data-n="${k}" class="${attivo === k ? 'on' : ''}">${t}</i>`).join('')}</span>
+const gTop = (attivo = 'home') => `<div class="gd-top"><b class="gd-logo">lanterna</b>
+  <span class="gd-nav">${[['home', 'Home'], ['cerca', 'Cerca'], ['playlist', 'Playlist'], ['bambini', 'Bambini']].map(([k, t]) => `<i data-n="${k}" class="${attivo === k ? 'on' : ''}">${t}</i>`).join('')}</span>
   <span class="gd-avatar">😎</span></div>`;
 // la seconda card contiene l'anteprima (▶ ＋ 👍) che compare "al passaggio del mouse", come nell'app
 const gCard = (c, i) => `<span class="gd-card" data-i="${i}">${gArte(c, 'poster')}${i === 1 ? `<span class="gd-ant"><span class="gd-tondo bianco gd-play">▶</span><span class="gd-tondo">＋</span><span class="gd-tondo">👍</span></span>` : ''}</span>`;
 const G_RIGA = [4, 13, 3, 2, 15, 12];
 const gHome = () => `<div class="gd-v on" data-v="home">${gTop('home')}
-  <div class="gd-hero">${gArte(gC(4), 'sfondo', 'b')}<div class="gd-hero-t"><small><b>F</b> FILM</small><strong>${esc(gC(4).titolo)}</strong><span class="gd-btn bianco">▶ Riproduci</span></div></div>
+  <div class="gd-hero">${gArte(gC(4), 'sfondo', 'b')}<div class="gd-hero-t"><small>FILM</small><strong>${esc(gC(4).titolo)}</strong><span class="gd-btn bianco">▶ Riproduci</span></div></div>
   <p class="gd-h2">Nuovi arrivi</p><div class="gd-riga">${G_RIGA.map((id, i) => gCard(gC(id), i)).join('')}</div>
 </div>`;
 const gDettaglio = (c, on = false) => `<div class="gd-v ${on ? 'on' : ''}" data-v="det">${gTop('home')}
   <div class="gd-det">${gArte(c, 'sfondo', 'b')}<span class="gd-poster">${gArte(c, 'poster')}</span>
-    <div class="gd-det-t"><small><b>F</b> ${TIPO[c.tipo].label.toUpperCase()}</small><strong>${esc(c.titolo)}</strong>
+    <div class="gd-det-t"><small>${TIPO[c.tipo].label.toUpperCase()}</small><strong>${esc(c.titolo)}</strong>
       <span class="gd-meta">${c.anno_uscita} · ${c.classificazione_eta}</span>
       <div class="gd-azioni"><span class="gd-btn bianco">▶ Riproduci</span><span class="gd-btn grigio gd-plbtn">＋ La mia playlist</span>
         <span class="gd-stelle">${[1, 2, 3, 4, 5].map(i => `<b style="--i:${i}">★</b>`).join('')}</span></div>
@@ -37,7 +37,7 @@ async function gScrivi(P, el, testo, ctx) {
 const GUIDE = [
   {
     id: 'profilo', icona: '👤', titolo: 'Scegliere il profilo', pagine: ['chi'],
-    scena: () => `<div class="gd-v on" data-v="chi"><p class="gd-chi-h">Chi vuole guardare Flusso?</p>
+    scena: () => `<div class="gd-v on" data-v="chi"><p class="gd-chi-h">Chi vuole guardare Lanterna?</p>
       <div class="gd-prof">${DB.profilo.slice(0, 3).map((p, i) => `<span class="gd-p"><span class="gd-av c${(p.id_utente + i) % 5}">${p.avatar}</span><small>${esc(p.nome_profilo)}</small></span>`).join('')}</div></div>
       ${gHome().replace('gd-v on', 'gd-v')}`,
     passi: [
@@ -200,7 +200,7 @@ function apriGuide(primaVolta = false) {
   const el = document.createElement('div');
   el.id = 'guide'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-labelledby', 'gd-tit');
   el.innerHTML = `<div class="gd-box">
-    <div class="gd-testa"><div><span class="kicker"><b>F</b> GUARDA COME SI FA</span><h2 id="gd-tit" class="gd-titolo"></h2></div>
+    <div class="gd-testa"><div><span class="kicker"><svg class="marchio" aria-hidden="true"><use href="#marchio"/></svg> GUARDA COME SI FA</span><h2 id="gd-tit" class="gd-titolo"></h2></div>
       <button class="tondo gd-chiudi" data-g="chiudi" aria-label="Chiudi le guide">✕</button></div>
     <div class="gd-corpo">
       <nav class="gd-lista" aria-label="Guide disponibili">${GUIDE.map((g, i) => `<button data-g="vai" data-i="${i}"><span>${g.icona}</span>${esc(g.titolo)}</button>`).join('')}</nav>
@@ -215,7 +215,7 @@ function apriGuide(primaVolta = false) {
         </div>
       </div>
     </div>
-    <div class="gd-piede">${primaVolta ? '<span class="muted">👋 Benvenuto su Flusso! Ecco come si usa in pochi secondi.</span>' : '<span class="muted">Le guide si possono rivedere in qualsiasi momento dal pulsante <b>?</b> in alto.</span>'}
+    <div class="gd-piede">${primaVolta ? '<span class="muted">👋 Benvenuto su Lanterna! Ecco come si usa in pochi secondi.</span>' : '<span class="muted">Le guide si possono rivedere in qualsiasi momento dal pulsante <b>?</b> in alto.</span>'}
       <button class="btn grigio" data-g="chiudi">${primaVolta ? 'Salta le guide' : 'Chiudi'}</button></div>
   </div>`;
   document.body.appendChild(el);

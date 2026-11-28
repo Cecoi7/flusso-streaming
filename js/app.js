@@ -144,7 +144,7 @@ const haPoster = c => /img\/(locandine|poster)\//.test(c.copertina || '');
 const vetrina = c => c.copertina && !haPoster(c) ? `<span class="vetrina-tit" aria-hidden="true"><i></i><b>${esc(c.titolo)}</b><small>${[c.anno_uscita || '', c.regista ? esc(c.regista) : ''].filter(Boolean).join(' · ')}</small></span>` : '';
 const locandina = (c, cls = '') => c.copertina ? foto(c.copertina, c.youtube ? `https://i.ytimg.com/vi/${c.youtube}/mqdefault.jpg` : '', '', 'su-arte ' + cls) : '';
 // Sfondo dei banner: locandina sfocata + (su computer) il video vero che parte in silenzio
-const sfondoBanner = (c) => `${arte(c, 'sfondo', 'b')}${locandina(c, 'no-lazy sfocata')}`;
+const sfondoBanner = (c) => `${arte(c, 'sfondo', 'b')}${locandina(c, c.youtube ? 'no-lazy banner-nitido' : 'no-lazy sfocata')}`;
 // Primo file video di un contenuto: il film, oppure il primo episodio della serie
 function videoDi(c, ep) {
   if (!c.id_archivio) return null;
@@ -1309,7 +1309,7 @@ function apriAnteprima(src) {
   el.id = 'anteprima'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Anteprima di ' + c.titolo);
   el.style.cssText = `left:${left}px;top:${top}px;width:${w}px`;
   el.innerHTML = `
-    <a class="ant-img" href="#/c/${id}" data-card-link="${id}">${arte(c, 'sfondo', 'p', c.titolo)}${locandina(c, 'no-lazy sfocata')}<span class="ant-luce"></span></a>
+    <a class="ant-img" href="#/c/${id}" data-card-link="${id}">${arte(c, 'sfondo', 'p', c.titolo)}${locandina(c, c.youtube ? 'no-lazy' : 'no-lazy sfocata')}<span class="ant-luce"></span><b class="ant-tit">${esc(c.titolo)}</b></a>
     <div class="ant-info">
       <div class="ant-btn">
         <button class="tondo bianco" data-azione="play" data-id="${id}" ${c.tipo === 'serie' ? 'data-s="1" data-e="1"' : ''} aria-label="Riproduci">▶</button>
@@ -1324,6 +1324,17 @@ function apriAnteprima(src) {
   el.addEventListener('mouseleave', () => { antChiudiTimer = setTimeout(() => chiudiAnteprima(), 120); });
   el.addEventListener('mouseenter', () => clearTimeout(antChiudiTimer));
   // dopo un attimo, nell'anteprima parte il video vero (senza audio), come sulle piattaforme di streaming
+  // film di YouTube: anteprima senza audio con il lettore ufficiale, da un punto avanti nel film
+  if (c.youtube && !RIDOTTO) setTimeout(() => {
+    if (!el.isConnected) return;
+    const f = document.createElement('iframe');
+    const inizio = Math.round((sotto(c)?.durata_min || 90) * 60 * 0.15);
+    f.className = 'ant-video ant-yt'; f.tabIndex = -1; f.setAttribute('aria-hidden', 'true'); f.title = 'Anteprima';
+    f.allow = 'autoplay; encrypted-media';
+    f.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(c.youtube)}?autoplay=1&mute=1&controls=0&modestbranding=1&rel=0&playsinline=1&iv_load_policy=3&disablekb=1&fs=0&start=${inizio}`;
+    f.addEventListener('load', () => setTimeout(() => f.classList.add('on'), 900), { once: true });
+    el.querySelector('.ant-img').appendChild(f);
+  }, 700);
   if (VIDEO_ANTEPRIMA && !RIDOTTO) setTimeout(() => {
     const u = videoDi(c); if (!el.isConnected || !u) return;
     const v = document.createElement('video');

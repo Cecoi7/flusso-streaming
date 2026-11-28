@@ -310,7 +310,8 @@ const bollinoTop = c => posTop10(c) ? '<span class="bollino-top" aria-label="Top
 const inizioAnteprima = c => c.tipo === 'film' ? Math.round(sotto(c).durata_min * 60 * 0.2) : 60;
 const videoSfondo = c => {
   // film di YouTube: segnaposto, il lettore ufficiale (muto) arriva dopo qualche secondo
-  if (c.youtube) return `<div class="hero-yt" data-yt="${esc(c.youtube)}" data-start="${Math.round((sotto(c)?.durata_min || 90) * 60 * 0.12)}" aria-hidden="true"></div>`;
+  // film di YouTube: niente video nell'anteprima (il lettore di YouTube può mostrare pubblicità), solo l'immagine che si muove piano
+  if (c.youtube) return '';
   const u = videoDi(c); return u ? `<video class="hero-video" muted playsinline preload="none" data-src="${u}#t=${inizioAnteprima(c)}" aria-hidden="true"></video>` : '';
 };
 // comandi al lettore YouTube (mute, unMute) senza librerie: postMessage dell'API ufficiale
@@ -693,7 +694,7 @@ pagine.account = () => {
           ${mio ? '<span class="acc-tuo">Il tuo piano</span>' : `<button class="btn grigio piccolo-g" data-azione="cambia-piano" data-piano="${pi.id_piano}">Scegli</button>`}
         </div>`; }).join('')}
     </div>
-    <p class="muted small">Il nuovo piano parte da oggi. Pagamento simulato: nessun addebito reale.</p>
+    <p class="muted small">Il nuovo piano parte da oggi. Pagamento simulato: nessun addebito reale. Con un piano senza pubblicità non vedi gli spot di Lanterna. La pubblicità che a volte parte dentro un film la mette YouTube e non dipende dal piano.</p>
   </section>
 
   <section class="acc-sez">
@@ -1343,7 +1344,7 @@ function apriAnteprima(src) {
   el.addEventListener('mouseenter', () => clearTimeout(antChiudiTimer));
   // dopo un attimo, nell'anteprima parte il video vero (senza audio), come sulle piattaforme di streaming
   // film di YouTube: anteprima senza audio con il lettore ufficiale, da un punto avanti nel film
-  if (c.youtube && !RIDOTTO) setTimeout(() => {
+  if (false && c.youtube && !RIDOTTO) setTimeout(() => { // disattivato: il lettore di YouTube può mostrare pubblicità anche nell'anteprima
     if (!el.isConnected) return;
     const f = document.createElement('iframe');
     const inizio = Math.round((sotto(c)?.durata_min || 90) * 60 * 0.15);

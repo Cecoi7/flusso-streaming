@@ -332,3 +332,9 @@ body.ospite:has(.reg) .top { background: linear-gradient(180deg, rgba(0,0,0,.85)
 .hero-yt-frame { position: absolute; left: 50%; top: 50%; width: 177.78vh; height: 56.25vw; min-width: 100%; min-height: 100%; transform: translate(-50%, -50%) scale(1.12); border: 0; opacity: 0; transition: opacity 1.2s ease-out; }
 .hero-yt-frame.on { opacity: 1; }
 .hero:has(.hero-yt-frame.on) .hero-bg .foto { opacity: 0; transition: opacity 1.2s ease; }
+
+/* anteprime senza video (così niente pubblicità di YouTube): l'immagine del film si avvicina piano, come una carrellata */
+@keyframes carrellata { from { transform: scale(1) translate3d(0,0,0); } to { transform: scale(1.12) translate3d(-1.5%, -1%, 0); } }
+.hero-bg .foto.banner-nitido { animation: carrellata 22s ease-out both; will-change: transform; }
+.ant-img .foto.yt-img:not(.sfocata) { animation: carrellata 9s ease-out both; }
+@media (prefers-reduced-motion: reduce) { .hero-bg .foto.banner-nitido, .ant-img .foto.yt-img { animation: none; } }

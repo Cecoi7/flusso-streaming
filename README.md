@@ -1,6 +1,6 @@
 # Lanterna — il cinema che è di tutti
 
-**Lanterna** è un'app di streaming con **oltre 1300 titoli veri, gratuiti e legali**: film, cortometraggi e serie di pubblico dominio e Creative Commons che si guardano davvero, in streaming dall'[Internet Archive](https://archive.org).
+**Lanterna** è un'app di streaming con **1.500 film completi in italiano, gratuiti e legali**, presi dai canali YouTube ufficiali di chi ne ha i diritti: Minerva Pictures (Film&Clips), Eagle Pictures (Film&More), Plaion Pictures (Moviedome IT), CG Entertainment, Videa e FilmIsNow. Si guardano dentro Lanterna con il lettore ufficiale di YouTube.
 
 👉 **Apri l'app:** **https://cecoi7.github.io/flusso-streaming/**
 
@@ -27,13 +27,10 @@
 | 💳 **Piani** | **Gratis con pubblicità**, Base con pubblicità, Standard, Premium. Con i piani con pubblicità, prima del film partono **spot veri** (pubblicità televisive d'epoca di pubblico dominio) con il conto alla rovescia |
 
 ## Da dove vengono i film
-- **Video:** Internet Archive (raccolte *Feature Films*, *SciFi/Horror*, *Film Noir*, *Silent Films*, cartoni classici e film con licenza pubblico dominio / Creative Commons). Nessun sito pirata.
-- **Cortometraggi:** comiche di Chaplin e Keaton (1914-1922), Betty Boop, Popeye, Superman dei Fleischer (1941-43) e altri cartoni classici.
-- **Film italiani:** *Cabiria*, *L'Inferno* (1911), *Gli ultimi giorni di Pompei*, *Quo Vadis?*, *Assunta Spina*, *Rapsodia satanica*, *Il fuoco*, *Maciste*, i peplum e la fantascienza italiana degli anni '50-'60.
-- **Locandine:** Wikimedia Commons e Internet Archive, compresse nel progetto (`img/`).
-- **Pubblicità:** spot Coca-Cola, Kellogg's, Chevrolet, giocattoli… degli anni '50-'70, di pubblico dominio.
-
-Il catalogo esteso (`js/catalogo.js`) è stato generato automaticamente leggendo i dati dell'Internet Archive: titolo, anno, trama, durata, lingua, sottotitoli, generi, popolarità.
+- **Video:** solo canali YouTube ufficiali delle case di distribuzione, che permettono di incorporare i loro film in altri siti. Lanterna usa il lettore ufficiale di YouTube (youtube-nocookie.com).
+- **Lingua:** solo film con l'audio in italiano (anche film stranieri doppiati).
+- **Niente siti pirata** e niente film di RaiPlay: RaiPlay non permette di mostrare i suoi film fuori dal proprio sito.
+- Il catalogo (`js/youtube.js`) è generato automaticamente dall'elenco dei video dei canali: titolo, durata, visualizzazioni, descrizione.
 
 ## Tecnica
 PWA in HTML, CSS e JavaScript puro (nessuna libreria): si installa come un'app e funziona anche offline (i video richiedono internet). Account, profili, liste, voti e cronologia sono salvati nel browser.

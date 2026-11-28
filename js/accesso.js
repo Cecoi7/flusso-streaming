@@ -33,10 +33,10 @@ async function passwordGiusta(u, pw) {
 /* ---------- muro di locandine che scorre (sfondo della pagina di benvenuto) ---------- */
 function muroLocandine() {
   // 4 righe da 18 locandine (le più viste): con tutto il catalogo il nastro era lunghissimo e correva troppo
-  const cop = [...DB.contenuto].filter(c => c.copertina).sort((a, b) => (b.popolarita || 0) - (a.popolarita || 0)).slice(0, 72);
+  const cop = [...DB.contenuto].filter(c => c.copertina && inCatalogo(c)).sort((a, b) => (b.popolarita || 0) - (a.popolarita || 0)).slice(0, 72);
   const righe = [0, 1, 2, 3].map(r => {
     const giro = cop.slice(r * 18, r * 18 + 18);
-    const html = giro.map(c => `<img src="${c.copertina}" alt="" loading="${r < 2 ? 'eager' : 'lazy'}" decoding="async">`).join('');
+    const html = giro.map(c => `<img src="${c.youtube ? `https://i.ytimg.com/vi/${c.youtube}/hqdefault.jpg` : c.copertina}" alt="" loading="${r < 2 ? 'eager' : 'lazy'}" decoding="async">`).join('');
     return `<div class="muro-riga ${r % 2 ? 'inversa' : ''}" style="--d:${200 + r * 30}s"><div class="muro-nastro">${html}${html}</div></div>`;
   }).join('');
   return `<div class="land-muro" aria-hidden="true"><div class="muro-inclinato">${righe}</div></div>`;
@@ -44,20 +44,18 @@ function muroLocandine() {
 
 /* ---------- pagina di benvenuto ---------- */
 const FAQ = [
-  ['Che cos\'è Lanterna?', 'Una piattaforma di streaming per il cinema classico: film muti, noir, horror, western, commedie, cartoni e cortometraggi, quasi tutti girati tra il 1902 e il 1963. I video sono veri e arrivano dall\'Internet Archive.'],
-  ['Perché questi film si possono guardare gratis?', 'Sono opere di pubblico dominio. Negli Stati Uniti i film usciti prima del 1929 lo sono tutti, e molti film fino al 1963 lo sono diventati perché nessuno ha rinnovato il copyright. I pochi titoli più recenti sono stati pubblicati dai loro autori con licenza Creative Commons.'],
-  ['Quanto costa?', 'Il piano Gratis non costa niente e non chiede la carta: prima del film va in onda la pubblicità. Gli altri piani vanno da 5,99 € a 15,99 € al mese. È un progetto scolastico: il pagamento è simulato e non viene addebitato niente.'],
-  ['Dove posso guardare?', 'Su computer, tablet e telefono, dal browser. Lanterna si installa anche come un\'app; le pagine funzionano offline, i video richiedono internet.'],
-  ['Va bene per i bambini?', 'Sì: i profili Bambini vedono solo i titoli adatti, soprattutto cartoni e comiche, e i profili degli adulti si possono proteggere con un PIN di 4 cifre.'],
+  ['Che cos\'è Lanterna?', 'Una piattaforma per guardare film completi in italiano, gratis. Raccoglie i film che le case di distribuzione pubblicano sui loro canali YouTube ufficiali e li mette in ordine come in un servizio di streaming: profili, liste, ricerca, consigli.'],
+  ['È legale?', 'Sì. Ogni film è pubblicato da chi ne ha i diritti, cioè Minerva Pictures, Eagle Pictures, Plaion Pictures, CG Entertainment, Videa e FilmIsNow, e si guarda con il lettore ufficiale di YouTube, che questi canali permettono di usare anche su altri siti.'],
+  ['Perché a volte parte una pubblicità?', 'È la pubblicità di YouTube: è così che i canali si ripagano i film che mettono gratis. Lanterna non aggiunge spot ai film di YouTube.'],
+  ['Quanto costa?', 'Niente. I piani che vedi nell\'account fanno parte del progetto scolastico: il pagamento è simulato e non viene addebitato nulla.'],
+  ['Dove posso guardare?', 'Su computer, tablet e telefono, dal browser. Lanterna si installa anche come un\'app.'],
+  ['Va bene per i bambini?', 'I profili Bambini vedono solo i film per famiglie, e i profili degli adulti si possono proteggere con un PIN di 4 cifre.'],
   ['Posso provarlo senza registrarmi?', `Sì, con un account d'esempio: email <b>marco.rossi@example.com</b>, password <b>${PASSWORD_DEMO}</b> (il profilo di Marco ha il PIN <b>1234</b>).`],
 ];
 pagine.benvenuto = () => {
-  const min = Math.min(...DB.piano.filter(p => p.prezzo_mensile > 0).map(p => p.prezzo_mensile));
   const cat = catalogo();
-  const annoMin = Math.min(...cat.map(c => c.anno_uscita));
-  const nCorti = DB.classificato.filter(r => r.id_genere === 15).length;
-  const nLingue = new Set(cat.map(c => c.lingua_originale).filter(l => l !== 'muto')).size;
-  const nMuti = cat.filter(c => c.lingua_originale === 'muto').length;
+  const canali = new Set(cat.map(c => c.canale).filter(Boolean)).size;
+  const conta = id => DB.classificato.filter(r => r.id_genere === id && cont(r.id_contenuto)?.youtube).length;
   const formEmail = (id) => `<form class="land-form" data-form="inizia">
       <p>Inserisci l'email per creare un account, oppure accedi se ce l'hai già.</p>
       <div class="land-campo"><label class="campo-flottante"><input type="email" name="email" id="${id}" placeholder=" " autocomplete="email" required><span>Indirizzo email</span></label>
@@ -67,22 +65,17 @@ pagine.benvenuto = () => {
     <div class="land-velo"></div>
     <div class="land-txt">
       <span class="kicker land-sotto" style="--i:0"><svg class="marchio" aria-hidden="true"><use href="#marchio"/></svg> LANTERNA</span>
-      <h1><span style="--i:1">Il cinema</span> <span style="--i:2">che <em>è di tutti</em>.</span></h1>
-      <p class="land-sotto" style="--i:3">${cat.length.toLocaleString('it-IT')} film, corti e serie dal ${annoMin} agli anni Sessanta, di pubblico dominio: si guardano gratis e legalmente. Con la pubblicità d'epoca, oppure senza da ${euro(min)} al mese.</p>
+      <h1><span style="--i:1">Film completi</span> <span style="--i:2">in italiano, <em>gratis</em>.</span></h1>
+      <p class="land-sotto" style="--i:3">${cat.length.toLocaleString('it-IT')} film dai canali ufficiali delle case di distribuzione, tutti in un posto e tutti da guardare qui. Crei l'account e inizi subito.</p>
       <div style="--i:4" class="land-entra">${formEmail('email-land')}</div>
     </div>
   </div>
   <div class="land-curva" aria-hidden="true"></div>
   <section class="land-sez">
-    <h2>Sessant'anni di cinema, un decennio alla volta</h2>
-    <p class="muted">Ogni fotogramma è un decennio: dai primi film muti alle commedie in Technicolor.</p>
-    ${strisciaDecenni(cat)}
-  </section>
-  <section class="land-sez">
     <div class="land-fatti">
-      <div class="fatto"><b>${nCorti}</b><p><strong>cortometraggi</strong>: le comiche di Chaplin e Keaton, Betty Boop, Popeye e il Superman dei fratelli Fleischer del 1941.</p></div>
-      <div class="fatto"><b>${nMuti}</b><p><strong>film muti</strong>, da <em>Viaggio nella Luna</em> (1902) a <em>Metropolis</em>.</p></div>
-      <div class="fatto"><b>${nLingue}</b><p><strong>lingue originali</strong>, con i sottotitoli quando ci sono.</p></div>
+      <div class="fatto"><b>${cat.length.toLocaleString('it-IT')}</b><p><strong>film completi</strong> con l'audio in italiano: commedie, gialli, avventura, western, drammi.</p></div>
+      <div class="fatto"><b>${canali}</b><p><strong>canali ufficiali</strong> di chi ha i diritti: Minerva Pictures, Eagle Pictures, CG Entertainment e altri.</p></div>
+      <div class="fatto"><b>0 €</b><p><strong>per sempre</strong>: niente carta, niente abbonamento. ${conta(2)} commedie e ${conta(4)} gialli per iniziare.</p></div>
     </div>
   </section>
   <section class="land-sez">
@@ -91,6 +84,7 @@ pagine.benvenuto = () => {
     <div class="land-fondo">${formEmail('email-land-2')}</div>
   </section>`;
 };
+
 /* ---------- accesso ---------- */
 pagine.accedi = () => `<div class="auth">
   ${muroLocandine()}<div class="land-velo forte"></div>

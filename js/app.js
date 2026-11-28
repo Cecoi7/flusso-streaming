@@ -76,7 +76,9 @@ const perBambini = c => {
   if (!_perBambini.has(c.id_contenuto)) _perBambini.set(c.id_contenuto, ETA_BAMBINO.includes(c.classificazione_eta) && !generiDi(c).some(g => GENERI_NO_BAMBINI.has(g.id_genere)));
   return _perBambini.get(c.id_contenuto);
 };
-const visibile = c => { const p = profiloCorr(); return !p || p.tipo !== 'bambino' || perBambini(c); };
+// Catalogo: solo film in italiano dai canali YouTube ufficiali (i vecchi film dell'Internet Archive sono stati tolti)
+const inCatalogo = c => !!c.youtube;
+const visibile = c => { if (!inCatalogo(c)) return false; const p = profiloCorr(); return !p || p.tipo !== 'bambino' || perBambini(c); };
 // "Prossimamente": titoli con data di aggiunta futura → si vedono nella pagina Nuovi e popolari ma non si possono ancora guardare
 const OGGI = (() => { const d = new Date(); return new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); })();
 const prossimamente = c => c.data_aggiunta > OGGI;
@@ -114,8 +116,8 @@ function fmtDurata(sec) {
 const nStagioni = c => Math.max(...episodiDi(c.id_contenuto).map(e => e.n_stagione));
 function infoBreve(c) {
   const s = sotto(c);
-  if (c.tipo === 'film') return `${c.anno_uscita} · ${Math.floor(s.durata_min / 60)} h ${s.durata_min % 60} min`;
-  const st = nStagioni(c); return `${c.anno_uscita} · ${st} ${st > 1 ? 'stagioni' : 'stagione'}`;
+  if (c.tipo === 'film') return `${c.anno_uscita ? c.anno_uscita + ' · ' : ''}${Math.floor(s.durata_min / 60)} h ${s.durata_min % 60} min`;
+  const st = nStagioni(c); return `${c.anno_uscita ? c.anno_uscita + ' · ' : ''}${st} ${st > 1 ? 'stagioni' : 'stagione'}`;
 }
 const TIPO = { film: { label: 'Film', icon: '🎬' }, serie: { label: 'Serie TV', icon: '📺' } };
 const fmtData = d => d ? new Date(d.replace(' ', 'T')).toLocaleDateString('it-IT', { day: 'numeric', month: 'short', year: 'numeric' }) : '—';
@@ -139,8 +141,8 @@ function foto(src, fb, alt = '', cls = '') {
 // Locandina vera? (le 20 di partenza e quelle scaricate da Wikimedia Commons in img/poster)
 const haPoster = c => /img\/(locandine|poster)\//.test(c.copertina || '');
 // Vetrina: se manca la locandina, sopra l'immagine del film si scrive il titolo come su un manifesto
-const vetrina = c => c.copertina && !haPoster(c) ? `<span class="vetrina-tit" aria-hidden="true"><i></i><b>${esc(c.titolo)}</b><small>${c.anno_uscita}${c.regista ? ' · ' + esc(c.regista) : ''}</small></span>` : '';
-const locandina = (c, cls = '') => c.copertina ? foto(c.copertina, '', '', 'su-arte ' + cls) : '';
+const vetrina = c => c.copertina && !haPoster(c) ? `<span class="vetrina-tit" aria-hidden="true"><i></i><b>${esc(c.titolo)}</b><small>${[c.anno_uscita || '', c.regista ? esc(c.regista) : ''].filter(Boolean).join(' · ')}</small></span>` : '';
+const locandina = (c, cls = '') => c.copertina ? foto(c.copertina, c.youtube ? `https://i.ytimg.com/vi/${c.youtube}/mqdefault.jpg` : '', '', 'su-arte ' + cls) : '';
 // Sfondo dei banner: locandina sfocata + (su computer) il video vero che parte in silenzio
 const sfondoBanner = (c) => `${arte(c, 'sfondo', 'b')}${locandina(c, 'no-lazy sfocata')}`;
 // Primo file video di un contenuto: il film, oppure il primo episodio della serie
@@ -309,7 +311,7 @@ function heroHtml(c) {
     <div class="hero-txt">
       <span class="kicker"><svg class="marchio" aria-hidden="true"><use href="#marchio"/></svg> ${TIPO[c.tipo].label.toUpperCase()}</span>
       <h1>${esc(c.titolo)}</h1>
-      <div class="hero-meta">${med ? `<span class="match">${Math.round(med.m * 20)}% di gradimento</span>` : ''}<span class="hero-anno">${c.anno_uscita}</span><span class="eta eta-${c.classificazione_eta.replace('+', '')}">${c.classificazione_eta}</span><span>${esc(infoBreve(c).split(' · ').slice(1).join(' · '))}</span></div>
+      <div class="hero-meta">${med ? `<span class="match">${Math.round(med.m * 20)}% di gradimento</span>` : ''}${c.anno_uscita ? `<span class="hero-anno">${c.anno_uscita}</span>` : ''}<span class="eta eta-${c.classificazione_eta.replace('+', '')}">${c.classificazione_eta}</span><span>${esc(infoBreve(c).split(' · ').slice(1).join(' · '))}</span></div>
       <p>${esc(c.trama)}</p>
       <div class="hero-gen">${esc(gen)}</div>
       <div class="hero-btn">
@@ -319,13 +321,13 @@ function heroHtml(c) {
     </div>
     <div class="hero-dots">${heroLista().map((h, i) => `<button class="${i === heroIdx ? 'on' : ''}" data-azione="hero" data-i="${i}" aria-label="Titolo ${i + 1}"></button>`).join('')}</div>`;
 }
-const heroLista = () => HERO.map(cont).filter(visibile).concat(catalogo().filter(c => !HERO.includes(c.id_contenuto))).slice(0, 4);
+const heroLista = () => { const l = catalogo().sort((a, b) => popolarita(b) - popolarita(a)); return l.slice(0, 5).length ? l.slice(0, 5) : DB.contenuto.slice(0, 1); };
 
 pagine.home = () => {
   const p = profiloCorr();
   const mieRip = tab('riproduzione').filter(r => stessoProfilo(r, p)).sort((a, b) => b.data_ora_inizio.localeCompare(a.data_ora_inizio));
   const continua = [];
-  for (const r of mieRip) if (!r.completata && !continua.some(x => x.id_contenuto === r.id_contenuto)) continua.push(r);
+  for (const r of mieRip) if (!r.completata && cont(r.id_contenuto) && visibile(cont(r.id_contenuto)) && !continua.some(x => x.id_contenuto === r.id_contenuto)) continua.push(r);
   const cat = catalogo();
   const top = cat.map(c => ({ c, m: media(c) })).filter(x => x.m).sort((a, b) => b.m.m - a.m.m || b.m.n - a.m.n).slice(0, 10).map(x => x.c);
   const topFilm = topDieci('film'), topSerie = topDieci('serie');
@@ -336,15 +338,18 @@ pagine.home = () => {
   const perPop = l => [...l].sort((a, b) => popolarita(b) - popolarita(a));
   const perGenere = [5, 15, 2, 6, 4, 3, 10, 8, 9, 12, 13, 11, 1, 7, 14].map(id => DB.genere.find(g => g.id_genere === id)).filter(Boolean)
     .map(g => ({ g, lista: perPop(generiDiCat[g.id_genere] || []) })).filter(x => x.lista.length >= 4);
-  const dalMondo = perPop(cat.filter(c => c.tipo === 'film' && !['en', 'muto'].includes(c.lingua_originale)));
+  const dalMondo = perPop(cat.filter(c => c.tipo === 'film' && !c.youtube && !['en', 'muto'].includes(c.lingua_originale)));
+  const italianiYt = perPop(cat.filter(c => c.youtube));
   const arrivo = inArrivo();
 
   if (filtroTipo !== 'tutti') {
     // pagina Film / Serie TV con i filtri per lingua e genere, come nelle app di streaming
     let lista = cat.filter(c => c.tipo === filtroTipo);
-    const lingue = [...new Set(lista.map(c => c.lingua_originale))].sort((a, b) => lista.filter(c => c.lingua_originale === b).length - lista.filter(c => c.lingua_originale === a).length);
+    // la lingua è quella che si sente (audio): un film americano doppiato in italiano è "in italiano"
+    const linguaAudio = c => c.audio || c.lingua_originale;
+    const lingue = [...new Set(lista.map(linguaAudio))].sort((a, b) => lista.filter(c => linguaAudio(c) === b).length - lista.filter(c => linguaAudio(c) === a).length);
     if (filtroLingua && !lingue.includes(filtroLingua)) filtroLingua = '';
-    if (filtroLingua) lista = lista.filter(c => c.lingua_originale === filtroLingua);
+    if (filtroLingua) lista = lista.filter(c => linguaAudio(c) === filtroLingua);
     if (filtroGenere) lista = lista.filter(c => (generiDiCat[filtroGenere] || []).includes(c));
     lista = filtroOrdine === 'anno' ? [...lista].sort((a, b) => b.anno_uscita - a.anno_uscita) : filtroOrdine === 'az' ? [...lista].sort((a, b) => a.titolo.localeCompare(b.titolo)) : perPop(lista);
     return `<div class="sotto-header"><div class="tit-filtri"><h1>${T(filtroTipo)}</h1>
@@ -367,12 +372,13 @@ pagine.home = () => {
     ${typeof mieiFilm === 'function' && mieiFilm().length ? riga(T('miei'), mieiFilm().map(cardMio).join(''), '', `<a class="vedi" href="#/miei">${T('vedi_tutto')}</a>`) : ''}
     ${riga(T('top_film'), topFilm.map((c, i) => poster(c, i + 1)).join(''), 'riga-top', `<a class="vedi" href="#/novita/top-film">${T('nuovi_popolari')}</a>`)}
     ${riga(T('nuovi'), novita.map(c => card(c)).join(''))}
+    ${italianiYt.length ? riga(T('ita_yt'), italianiYt.slice(0, 30).map(c => card(c)).join(''), '', `<a class="vedi" href="#/italiani">${T('vedi_tutti', italianiYt.length)}</a>`) : ''}
     <section class="riga riga-decenni"><div class="riga-h"><h2>${T('per_decennio')}</h2><span class="muted small">${T('decennio_sotto')}</span></div>${strisciaDecenni(cat)}</section>
     ${arrivo.length ? riga(T('prossimamente'), arrivo.map(c => card(c, { dett: T('dal', fmtGiorno(c.data_aggiunta)) })).join(''), 'riga-pross', `<a class="vedi" href="#/novita/arrivo">${T('ricordamelo_l')}</a>`) : ''}
     ${perGenere.slice(0, 3).map(x => riga(esc(nomeGenere(x.g)), x.lista.slice(0, 24).map(c => card(c)).join(''), '', `<a class="vedi" href="#/genere/${x.g.id_genere}">${T('vedi_tutti', x.lista.length)}</a>`)).join('')}
     ${topSerie.length >= 3 ? riga(T('top_serie'), topSerie.map((c, i) => poster(c, i + 1)).join(''), 'riga-top') : ''}
     ${top.length >= 3 ? riga(T('amati'), top.map(c => card(c)).join('')) : ''}
-    ${dalMondo.length >= 4 ? riga(T('mondo'), dalMondo.slice(0, 24).map(c => card(c, { dett: `${nomeLingua(c.lingua_originale)} · ${c.anno_uscita}` })).join(''), '', `<a class="vedi" data-azione="filtro-tipo" data-t="film" href="#/">${T('scegli_lingua')}</a>`) : ''}
+    ${dalMondo.length >= 4 ? riga(T('mondo'), dalMondo.slice(0, 24).map(c => card(c, { dett: `${nomeLingua(c.lingua_originale)}${c.anno_uscita ? ' · ' + c.anno_uscita : ''}` })).join(''), '', `<a class="vedi" data-azione="filtro-tipo" data-t="film" href="#/">${T('scegli_lingua')}</a>`) : ''}
     ${perGenere.slice(3).map(x => riga(esc(nomeGenere(x.g)), x.lista.slice(0, 24).map(c => card(c)).join(''), '', `<a class="vedi" href="#/genere/${x.g.id_genere}">${T('vedi_tutti', x.lista.length)}</a>`)).join('')}
     ${riga(T('serie'), cat.filter(c => c.tipo === 'serie').map(c => card(c)).join(''), '', `<a class="vedi" data-azione="filtro-tipo" data-t="serie" href="#/">${T('vedi_tutto')}</a>`)}
     <section class="riga"><div class="riga-h"><h2>${T('sfoglia')}</h2></div>
@@ -390,12 +396,13 @@ function consigliati(continua, top) {
   const visti = new Set(tab('riproduzione').filter(r => stessoProfilo(r)).map(r => r.id_contenuto));
   return top.concat(catalogo()).filter((c, i, a) => a.indexOf(c) === i && !visti.has(c.id_contenuto)).slice(0, Math.max(0, 6 - continua.length));
 }
-const filtri = () => `<div class="chips" role="tablist">${['tutti', 'film', 'serie'].map(t => `<button class="chip ${filtroTipo === t ? 'on' : ''}" data-azione="filtro-tipo" data-t="${t}">${t === 'tutti' ? T('tutto') : T(t)}</button>`).join('')}<button class="chip sorpresa" data-azione="sorpresa" title="Scegli un titolo a caso">${T('sorprendimi')}</button></div>`;
+const ciSonoSerie = () => DB.contenuto.some(c => c.tipo === 'serie' && inCatalogo(c));
+const filtri = () => `<div class="chips" role="tablist">${['tutti', 'film', ...(ciSonoSerie() ? ['serie'] : [])].map(t => `<button class="chip ${filtroTipo === t ? 'on' : ''}" data-azione="filtro-tipo" data-t="${t}">${t === 'tutti' ? T('tutto') : T(t)}</button>`).join('')}<button class="chip sorpresa" data-azione="sorpresa" title="Scegli un titolo a caso">${T('sorprendimi')}</button></div>`;
 
 // --- Per decennio: una striscia di pellicola, un fotogramma per ogni decennio ---
 function decenni(lista = catalogo()) {
   const m = new Map();
-  for (const c of lista) { const d = Math.floor(c.anno_uscita / 10) * 10; if (!m.has(d)) m.set(d, []); m.get(d).push(c); }
+  for (const c of lista) { if (!c.anno_uscita) continue; const d = Math.floor(c.anno_uscita / 10) * 10; if (!m.has(d)) m.set(d, []); m.get(d).push(c); }
   return [...m.entries()].filter(([, l]) => l.length >= 4).sort((a, b) => a[0] - b[0])
     .map(([d, l]) => ({ d, lista: l.sort((a, b) => popolarita(b) - popolarita(a)) }));
 }
@@ -410,6 +417,14 @@ pagine.decennio = (d) => {
   return `<div class="sotto-header"><a class="indietro" href="#/">‹ ${T('home')}</a><span class="kicker">${d} – ${+d + 9}</span><h1>${esc(nomeDecennio(+d))}</h1>
     <p class="muted">${T('titoli', voce.lista.length)}</p></div>
     ${pagina(grigliaProgressiva(voce.lista))}`;
+};
+
+// --- Film italiani completi dai canali ufficiali su YouTube ---
+pagine.italiani = () => {
+  const lista = catalogo().filter(c => c.youtube).sort((a, b) => popolarita(b) - popolarita(a));
+  return `<div class="sotto-header"><a class="indietro" href="#/">‹ ${T('home')}</a><h1>${T('ita_yt')}</h1>
+    <p class="muted">${T('titoli', lista.length)} · film completi con l'audio in italiano, dai canali YouTube ufficiali di Minerva Pictures: si guardano qui su Lanterna</p></div>
+    ${pagina(lista.length ? grigliaProgressiva(lista) : vuoto('Nessun film disponibile per questo profilo.'))}`;
 };
 
 // --- Elenco per genere ---
@@ -469,7 +484,7 @@ pagine.c = (id) => {
       <a class="indietro" href="#/">‹ Indietro</a>
       <span class="kicker"><svg class="marchio" aria-hidden="true"><use href="#marchio"/></svg> ${TIPO[c.tipo].label.toUpperCase()}</span>
       <h1>${esc(c.titolo)}</h1>
-      <div class="hero-meta">${med ? `<span class="match">${Math.round(med.m * 20)}% di gradimento</span>` : ''}<span class="hero-anno">${c.anno_uscita}</span><span class="eta eta-${c.classificazione_eta.replace('+', '')}">${c.classificazione_eta}</span><span>${esc(infoBreve(c).split(' · ').slice(1).join(' · '))}</span></div>
+      <div class="hero-meta">${med ? `<span class="match">${Math.round(med.m * 20)}% di gradimento</span>` : ''}${c.anno_uscita ? `<span class="hero-anno">${c.anno_uscita}</span>` : ''}<span class="eta eta-${c.classificazione_eta.replace('+', '')}">${c.classificazione_eta}</span><span>${esc(infoBreve(c).split(' · ').slice(1).join(' · '))}</span></div>
       <div class="hero-btn">
         ${(() => { // se il profilo ha lasciato a metà questo titolo, il pulsante riprende da lì
           if (prossimamente(c)) { const on = (stato.ricorda_titoli || []).includes(c.id_contenuto); return `<span class="conto">${T('in_arrivo', fmtGiorno(c.data_aggiunta))}</span><button class="btn bianco btn-ricorda-det ${on ? 'on' : ''}" data-azione="ricordamelo" data-id="${c.id_contenuto}"><i>🔔</i> <span>${on ? T('ti_avviseremo') : T('ricordamelo')}</span></button>`; }
@@ -491,7 +506,8 @@ pagine.c = (id) => {
     <div>
       <p class="trama">${esc(c.trama || '')}</p>
       <div class="scheda">${scheda.map(([k, v]) => `<div><small>${k}</small><b>${esc(v)}</b></div>`).join('')}</div>
-      <p class="fonte">🎞️ Internet Archive · <a href="${paginaArchivio(c)}" target="_blank" rel="noopener">archive.org ↗</a> · ${c.anno_uscita >= 2005 ? 'Creative Commons' : 'pubblico dominio'}</p>
+      ${c.youtube ? `<p class="fonte">▶ Film completo gratuito dal canale YouTube ufficiale <b>${esc(c.canale || 'Minerva Pictures')}</b> (Minerva Pictures), si guarda qui su Lanterna.</p>`
+        : `<p class="fonte">🎞️ Internet Archive · <a href="${paginaArchivio(c)}" target="_blank" rel="noopener">archive.org ↗</a> · ${c.anno_uscita >= 2005 ? 'Creative Commons' : 'pubblico dominio'}</p>`}
     </div>
     <div class="det-lato">
       ${['regista', 'attore'].filter(r => cast.some(x => x.ruolo === r)).map(r => `<p><span class="muted">${ruoli[r]}:</span> ${perRuolo(r)}</p>`).join('')}
@@ -532,7 +548,7 @@ pagine.cerca = () => pagina(`
     <div class="filtri">
       <select class="sel" data-f="tipo" aria-label="Tipo"><option value="">Tutti i tipi</option>${Object.entries(TIPO).map(([k, v]) => `<option value="${k}" ${cerca.tipo === k ? 'selected' : ''}>${v.label}</option>`).join('')}</select>
       <select class="sel" data-f="genere" aria-label="Genere"><option value="">Tutti i generi</option>${DB.genere.map(g => `<option value="${g.id_genere}" ${cerca.genere == g.id_genere ? 'selected' : ''}>${esc(g.nome)}</option>`).join('')}</select>
-      <select class="sel" data-f="anno" aria-label="Anno"><option value="">Qualsiasi anno</option>${[...new Set(DB.contenuto.map(c => c.anno_uscita))].sort((a, b) => b - a).map(a => `<option ${cerca.anno == a ? 'selected' : ''}>${a}</option>`).join('')}</select>
+      <select class="sel" data-f="anno" aria-label="Anno"><option value="">Qualsiasi anno</option>${[...new Set(DB.contenuto.map(c => c.anno_uscita).filter(Boolean))].sort((a, b) => b - a).map(a => `<option ${cerca.anno == a ? 'selected' : ''}>${a}</option>`).join('')}</select>
       <select class="sel" data-f="eta" aria-label="Età"><option value="">Qualsiasi età</option>${['T', '7+', '12+', '14+', '18+'].map(e => `<option ${cerca.eta === e ? 'selected' : ''}>${e}</option>`).join('')}</select>
     </div>
   </div>
@@ -722,7 +738,7 @@ pagine.novita = (sch) => {
         <div class="arrivo-data"><small>${d.toLocaleDateString(linguaUI(), { month: 'short' })}</small><b>${d.getDate()}</b></div>
         <div class="arrivo-card"><a class="arrivo-img" href="#/c/${c.id_contenuto}" ${sfondo(c)}>${c.copertina ? `<img src="${c.copertina}" alt="" loading="lazy">` : arte(c, 'poster')}</a>
           <div class="arrivo-txt"><span class="conto">${T('disponibile_tra', giorni)}</span><h3>${esc(c.titolo)}</h3>
-            <small class="muted">${c.anno_uscita} · ${generiDi(c).map(nomeGenere).join(' · ')} · ${nomeLingua(c.lingua_originale)}</small>
+            <small class="muted">${c.anno_uscita ? c.anno_uscita + ' · ' : ''}${generiDi(c).map(nomeGenere).join(' · ')} · ${nomeLingua(c.lingua_originale)}</small>
             <p>${esc(c.trama)}</p>
             <div class="arrivo-az"><button class="btn-ricorda ${on ? 'on' : ''}" data-azione="ricordamelo" data-id="${c.id_contenuto}"><i>🔔</i><span>${on ? T('ti_avviseremo') : T('ricordamelo')}</span></button>
               <a class="btn grigio piccolo-g" href="#/c/${c.id_contenuto}">ⓘ ${T('altre_info')}</a></div></div></div></article>`;
@@ -732,7 +748,7 @@ pagine.novita = (sch) => {
   } else {
     const lista = topDieci(schedaNovita === 'top-film' ? 'film' : 'serie');
     corpo = `<div class="top-lista">${lista.map((c, i) => `<a class="top-voce" href="#/c/${c.id_contenuto}" style="--i:${i}"><span class="num">${i + 1}</span>${miniPoster(c)}
-      <span><b>${esc(c.titolo)}</b><small>${c.anno_uscita} · ${generiDi(c).slice(0, 2).map(nomeGenere).join(' · ')}<br>👁 ${popolarita(c).toLocaleString(linguaUI())}</small></span></a>`).join('')}</div>`;
+      <span><b>${esc(c.titolo)}</b><small>${c.anno_uscita ? c.anno_uscita + ' · ' : ''}${generiDi(c).slice(0, 2).map(nomeGenere).join(' · ')}<br>👁 ${popolarita(c).toLocaleString(linguaUI())}</small></span></a>`).join('')}</div>`;
   }
   return pagina(`<h1>${T('novita')}</h1>
     <div class="np-tabs" role="tablist">${tabs.map(([k, l]) => `<a class="np-tab ${schedaNovita === k ? 'on' : ''}" href="#/novita/${k}" role="tab">${l}</a>`).join('')}</div>${corpo}`);
@@ -740,7 +756,7 @@ pagine.novita = (sch) => {
 
 // --- Bambini: solo titoli adatti, divisi per tipo ---
 pagine.bambini = () => {
-  const lista = DB.contenuto.filter(c => !prossimamente(c) && perBambini(c));
+  const lista = DB.contenuto.filter(c => inCatalogo(c) && !prossimamente(c) && perBambini(c));
   const ind = generiIndice(lista);
   const perPop = l => [...(l || [])].sort((a, b) => popolarita(b) - popolarita(a));
   const bolle = [[8, 20, 120], [70, 60, 80], [40, -30, 160], [88, 10, 60]].map(([x, y, s], i) => `<i class="bolla" style="left:${x}%;top:${y}%;width:${s}px;height:${s}px;animation-delay:${-i * 2}s"></i>`).join('');
@@ -775,6 +791,7 @@ function apriPlayer(id, s, e, da = 0) {
   if (prossimamente(c)) return toast(T('in_arrivo', fmtGiorno(c.data_aggiunta)));
   let ep = null;
   if (c.tipo === 'serie') ep = DB.episodio.find(x => x.id_serie === c.id_contenuto && x.n_stagione === +(s || 1) && x.n_episodio === +(e || 1));
+  if (c.youtube) return apriYoutube(c);
   const url = videoDi(c, ep);
   if (!url) return toast('Video non disponibile');
   document.querySelectorAll('.hero-video').forEach(v => v.pause()); // ferma le anteprime di sfondo
@@ -873,6 +890,31 @@ function salvaRiproduzione() {
   });
   salva();
   return { id: nuovoId, secondi };
+}
+// Film dai canali ufficiali su YouTube: si guardano qui dentro, con il lettore ufficiale di YouTube
+// (youtube-nocookie.com: niente cookie di profilazione finché non si preme play)
+function apriYoutube(c) {
+  document.querySelectorAll('.hero-video').forEach(v => v.pause());
+  player = { c, ep: null, inizio: new Date(), da: 0, max: 0, yt: true };
+  const el = document.createElement('div');
+  el.className = 'player vero yt'; el.id = 'player';
+  el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Riproduzione di ' + c.titolo);
+  el.innerHTML = `<iframe class="yt-frame" src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(c.youtube)}?autoplay=1&rel=0&playsinline=1&modestbranding=1&hl=it"
+      title="${esc(c.titolo)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+    <div class="pl-top">
+      <button class="pl-indietro" data-azione="pl-chiudi" aria-label="${T('chiudi_player')}">‹</button>
+      <div class="pl-titolo"><b>${esc(c.titolo)}</b><small>${esc(infoBreve(c))} · dal canale ufficiale ${esc(c.canale || 'Minerva Pictures')}</small></div>
+    </div>`;
+  document.body.appendChild(el); document.body.classList.add('no-scroll');
+  el.querySelector('.pl-indietro').focus();
+  // nella cronologia del profilo (e in "Continua a guardare") resta che il film è stato aperto
+  try {
+    const pr = profiloCorr(), d = new Date(), pad = n => String(n).padStart(2, '0');
+    stato.riproduzione.push({ id_riproduzione: Math.max(0, ...tab('riproduzione').map(r => r.id_riproduzione)) + 1, id_utente: pr.id_utente, nome_profilo: pr.nome_profilo,
+      id_contenuto: c.id_contenuto, id_episodio: null, data_ora_inizio: `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`,
+      secondi_riprodotti: 1, completata: false, dispositivo: dispositivo() });
+    salva();
+  } catch (e) { /* la cronologia non è indispensabile */ }
 }
 function chiudiPlayer(poi) {
   if (!player) return;
@@ -1080,7 +1122,7 @@ function mostraSuggerimenti() {
 function voceSugg(c, q) {
   return `<a class="sg-voce" href="#/c/${c.id_contenuto}" role="option">
     <span class="sg-img" ${sfondo(c)}>${c.copertina ? `<img src="${c.copertina}" alt="" loading="lazy" decoding="async">` : ''}</span>
-    <span class="sg-txt"><b>${evidenzia(c.titolo, q)}</b><small>${c.anno_uscita} · ${generiDi(c).slice(0, 2).map(nomeGenere).join(' · ')}${c.lingua_originale !== 'en' ? ' · ' + nomeLingua(c.lingua_originale) : ''}</small></span>
+    <span class="sg-txt"><b>${evidenzia(c.titolo, q)}</b><small>${c.anno_uscita ? c.anno_uscita + ' · ' : ''}${generiDi(c).slice(0, 2).map(nomeGenere).join(' · ')}${c.lingua_originale !== 'en' ? ' · ' + nomeLingua(c.lingua_originale) : ''}</small></span>
     ${prossimamente(c) ? `<span class="badge-pross">${fmtGiorno(c.data_aggiunta)}</span>` : `<span class="sg-play" data-azione="play" data-id="${c.id_contenuto}" ${c.tipo === 'serie' ? 'data-s="1" data-e="1"' : ''} title="${T('riproduci')}">▶</span>`}
   </a>`;
 }
@@ -1358,6 +1400,7 @@ function fileArchivio(id) {
   return metaArchivio.get(id);
 }
 async function fotogrammiDi(c, fileVideo) {
+  if (!c.id_archivio) return [];
   const files = await fileArchivio(c.id_archivio);
   const base = fileVideo.replace(/\.[^.]+$/, '').replace(/_512kb$/, '').split('/').pop();
   const tutti = files.filter(f => /\.thumbs\/.+_\d{6}\.jpg$/.test(f.name)).map(f => ({ url: DB.urlVideo(c.id_archivio, f.name), sec: +f.name.match(/_(\d{6})\.jpg$/)[1], nome: f.name.split('/').pop() }));
@@ -1450,8 +1493,9 @@ function render() {
   let html;
   try { html = fn(arg ? decodeURIComponent(arg) : undefined); } catch (e) { console.error(e); html = errorePagina(e); }
   $('#app').innerHTML = html;
-  const attiva = pag === 'home' && filtroTipo !== 'tutti' ? filtroTipo : (['c', 'genere', 'p', 'decennio'].includes(pag) ? 'home' : pag);
+  const attiva = pag === 'home' && filtroTipo !== 'tutti' ? filtroTipo : (['c', 'genere', 'p', 'decennio', 'italiani'].includes(pag) ? 'home' : pag);
   document.querySelectorAll('[data-nav]').forEach(a => a.classList.toggle('on', a.dataset.nav === attiva));
+  document.querySelectorAll('[data-nav="serie"]').forEach(a => { a.hidden = !ciSonoSerie(); });
   const pb = $('#profilo-corrente');
   pb.innerHTML = p ? `${avatarProfilo(p, p.id_utente + DB.profilo.filter(x => x.id_utente === p.id_utente).indexOf(p), 'mini')}<span class="pnome">${esc(p.nome_profilo)}</span>` : '';
   pb.hidden = !p;
@@ -1495,7 +1539,7 @@ window.addEventListener('scroll', () => {
 }, { passive: true });
 // avvio: skeleton già visibile (in index.html) → intro → contenuti
 // mentre scorre l'intro si scaricano già le locandine (file piccoli, nel progetto): quando la home compare sono pronte
-if (!SENZA_FOTO) [...DB.contenuto].sort((a, b) => (b.popolarita || 0) - (a.popolarita || 0)).slice(0, 140).forEach(c => { if (c.copertina) { const i = new Image(); i.decoding = 'async'; i.src = c.copertina; } });
+if (!SENZA_FOTO) DB.contenuto.filter(inCatalogo).sort((a, b) => (b.popolarita || 0) - (a.popolarita || 0)).slice(0, 60).forEach(c => { if (c.copertina) { const i = new Image(); i.decoding = 'async'; i.src = c.copertina; } });
 // si parte quando tutti gli script (anche accesso.js e guide.js) sono stati letti
 document.addEventListener('DOMContentLoaded', () => intro(() => { render(); $('#app').classList.add('entra'); }));
 

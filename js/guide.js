@@ -20,7 +20,7 @@ const gHome = () => `<div class="gd-v on" data-v="home">${gTop('home')}
 const gDettaglio = (c, on = false) => `<div class="gd-v ${on ? 'on' : ''}" data-v="det">${gTop('home')}
   <div class="gd-det">${gArte(c, 'sfondo', 'b')}<span class="gd-poster">${gArte(c, 'poster')}</span>
     <div class="gd-det-t"><small>${TIPO[c.tipo].label.toUpperCase()}</small><strong>${esc(c.titolo)}</strong>
-      <span class="gd-meta">${c.anno_uscita} · ${c.classificazione_eta}</span>
+      <span class="gd-meta">${c.anno_uscita ? c.anno_uscita + ' · ' : ''}${c.classificazione_eta}</span>
       <div class="gd-azioni"><span class="gd-btn bianco">▶ Riproduci</span><span class="gd-btn grigio gd-plbtn">＋ La mia playlist</span>
         <span class="gd-stelle">${[1, 2, 3, 4, 5].map(i => `<b style="--i:${i}">★</b>`).join('')}</span></div>
       <ul class="gd-menu"><li>🎶 Serata sci-fi</li><li>🎶 Preferiti</li><li>＋ Nuova playlist…</li></ul>

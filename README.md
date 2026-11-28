@@ -24,7 +24,7 @@
 | 🔎 **Dove guardarlo** | Se un film non è su Lanterna, la ricerca ti porta a JustWatch per vedere dove si guarda legalmente |
 | ▶ **Player** | Video vero, riprende da dove eri rimasto, episodio successivo, **💬 Audio e sottotitoli** (sottotitoli veri dall'Internet Archive, in varie lingue) |
 | 🌐 **Lingua** | Ogni profilo sceglie la lingua di Lanterna (Italiano, English, Français, Español, Deutsch): menu, pulsanti, righe, generi e player cambiano davvero |
-| 💳 **Piani** | **Gratis con pubblicità**, Base con pubblicità, Standard, Premium. Con i piani con pubblicità, prima del film partono **spot veri** (pubblicità televisive d'epoca di pubblico dominio) con il conto alla rovescia |
+| 💳 **Piani** | **Gratis** (1 profilo), **Base** (2), **Standard** (4), **Premium** (5). Il pagamento è simulato; la pubblicità dentro i film è quella di YouTube e non dipende dal piano |
 
 ## Da dove vengono i film
 - **Video:** solo canali YouTube ufficiali delle case di distribuzione, che permettono di incorporare i loro film in altri siti. Lanterna usa il lettore ufficiale di YouTube (youtube-nocookie.com).

@@ -681,7 +681,7 @@ pagine.account = () => {
     <h2>Abbonamento</h2>
     ${pa ? `<div class="acc-piano">
       <div><span class="acc-pill">Piano attuale</span><b>${esc(pa.nome)}</b>
-      <p>${pa.prezzo_mensile ? `${euro(pa.prezzo_mensile)} al mese` : 'Gratis'} · qualità ${pa.qualita_max} · ${pa.schermi_max} ${pa.schermi_max === 1 ? 'schermo' : 'schermi'} · ${pa.pubblicita ? 'con pubblicità' : 'senza pubblicità'}</p>
+      <p>${pa.prezzo_mensile ? `${euro(pa.prezzo_mensile)} al mese` : 'Gratis'} · qualità ${pa.qualita_max} · ${pa.schermi_max} ${pa.schermi_max === 1 ? 'schermo' : 'schermi'} · ${pa.profili_max} ${pa.profili_max === 1 ? 'profilo' : 'profili'}</p>
       <small>${pa.prezzo_mensile ? `Prossimo rinnovo: ${prossimo}` : 'Nessun pagamento previsto'} · attivo dal ${fmtData(att.data_inizio)}</small></div>
       <button class="btn bianco" data-azione="vai-piani">Cambia piano</button>
     </div>` : '<div class="acc-piano vuoto"><b>Nessun abbonamento attivo</b><p>Scegli un piano qui sotto per ricominciare a guardare.</p></div>'}
@@ -690,11 +690,11 @@ pagine.account = () => {
         const mio = att && att.id_piano === pi.id_piano;
         return `<div class="acc-pianino ${mio ? 'mio' : ''}">
           <b>${esc(pi.nome)}</b><span class="acc-prezzo">${pi.prezzo_mensile ? `${euro(pi.prezzo_mensile)}<small>/mese</small>` : 'Gratis'}</span>
-          <small>${pi.qualita_max} · ${pi.schermi_max} ${pi.schermi_max === 1 ? 'schermo' : 'schermi'} · ${pi.pubblicita ? 'pubblicità' : 'niente pubblicità'}${pi.download ? ' · download' : ''}</small>
+          <small>${pi.qualita_max} · ${pi.schermi_max} ${pi.schermi_max === 1 ? 'schermo' : 'schermi'} · ${pi.profili_max} ${pi.profili_max === 1 ? 'profilo' : 'profili'}${pi.download ? ' · download' : ''}</small>
           ${mio ? '<span class="acc-tuo">Il tuo piano</span>' : `<button class="btn grigio piccolo-g" data-azione="cambia-piano" data-piano="${pi.id_piano}">Scegli</button>`}
         </div>`; }).join('')}
     </div>
-    <p class="muted small">Il nuovo piano parte da oggi. Pagamento simulato: nessun addebito reale. Con un piano senza pubblicità non vedi gli spot di Lanterna. La pubblicità che a volte parte dentro un film la mette YouTube e non dipende dal piano.</p>
+    <p class="muted small">Il nuovo piano parte da oggi. Pagamento simulato: nessun addebito reale. I film arrivano da YouTube: la pubblicità che a volte parte dentro un film la mette YouTube, con qualsiasi piano.</p>
   </section>
 
   <section class="acc-sez">

@@ -129,7 +129,7 @@ pagine.registrati = (n) => {
           <span class="rp-prezzo">${p.prezzo_mensile ? `${euro(p.prezzo_mensile)}<small>/mese</small>` : 'Gratis'}</span>
           <span class="rp-riga">Schermi contemporanei <b>${p.schermi_max}</b></span>
           <span class="rp-riga">Download <b>${p.download ? 'Sì' : 'No'}</b></span>
-          <span class="rp-riga">Pubblicità <b>${p.pubblicita ? 'Sì' : 'No'}</b></span>
+          <span class="rp-riga">Profili <b>${p.profili_max}</b></span>
           <span class="rp-riga">Qualità <b>${p.qualita_max}</b></span>
           ${p.id_piano === 2 ? '<span class="rp-top">Il più scelto</span>' : p.prezzo_mensile === 0 ? '<span class="rp-top verde">Senza carta</span>' : ''}
         </button>`).join('')}
@@ -139,9 +139,9 @@ pagine.registrati = (n) => {
     const pi = DB.piano.find(p => p.id_piano === reg.piano);
     corpo = `<form class="reg-form" data-form="reg-3" novalidate>
       <h1>${pi.prezzo_mensile ? 'Imposta il pagamento' : 'Ultimi dati'}</h1>
-      <div class="reg-riepilogo"><div><small>Piano scelto</small><b>${esc(pi.nome)}</b><span>${pi.prezzo_mensile ? euro(pi.prezzo_mensile) + ' al mese' : 'Gratis, con 1-2 spot prima di ogni film'}</span></div><a href="#/registrati/2">Cambia</a></div>
+      <div class="reg-riepilogo"><div><small>Piano scelto</small><b>${esc(pi.nome)}</b><span>${pi.prezzo_mensile ? euro(pi.prezzo_mensile) + ' al mese' : 'Gratis, 1 profilo'}</span></div><a href="#/registrati/2">Cambia</a></div>
       <div class="auth-err" role="alert" hidden></div>
-      ${pi.prezzo_mensile === 0 ? '<p class="simulato">🎉 <b>Piano gratuito:</b> nessun pagamento. Prima di ogni film vedrai 2 brevi spot pubblicitari d\'epoca.</p>' : `<div class="metodi" role="radiogroup" aria-label="Metodo di pagamento">
+      ${pi.prezzo_mensile === 0 ? '<p class="simulato">🎉 <b>Piano gratuito:</b> nessun pagamento. Hai 1 profilo: per averne di più puoi cambiare piano quando vuoi.</p>' : `<div class="metodi" role="radiogroup" aria-label="Metodo di pagamento">
         ${[['carta', '💳', 'Carta di credito o debito'], ['paypal', '🅿️', 'PayPal'], ['giftcard', '🎁', 'Codice regalo']].map(([v, ic, t]) =>
           `<label class="metodo"><input type="radio" name="metodo" value="${v}" ${reg.metodo === v ? 'checked' : ''}><span>${ic}</span><b>${t}</b></label>`).join('')}
       </div>
@@ -483,7 +483,8 @@ document.addEventListener('submit', async ev => {
     const idU = stato.sessione, nome = f.nome.value.trim(), pin = f.pin.value.trim();
     if (!nome) return mostraErrore(f, 'Inserisci un nome.');
     if (DB.profilo.some(p => p.id_utente === idU && p.nome_profilo.toLowerCase() === nome.toLowerCase())) return mostraErrore(f, 'Esiste già un profilo con questo nome.');
-    if (DB.profilo.filter(p => p.id_utente === idU).length >= 5) return mostraErrore(f, 'Hai già 5 profili, il massimo per un account.');
+    const maxP = pianoAttivo(idU)?.profili_max || 1;
+    if (DB.profilo.filter(p => p.id_utente === idU).length >= maxP) return mostraErrore(f, maxP === 5 ? 'Hai già 5 profili, il massimo per un account.' : `Il tuo piano permette ${maxP} ${maxP === 1 ? 'profilo' : 'profili'}. Per aggiungerne altri cambia piano nella pagina Account.`);
     if (pin && !/^\d{4}$/.test(pin)) return mostraErrore(f, 'Il PIN deve avere esattamente 4 cifre.');
     const r = { id_utente: idU, nome_profilo: nome, avatar: f.avatar.value, tipo: f.bambino.checked ? 'bambino' : 'standard', lingua: 'it', pin: pin || null };
     DB.profilo.push(r); stato.profili.push(r);

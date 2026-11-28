@@ -142,9 +142,10 @@ function foto(src, fb, alt = '', cls = '') {
 const haPoster = c => /img\/(locandine|poster)\//.test(c.copertina || '');
 // Vetrina: se manca la locandina, sopra l'immagine del film si scrive il titolo come su un manifesto
 const vetrina = c => c.copertina && !haPoster(c) ? `<span class="vetrina-tit" aria-hidden="true"><i></i><b>${esc(c.titolo)}</b><small>${[c.anno_uscita || '', c.regista ? esc(c.regista) : ''].filter(Boolean).join(' · ')}</small></span>` : '';
-const locandina = (c, cls = '') => c.copertina ? foto(c.copertina, c.youtube ? `https://i.ytimg.com/vi/${c.youtube}/mqdefault.jpg` : '', '', 'su-arte ' + cls) : '';
+const locandina = (c, cls = '') => c.copertina ? foto(c.copertina, c.youtube ? `https://i.ytimg.com/vi/${c.youtube}/mqdefault.jpg` : '', '', 'su-arte ' + (c.youtube ? 'yt-img ' : '') + cls) : '';
+const grandeYt = c => c.youtube ? foto(`https://i.ytimg.com/vi/${c.youtube}/maxresdefault.jpg`, c.copertina, '', 'su-arte no-lazy banner-nitido') : '';
 // Sfondo dei banner: locandina sfocata + (su computer) il video vero che parte in silenzio
-const sfondoBanner = (c) => `${arte(c, 'sfondo', 'b')}${locandina(c, c.youtube ? 'no-lazy banner-nitido' : 'no-lazy sfocata')}`;
+const sfondoBanner = (c) => `${arte(c, 'sfondo', 'b')}${c.youtube ? grandeYt(c) : locandina(c, 'no-lazy sfocata')}`;
 // Primo file video di un contenuto: il film, oppure il primo episodio della serie
 function videoDi(c, ep) {
   if (!c.id_archivio) return null;
@@ -198,6 +199,7 @@ function card(c, opz = {}) {
       ${c.copertina ? `<span class="card-tit-riserva" aria-hidden="true">${esc(c.titolo)}</span>` : ''}
       ${vetrina(c)}
       <span class="riflesso" aria-hidden="true"></span>
+      ${bollinoTop(c)}
       ${prossimamente(c) ? `<span class="badge-pross">${fmtGiorno(c.data_aggiunta)}</span>` : nuovo(c) ? '<span class="badge-nuovo">Nuovo</span>' : ''}
       ${opz.perc != null ? `<span class="barra"><i style="width:${opz.perc}%"></i></span>` : ''}
       <span class="eta eta-${c.classificazione_eta.replace('+', '')}">${c.classificazione_eta}</span>
@@ -300,6 +302,10 @@ function generiIndice(lista) {
   return out;
 }
 const topDieci = tipo => catalogo().filter(c => c.tipo === tipo).sort((a, b) => popolarita(b) - popolarita(a)).slice(0, 10);
+// posizione di un titolo nella Top 10 film (0 se non c'è): serve per il bollino rosso "TOP 10"
+let _top10 = null, _top10Chiave = '';
+const posTop10 = c => { const k = (profiloCorr()?.nome_profilo || '') + catalogo().length; if (!_top10 || _top10Chiave !== k) { _top10 = new Map(topDieci('film').map((x, i) => [x.id_contenuto, i + 1])); _top10Chiave = k; } return _top10.get(c.id_contenuto) || 0; };
+const bollinoTop = c => posTop10(c) ? '<span class="bollino-top" aria-label="Top 10"><small>TOP</small>10</span>' : '';
 // video di sfondo del banner: parte da un punto "interessante" (circa il 20% del film)
 const inizioAnteprima = c => c.tipo === 'film' ? Math.round(sotto(c).durata_min * 60 * 0.2) : 60;
 const videoSfondo = c => { const u = videoDi(c); return u ? `<video class="hero-video" muted playsinline preload="none" data-src="${u}#t=${inizioAnteprima(c)}" aria-hidden="true"></video>` : ''; };
@@ -311,8 +317,10 @@ function heroHtml(c) {
     <div class="hero-txt">
       <span class="kicker"><svg class="marchio" aria-hidden="true"><use href="#marchio"/></svg> ${TIPO[c.tipo].label.toUpperCase()}</span>
       <h1>${esc(c.titolo)}</h1>
+      ${posTop10(c) ? `<div class="hero-top10"><span class="bollino-top grande"><small>TOP</small>10</span><b>N. ${posTop10(c)} in Italia oggi</b></div>` : ''}
       <div class="hero-meta">${med ? `<span class="match">${Math.round(med.m * 20)}% di gradimento</span>` : ''}${c.anno_uscita ? `<span class="hero-anno">${c.anno_uscita}</span>` : ''}<span class="eta eta-${c.classificazione_eta.replace('+', '')}">${c.classificazione_eta}</span><span>${esc(infoBreve(c).split(' · ').slice(1).join(' · '))}</span></div>
       <p>${esc(c.trama)}</p>
+      ${c.attori ? `<p class="hero-cast"><span>Con:</span> ${esc(c.attori)}</p>` : ''}
       <div class="hero-gen">${esc(gen)}</div>
       <div class="hero-btn">
         <button class="btn bianco" data-azione="play" data-id="${c.id_contenuto}" ${c.tipo === 'serie' ? 'data-s="1" data-e="1"' : ''}>▶ ${T('riproduci')}</button>
@@ -513,6 +521,8 @@ pagine.c = (id) => {
       ${['regista', 'attore'].filter(r => cast.some(x => x.ruolo === r)).map(r => `<p><span class="muted">${ruoli[r]}:</span> ${perRuolo(r)}</p>`).join('')}
       <p><span class="muted">${T('generi_k')}:</span> ${gen.map(g => `<a href="#/genere/${g.id_genere}">${esc(nomeGenere(g))}</a>`).join(', ')}</p>
       ${c.regista && !cast.some(x => x.ruolo === 'regista') ? `<p><span class="muted">${T('regia')}:</span> ${esc(c.regista)}</p>` : ''}
+      ${c.attori ? `<p><span class="muted">Cast:</span> ${esc(c.attori)}</p>` : ''}
+      ${c.canale ? `<p><span class="muted">Canale:</span> ${esc(c.canale)}</p>` : ''}
       ${med ? `<p><span class="muted">Valutazione:</span> ${stelle(med.m)} <b>${med.m.toFixed(1)}</b> <small class="muted">(${med.n} voti)</small></p>` : ''}
     </div>
   </div>

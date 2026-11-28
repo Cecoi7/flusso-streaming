@@ -277,3 +277,52 @@ body.ospite:has(.reg) .top { background: linear-gradient(180deg, rgba(0,0,0,.85)
 .ant-img .foto:not(.sfocata) { object-fit: cover; }
 /* banner dei film di YouTube: immagine nitida (non sfocata) */
 .hero-bg .foto.banner-nitido { filter: none !important; transform: none; object-fit: cover; object-position: center 30%; }
+
+/* immagini YouTube in versione media (480×360): hanno due bande nere sopra e sotto, le togliamo ingrandendo un po' */
+.foto.yt-img:not(.banner-nitido), .muro-nastro img.yt-img { transform: scale(1.34); }
+.ant-img .foto.yt-img { transform: none; } /* nell'anteprima (16:9) le bande escono già dal riquadro */
+
+/* =====================================================================
+   RIFINITURE IN STILE NETFLIX
+   ===================================================================== */
+/* bollino rosso "TOP 10" nell'angolo delle card dei film più visti */
+.bollino-top { position: absolute; top: 0; right: 0; z-index: 3; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  width: 28px; height: 38px; background: var(--acc); color: #fff; font-weight: 900; font-size: 15px; line-height: .9; letter-spacing: -.02em;
+  border-bottom-left-radius: 3px; box-shadow: 0 2px 8px rgba(0,0,0,.45); }
+.bollino-top small { font-size: 7.5px; letter-spacing: .06em; margin-bottom: 2px; }
+.thumb:has(.bollino-top) .eta { display: none; }
+.bollino-top.grande { position: static; width: 32px; height: 44px; font-size: 18px; border-radius: 2px; flex: none; }
+.bollino-top.grande small { font-size: 9px; }
+.hero-top10 { display: flex; align-items: center; gap: 12px; margin: -4px 0 12px; }
+.hero-top10 b { font-size: clamp(17px, 1.8vw, 24px); font-weight: 700; text-shadow: 0 2px 8px rgba(0,0,0,.6); }
+.hero-cast { font-size: 14px !important; color: #cfcfcf !important; margin: 4px 0 0 !important; display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }
+.hero-cast span { color: #8c8c8c; }
+
+/* card più pulite: l'età si vede nell'anteprima e nella scheda */
+.thumb .eta { display: none; }
+.thumb { box-shadow: 0 0 0 1px rgba(255,255,255,.04); }
+.card:hover .thumb { box-shadow: 0 0 0 2px rgba(255,255,255,.9), 0 14px 30px rgba(0,0,0,.7); }
+
+/* titoli delle righe: "Esplora tutti ›" compare passando sopra la riga, come su Netflix */
+.riga-h { align-items: center; justify-content: flex-start; gap: 14px; }
+.riga-h h2 { font-size: clamp(18px, 1.55vw, 23px); font-weight: 800; letter-spacing: -.005em; }
+.riga-h .vedi { font-size: 13px; font-weight: 700; color: #54b9c5; opacity: 0; transform: translateX(-10px); transition: opacity .3s var(--ease), transform .4s var(--ease); white-space: nowrap; }
+.riga-h .vedi::after { content: " ›"; font-size: 16px; }
+.riga:hover .riga-h .vedi, .riga-h .vedi:focus-visible { opacity: 1; transform: none; }
+.riga-h .pagine-riga { margin-left: auto; }
+@media (hover: none) { .riga-h .vedi { opacity: 1; transform: none; } }
+
+/* banner: sfumatura più morbida verso le righe e titolo più deciso */
+.hero h1 { font-weight: 900; letter-spacing: -.02em; line-height: 1.02; max-width: 15ch; text-shadow: 0 4px 24px rgba(0,0,0,.55); }
+.hero p { max-width: 36em; }
+.hero-bg::after { background:
+    linear-gradient(77deg, rgba(0,0,0,.88) 0%, rgba(0,0,0,.55) 32%, rgba(0,0,0,0) 62%),
+    linear-gradient(180deg, rgba(20,20,20,0) 50%, rgba(20,20,20,.55) 75%, #141414 100%); }
+
+/* anteprima al passaggio del mouse: più grande, bordo sottile, titolo */
+#anteprima { border-radius: 8px; box-shadow: 0 24px 60px rgba(0,0,0,.85), 0 0 0 1px rgba(255,255,255,.08); }
+#anteprima .ant-info { padding: 14px 16px 16px; }
+
+/* scheda del film: riquadri dati più leggibili */
+.det-lato p { margin: 0 0 10px; line-height: 1.45; }
+.fonte { border-left: 3px solid var(--acc); padding: 6px 0 6px 12px; }

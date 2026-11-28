@@ -308,7 +308,13 @@ const posTop10 = c => { const k = (profiloCorr()?.nome_profilo || '') + catalogo
 const bollinoTop = c => posTop10(c) ? '<span class="bollino-top" aria-label="Top 10"><small>TOP</small>10</span>' : '';
 // video di sfondo del banner: parte da un punto "interessante" (circa il 20% del film)
 const inizioAnteprima = c => c.tipo === 'film' ? Math.round(sotto(c).durata_min * 60 * 0.2) : 60;
-const videoSfondo = c => { const u = videoDi(c); return u ? `<video class="hero-video" muted playsinline preload="none" data-src="${u}#t=${inizioAnteprima(c)}" aria-hidden="true"></video>` : ''; };
+const videoSfondo = c => {
+  // film di YouTube: segnaposto, il lettore ufficiale (muto) arriva dopo qualche secondo
+  if (c.youtube) return `<div class="hero-yt" data-yt="${esc(c.youtube)}" data-start="${Math.round((sotto(c)?.durata_min || 90) * 60 * 0.12)}" aria-hidden="true"></div>`;
+  const u = videoDi(c); return u ? `<video class="hero-video" muted playsinline preload="none" data-src="${u}#t=${inizioAnteprima(c)}" aria-hidden="true"></video>` : '';
+};
+// comandi al lettore YouTube (mute, unMute) senza librerie: postMessage dell'API ufficiale
+const ytComando = (f, func) => { try { f.contentWindow.postMessage(JSON.stringify({ event: 'command', func, args: [] }), '*'); } catch (e) { /* niente */ } };
 function heroHtml(c) {
   const med = media(c), gen = generiDi(c).map(g => g.nome).join(' · ');
   return `<div class="hero-bg" ${sfondo(c)}>${sfondoBanner(c)}${videoSfondo(c)}</div>
@@ -1027,6 +1033,8 @@ document.addEventListener('click', ev => {
   }
   if (a === 'pl-riprova') { const v = $('#pl-video'); const t = Math.floor(player.max || player.da); v.src = videoDi(player.c, player.ep) + (t ? '#t=' + t : ''); v.load(); v.play().catch(() => {}); return; }
   if (a === 'audio') { // attiva/disattiva l'audio del video di anteprima nel banner
+    const f = b.closest('.hero, .det-hero')?.querySelector('.hero-yt-frame');
+    if (f) { const muto = f.dataset.muto !== '1'; ytComando(f, muto ? 'mute' : 'unMute'); f.dataset.muto = muto ? '1' : '0'; b.textContent = muto ? '🔇' : '🔊'; b.setAttribute('aria-label', muto ? "Attiva l'audio dell'anteprima" : "Disattiva l'audio dell'anteprima"); return; }
     const v = b.closest('.hero, .det-hero')?.querySelector('.hero-video'); if (!v) return;
     v.muted = !v.muted; b.textContent = v.muted ? '🔇' : '🔊'; b.setAttribute('aria-label', v.muted ? "Attiva l'audio dell'anteprima" : "Disattiva l'audio dell'anteprima"); return;
   }
@@ -1080,7 +1088,7 @@ const _testoCerca = new Map();
 function testoRicerca(c) {
   let t = _testoCerca.get(c.id_contenuto);
   if (!t) {
-    t = norm([c.titolo, c.regista || '', c.anno_uscita, nomeLingua(c.lingua_originale), ...generiDi(c).map(g => g.nome + ' ' + nomeGenere(g)),
+    t = norm([c.titolo, c.regista || '', c.attori || '', c.canale || '', c.anno_uscita, nomeLingua(c.lingua_originale), ...generiDi(c).map(g => g.nome + ' ' + nomeGenere(g)),
       ...castDi(c).map(r => nomePersona(r.p) + ' ' + (r.personaggio || '')), ...(c.tipo === 'serie' ? episodiDi(c.id_contenuto).map(e => e.titolo) : []), c.trama].join(' | '));
     _testoCerca.set(c.id_contenuto, t);
   }
@@ -1227,7 +1235,7 @@ function avviaHero() {
   clearInterval(heroTimer);
   if (RIDOTTO) return;
   heroTimer = setInterval(() => {
-    if (!$('#hero') || document.hidden || player || $('#anteprima') || $('#hero .hero-video.on')) return; // non cambia mentre l'anteprima video è in onda
+    if (!$('#hero') || document.hidden || player || $('#anteprima') || $('#hero .hero-video.on') || $('#hero .hero-yt-frame')) return; // anche mentre l'anteprima YouTube si carica o è in onda // non cambia mentre l'anteprima video è in onda
     heroIdx = (heroIdx + 1) % heroLista().length; aggiornaHero();
   }, 8000);
 }
@@ -1459,6 +1467,23 @@ function avviaVideoSfondo() {
   const attesa = document.readyState === 'complete' ? 2500 : 0;
   if (!attesa) { window.addEventListener('load', avviaVideoSfondo, { once: true }); return; }
   videoTimer = setTimeout(() => {
+    const yt = [...document.querySelectorAll('.hero .hero-yt, .det-hero .hero-yt')].pop();
+    if (yt && yt.classList.contains('caricato')) return;
+    if (yt && !player && !document.hidden) {
+      yt.classList.add('caricato');
+      const f = document.createElement('iframe');
+      f.className = 'hero-video hero-yt-frame'; f.tabIndex = -1; f.title = 'Anteprima'; f.allow = 'autoplay; encrypted-media';
+      f.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(yt.dataset.yt)}?autoplay=1&mute=1&controls=0&modestbranding=1&rel=0&playsinline=1&iv_load_policy=3&disablekb=1&fs=0&enablejsapi=1&start=${yt.dataset.start}&origin=${encodeURIComponent(location.origin)}`;
+      f.addEventListener('load', () => setTimeout(() => {
+        if (!f.isConnected) return;
+        f.classList.add('on');
+        const b = f.closest('.hero, .det-hero')?.querySelector('.hero-audio'); if (b) { b.hidden = false; b.textContent = '🔇'; f.dataset.muto = '1'; }
+        // dopo 45 secondi l'anteprima sfuma e il banner può passare al titolo successivo
+        setTimeout(() => { f.classList.remove('on'); setTimeout(() => f.remove(), 900); if (b) b.hidden = true; }, 45000);
+      }, 1800), { once: true });
+      yt.appendChild(f);
+      return;
+    }
     const v = document.querySelector('.hero .hero-video:not([src]), .det-hero .hero-video:not([src])');
     if (!v || player || document.hidden) return;
     v.src = v.dataset.src; v.muted = true;
@@ -1473,7 +1498,8 @@ function avviaVideoSfondo() {
 }
 function fermaVideoSfondo() {
   clearTimeout(videoTimer);
-  document.querySelectorAll('.hero-video[src], #anteprima video').forEach(v => { v.pause(); v.removeAttribute('src'); v.load(); });
+  document.querySelectorAll('video.hero-video[src], #anteprima video').forEach(v => { v.pause(); v.removeAttribute('src'); v.load(); });
+  document.querySelectorAll('.hero-yt-frame').forEach(f => f.remove());
 }
 
 /* =========================== INTRO =========================== */

@@ -326,3 +326,9 @@ body.ospite:has(.reg) .top { background: linear-gradient(180deg, rgba(0,0,0,.85)
 /* scheda del film: riquadri dati più leggibili */
 .det-lato p { margin: 0 0 10px; line-height: 1.45; }
 .fonte { border-left: 3px solid var(--acc); padding: 6px 0 6px 12px; }
+
+/* anteprima muta del banner (film di YouTube): riempie il riquadro tagliando i bordi, come un video di sfondo */
+.hero-yt { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.hero-yt-frame { position: absolute; left: 50%; top: 50%; width: 177.78vh; height: 56.25vw; min-width: 100%; min-height: 100%; transform: translate(-50%, -50%) scale(1.12); border: 0; opacity: 0; transition: opacity 1.2s ease-out; }
+.hero-yt-frame.on { opacity: 1; }
+.hero:has(.hero-yt-frame.on) .hero-bg .foto { opacity: 0; transition: opacity 1.2s ease; }

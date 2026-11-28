@@ -1,6 +1,6 @@
 # Lanterna — il cinema che è di tutti
 
-**Lanterna** è un'app di streaming con **1.500 film completi in italiano, gratuiti e legali**, presi dai canali YouTube ufficiali di chi ne ha i diritti: Minerva Pictures (Film&Clips), Eagle Pictures (Film&More), Plaion Pictures (Moviedome IT), CG Entertainment, Videa e FilmIsNow. Si guardano dentro Lanterna con il lettore ufficiale di YouTube.
+**Lanterna** è un'app di streaming con **1.905 film completi in italiano, gratuiti e legali**, presi dai canali YouTube ufficiali di chi ne ha i diritti: Minerva Pictures (Film&Clips), Eagle Pictures (Film&More), Plaion Pictures (Moviedome IT), CG Entertainment, Videa e FilmIsNow. Si guardano dentro Lanterna con il lettore ufficiale di YouTube.
 
 👉 **Apri l'app:** **https://cecoi7.github.io/flusso-streaming/**
 

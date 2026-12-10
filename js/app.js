@@ -3,7 +3,7 @@
 // Le modifiche fatte dall'utente (riproduzioni, voti, playlist) sono salvate nel browser.
 
 /* =========================== STATO LOCALE =========================== */
-const KEY = 'flusso-stato-v3'; // v3: catalogo vero (film e serie dall'Internet Archive), senza musica
+const KEY = 'flusso-stato-v3'; // nome della chiave rimasto dalla prima versione (Flusso), così chi usava l'app non perde i dati
 const stato = (() => {
   let s = null;
   try { s = JSON.parse(localStorage.getItem(KEY)); } catch (e) { s = null; }
@@ -482,7 +482,7 @@ pagine.c = (id) => {
         const perc = v ? (v.completata ? 100 : Math.min(100, v.secondi_riprodotti / (e.durata_min * 60) * 100)) : 0;
         return `<li><button class="ep" data-azione="play" data-id="${c.id_contenuto}" data-s="${e.n_stagione}" data-e="${e.n_episodio}" ${v && !v.completata ? `data-da="${v.secondi_riprodotti}"` : ''}>
           <span class="ep-n">${e.n_episodio}</span>
-          <span class="ep-img" ${sfondo(c)}>${arte(c, 'sfondo', 'e' + e.id_episodio)}<img class="foto" data-fotogramma="${esc(e.file_video)}" data-n="2" alt="" loading="lazy" decoding="async" onload="this.classList.add('ok')" onerror="this.remove()"><span class="ep-play">▶</span>${perc ? `<span class="barra"><i style="width:${perc}%"></i></span>` : ''}</span>
+          <span class="ep-img" ${sfondo(c)}>${arte(c, 'sfondo', 'e' + e.id_episodio)}${e.id_video ? `<img class="foto ok yt-img" src="https://i.ytimg.com/vi/${esc(e.id_video)}/mqdefault.jpg" alt="" loading="lazy" decoding="async">` : `<img class="foto" data-fotogramma="${esc(e.file_video)}" data-n="2" alt="" loading="lazy" decoding="async" onload="this.classList.add('ok')" onerror="this.remove()">`}<span class="ep-play">▶</span>${perc ? `<span class="barra"><i style="width:${perc}%"></i></span>` : ''}</span>
           <span class="ep-t"><span class="ep-top"><b>${esc(e.titolo)}</b><small>${e.durata_min} min</small></span>
           <small>${esc(e.trama || `Episodio ${e.n_episodio} della stagione ${e.n_stagione} di ${c.titolo}.`)}${v ? (v.completata ? ' · ✓ Visto' : ' · In corso') : ''}</small></span>
         </button></li>`;
@@ -521,20 +521,21 @@ pagine.c = (id) => {
     <div>
       <p class="trama">${esc(c.trama || '')}</p>
       <div class="scheda">${scheda.map(([k, v]) => `<div><small>${k}</small><b>${esc(v)}</b></div>`).join('')}</div>
-      ${c.youtube ? `<p class="fonte">▶ Film completo gratuito dal canale YouTube ufficiale <b>${esc(c.canale || 'Minerva Pictures')}</b> (Minerva Pictures), si guarda qui su Lanterna.</p>`
+      ${c.youtube ? `<p class="fonte">▶ ${c.tipo === 'serie' ? 'Serie completa' : 'Film completo'} gratuito dal canale YouTube ufficiale <b>${esc(c.canale || 'Minerva Pictures')}</b>, si guarda qui su Lanterna.</p>`
         : `<p class="fonte">🎞️ Internet Archive · <a href="${paginaArchivio(c)}" target="_blank" rel="noopener">archive.org ↗</a> · ${c.anno_uscita >= 2005 ? 'Creative Commons' : 'pubblico dominio'}</p>`}
     </div>
     <div class="det-lato">
       ${['regista', 'attore'].filter(r => cast.some(x => x.ruolo === r)).map(r => `<p><span class="muted">${ruoli[r]}:</span> ${perRuolo(r)}</p>`).join('')}
       <p><span class="muted">${T('generi_k')}:</span> ${gen.map(g => `<a href="#/genere/${g.id_genere}">${esc(nomeGenere(g))}</a>`).join(', ')}</p>
-      ${c.regista && !cast.some(x => x.ruolo === 'regista') ? `<p><span class="muted">${T('regia')}:</span> ${esc(c.regista)}</p>` : ''}
-      ${c.attori ? `<p><span class="muted">Cast:</span> ${esc(c.attori)}</p>` : ''}
       ${c.canale ? `<p><span class="muted">Canale:</span> ${esc(c.canale)}</p>` : ''}
       ${med ? `<p><span class="muted">Valutazione:</span> ${stelle(med.m)} <b>${med.m.toFixed(1)}</b> <small class="muted">(${med.n} voti)</small></p>` : ''}
     </div>
   </div>
   ${episodi}
-  ${c.tipo === 'film' ? `<section class="blocco"><h2>${T('scene')}</h2>
+  ${c.tipo === 'film' && s.id_video ? `<section class="blocco"><h2>${T('scene')}</h2>
+    <div class="galleria scene-yt">${[1, 2, 3].map(i => { const t = Math.round(s.durata_min * 60 * i / 4); return `<button class="scena" data-azione="play" data-id="${c.id_contenuto}" data-da="${t}" aria-label="Guarda da ${fmtDurata(t)}">
+      <img class="foto ok" src="https://i.ytimg.com/vi/${esc(s.id_video)}/hq${i}.jpg" alt="" loading="lazy" decoding="async"><span class="scena-t">${fmtDurata(t)}</span></button>`; }).join('')}</div></section>` : ''}
+  ${c.tipo === 'film' && !s.id_video ? `<section class="blocco"><h2>${T('scene')}</h2>
     <div class="galleria" data-scene="${esc(s.file_video)}" data-id="${c.id_contenuto}">${[0, 1, 2, 3, 4, 5].map(i => `<button class="scena skel" data-azione="play" data-id="${c.id_contenuto}" data-da="${Math.round(s.durata_min * 60 * (i + 0.5) / 6)}" aria-label="Guarda da ${fmtDurata(s.durata_min * 60 * (i + 0.5) / 6)}">
       <span class="scena-t">${fmtDurata(s.durata_min * 60 * (i + 0.5) / 6)}</span></button>`).join('')}</div></section>` : ''}
   ${cast.length ? `<section class="blocco"><h2>${T('persone')}</h2>
@@ -808,7 +809,7 @@ function apriPlayer(id, s, e, da = 0) {
   if (prossimamente(c)) return toast(T('in_arrivo', fmtGiorno(c.data_aggiunta)));
   let ep = null;
   if (c.tipo === 'serie') ep = DB.episodio.find(x => x.id_serie === c.id_contenuto && x.n_stagione === +(s || 1) && x.n_episodio === +(e || 1));
-  if (c.youtube) return apriYoutube(c);
+  if (c.youtube) return apriYoutube(c, ep, da);
   const url = videoDi(c, ep);
   if (!url) return toast('Video non disponibile');
   document.querySelectorAll('.hero-video').forEach(v => v.pause()); // ferma le anteprime di sfondo
@@ -891,6 +892,7 @@ function scegliSub(l) {
 // dispositivo della riproduzione (attributo "dispositivo" di RIPRODUZIONE), ricavato dallo schermo in uso
 const dispositivo = () => /iPad|Tablet/i.test(navigator.userAgent) || (/Android/i.test(navigator.userAgent) && !/Mobi/i.test(navigator.userAgent)) ? 'tablet' : /Mobi|iPhone|Android/i.test(navigator.userAgent) ? 'smartphone' : 'pc';
 function salvaRiproduzione() {
+  if (player?.yt) return salvaRiproduzioneYt();
   const v = $('#pl-video'); if (!player || !v) return null;
   if (player.pub && !player.max) return null; // uscito durante la pubblicità: il film non è ancora iniziato
   const secondi = Math.round(Math.max(player.pub ? 0 : v.currentTime || 0, player.max));
@@ -910,29 +912,67 @@ function salvaRiproduzione() {
 }
 // Film dai canali ufficiali su YouTube: si guardano qui dentro, con il lettore ufficiale di YouTube
 // (youtube-nocookie.com: niente cookie di profilazione finché non si preme play)
-function apriYoutube(c) {
+function apriYoutube(c, ep = null, da = 0) {
   document.querySelectorAll('.hero-video').forEach(v => v.pause());
-  player = { c, ep: null, inizio: new Date(), da: 0, max: 0, yt: true };
+  // il video: quello dell'episodio (EPISODIO.id_video) oppure quello del film (FILM.id_video)
+  const vid = ep?.id_video || sotto(c)?.id_video || c.youtube;
+  const prossimo = ep && (DB.episodio.find(x => x.id_serie === ep.id_serie && x.n_stagione === ep.n_stagione && x.n_episodio === ep.n_episodio + 1)
+    || DB.episodio.find(x => x.id_serie === ep.id_serie && x.n_stagione === ep.n_stagione + 1 && x.n_episodio === 1));
+  player = { c, ep, prossimo, inizio: new Date(), da: +da || 0, max: 0, yt: true };
   const el = document.createElement('div');
   el.className = 'player vero yt'; el.id = 'player';
   el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Riproduzione di ' + c.titolo);
-  el.innerHTML = `<iframe class="yt-frame" src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(c.youtube)}?autoplay=1&rel=0&playsinline=1&modestbranding=1&hl=it"
+  el.innerHTML = `<iframe class="yt-frame" src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(vid)}?autoplay=1&rel=0&playsinline=1&modestbranding=1&hl=it&enablejsapi=1&origin=${encodeURIComponent(location.origin)}${+da ? '&start=' + Math.round(+da) : ''}"
       title="${esc(c.titolo)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
     <div class="pl-top">
       <button class="pl-indietro" data-azione="pl-chiudi" aria-label="${T('chiudi_player')}">‹</button>
-      <div class="pl-titolo"><b>${esc(c.titolo)}</b><small>${esc(infoBreve(c))} · dal canale ufficiale ${esc(c.canale || 'Minerva Pictures')}</small></div>
+      <div class="pl-titolo"><b>${esc(c.titolo)}</b><small>${ep ? `S${ep.n_stagione}:E${ep.n_episodio} «${esc(ep.titolo)}»` : esc(infoBreve(c))} · dal canale ufficiale ${esc(c.canale || 'Minerva Pictures')}</small></div>
+      ${prossimo ? `<button class="btn grigio piccolo-g pl-prossimo-yt" data-azione="pl-prossimo">${T('ep_successivo')} ›</button>` : ''}
     </div>`;
   document.body.appendChild(el); document.body.classList.add('no-scroll');
   el.querySelector('.pl-indietro').focus();
-  // nella cronologia del profilo (e in "Continua a guardare") resta che il film è stato aperto
+  // la RIPRODUZIONE nasce subito (così resta anche se si chiude la scheda) e poi si aggiorna con i secondi veri
   try {
     const pr = profiloCorr(), d = new Date(), pad = n => String(n).padStart(2, '0');
-    stato.riproduzione.push({ id_riproduzione: Math.max(0, ...tab('riproduzione').map(r => r.id_riproduzione)) + 1, id_utente: pr.id_utente, nome_profilo: pr.nome_profilo,
-      id_contenuto: c.id_contenuto, id_episodio: null, data_ora_inizio: `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`,
-      secondi_riprodotti: 1, completata: false, dispositivo: dispositivo() });
+    const rec = { id_riproduzione: Math.max(0, ...tab('riproduzione').map(r => r.id_riproduzione)) + 1, id_utente: pr.id_utente, nome_profilo: pr.nome_profilo,
+      id_contenuto: c.id_contenuto, id_episodio: ep ? ep.id_episodio : null, data_ora_inizio: `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`,
+      secondi_riprodotti: Math.max(1, +da || 0), completata: false, dispositivo: dispositivo() };
+    stato.riproduzione.push(rec); player.rec = rec;
     salva();
   } catch (e) { /* la cronologia non è indispensabile */ }
+  // il lettore di YouTube manda a Lanterna il punto in cui si trova il video (API ufficiale via postMessage)
+  const f = el.querySelector('.yt-frame');
+  const ascolta = () => { try { f.contentWindow.postMessage(JSON.stringify({ event: 'listening', id: 'lanterna', channel: 'widget' }), '*'); } catch (e) { /* niente */ } };
+  f.addEventListener('load', () => { ascolta(); setTimeout(ascolta, 1500); });
+  // ogni 10 secondi il punto raggiunto viene salvato: si ricorda anche se si chiude la scheda del browser
+  player.timer = setInterval(() => aggiornaRecYt(), 10000);
 }
+// aggiorna la riga di RIPRODUZIONE del lettore YouTube con i secondi raggiunti
+function aggiornaRecYt() {
+  if (!player?.yt || !player.rec) return null;
+  const durata = player.durata || durataSec(player.c, player.ep);
+  const secondi = Math.round(Math.max(player.max, player.rec.secondi_riprodotti));
+  player.rec.secondi_riprodotti = secondi;
+  player.rec.completata = !!player.finito || (durata > 0 && secondi >= durata * 0.95);
+  salva();
+  return secondi;
+}
+function salvaRiproduzioneYt() {
+  clearInterval(player.timer);
+  const secondi = aggiornaRecYt();
+  return secondi && secondi - player.da >= 3 && !player.rec.completata ? { id: player.rec.id_riproduzione, secondi } : null;
+}
+window.addEventListener('message', e => {
+  if (!player?.yt || !['https://www.youtube-nocookie.com', 'https://www.youtube.com'].includes(e.origin)) return;
+  let d; try { d = typeof e.data === 'string' ? JSON.parse(e.data) : e.data; } catch (err) { return; }
+  const info = d && d.event === 'infoDelivery' && d.info; if (!info) return;
+  if (typeof info.currentTime === 'number' && info.currentTime > player.max) player.max = info.currentTime;
+  if (typeof info.duration === 'number' && info.duration > 0) player.durata = info.duration;
+  if (info.playerState === 0) { // finito: si segna come visto e, nelle serie, parte l'episodio dopo
+    player.finito = true; aggiornaRecYt();
+    if (player.prossimo) avantiEpisodio();
+  }
+});
 function chiudiPlayer(poi) {
   if (!player) return;
   const v = $('#pl-video');
@@ -1562,6 +1602,7 @@ function render() {
   const stessa = chiave === ultimaChiave;
   preparaCaroselli(); preparaRivela(stessa); ultimaChiave = chiave;
   if (typeof dopoRender === 'function') dopoRender(stessa, pag);
+  if (typeof dopoDati === 'function') dopoDati(pag);
   attivaAltri();
   if (typeof aggiornaAmbiente === 'function') aggiornaAmbiente();
   caricaFotogrammi();

@@ -1914,8 +1914,8 @@ DB.genere.push(
 [6904, "4FqLye02KZ8", "Succhiami", 0, "Una commedia esilarante e demenziale che prende di mira la celebre saga di Twilight. Bella, Edward e Jacob tornano in una versione completamente folle e irresistibile, dove vampiri e licantropi affrontano l’amore eterno… a colpi di risate.", "12+", "2025-10-31", 82, [2, 13], "Cinema FilmIsNow", "Craig Moss Con: Heather Ann Davis, Eric Callero, Frank Pache", 0, ""],
 [6905, "KeJiPD6Mw5c", "Jackie Chan & Michelle Yeoh", 0, "L'ispettore Kevin Chan Ka-Kui, noto per i suoi metodi poco ortodossi ma incredibilmente efficaci, viene reclutato per una missione di massima sicurezza: è costretto a infiltrarsi in una pericolosissima organizzazione criminale internazionale, la cui spietata leader governa un vasto impero del narcotraffico.", "14+", "2025-10-17", 85, [8, 4], "Film&Clips Azione", "Stanley Tong", 0, "Jackie Chan, Michelle Yeoh, Maggie Cheung"]
 ].forEach(([id, yt, titolo, anno, trama, eta, data, durata, generi, canale, regista, pop, attori]) => {
-  DB.contenuto.push({ id_contenuto: id, tipo: 'film', titolo, anno_uscita: anno, trama, classificazione_eta: eta, lingua_originale: 'it', audio: 'it', data_aggiunta: data,
+  DB.contenuto.push({ id_contenuto: id, tipo: 'film', titolo, anno_uscita: anno || null, trama, classificazione_eta: eta, lingua_originale: 'it', audio: 'it', data_aggiunta: data,
     youtube: yt, canale, copertina: `https://i.ytimg.com/vi/${yt}/hqdefault.jpg`, sottotitoli: [], popolarita: pop, regista, attori });
-  DB.film.push({ id_contenuto: id, durata_min: durata, paese_produzione: null, file_video: null });
+  DB.film.push({ id_contenuto: id, durata_min: durata, paese_produzione: null, id_video: yt });
   generi.forEach(g => DB.classificato.push({ id_contenuto: id, id_genere: g }));
 });

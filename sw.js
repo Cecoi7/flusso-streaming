@@ -1,7 +1,7 @@
 // Service worker: salva l'app in cache così funziona anche offline.
-const CACHE = 'lanterna-v12';
+const CACHE = 'lanterna-v14';
 const FILES = [
-  './', './index.html', './css/style.css', './css/lanterna.css',  './js/data.js', './js/youtube.js', './js/pubblicita.js', './js/lingue.js', './js/arte.js', './js/app.js', './js/accesso.js', './js/miei.js', './js/effetti.js', './js/guide.js',
+  './', './index.html', './css/style.css', './css/lanterna.css',  './js/data.js', './js/youtube.js', './js/serie.js', './js/collega.js', './js/sql.js', './js/pubblicita.js', './js/lingue.js', './js/arte.js', './js/app.js', './js/dati.js', './js/accesso.js', './js/miei.js', './js/effetti.js', './js/guide.js', './presentazione.html',
   './manifest.webmanifest', './icons/icon.svg', './icons/icon-192.png', './icons/icon-512.png',
 ];
 
@@ -15,7 +15,7 @@ self.addEventListener('activate', e => {
 });
 
 // Rete prima (così vedi sempre l'ultima versione), cache se sei offline.
-// Solo per i file dell'app: video (Internet Archive), locandine (Wikimedia) e richieste "Range"
+// Solo per i file dell'app: video e immagini di YouTube e richieste "Range"
 // vanno direttamente in rete, altrimenti lo streaming non funzionerebbe.
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET') return;

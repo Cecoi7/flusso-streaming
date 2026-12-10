@@ -5,7 +5,9 @@
    Con "riduci movimento" le guide diventano una sequenza di immagini statiche con didascalia. */
 
 /* ---------- pezzi di interfaccia in miniatura ---------- */
-const gC = id => cont(id) || DB.contenuto[0];
+// i titoli delle guide: i più visti del catalogo (il numero sceglie quale, così ogni scena mostra un film diverso)
+let _gTop = null;
+const gC = id => { if (!_gTop) _gTop = catalogo().filter(c => c.tipo === 'film').sort((a, b) => popolarita(b) - popolarita(a)).slice(0, 20); return _gTop[(id - 1) % _gTop.length] || DB.contenuto[0]; };
 const gArte = (c, forma, extra = '') => `<span class="gd-img" ${sfondo(c)}>${arte(c, forma, extra)}${forma === 'sfondo' ? locandina(c, 'no-lazy sfocata') : locandina(c, 'no-lazy')}</span>`;
 const gTop = (attivo = 'home') => `<div class="gd-top"><b class="gd-logo">lanterna</b>
   <span class="gd-nav">${[['home', 'Home'], ['cerca', 'Cerca'], ['playlist', 'Playlist'], ['bambini', 'Bambini']].map(([k, t]) => `<i data-n="${k}" class="${attivo === k ? 'on' : ''}">${t}</i>`).join('')}</span>
@@ -48,7 +50,7 @@ const GUIDE = [
   },
   {
     id: 'riproduci', icona: '▶', titolo: 'Guardare un titolo', pagine: ['home', 'genere', 'p'],
-    scena: () => `${gHome()}<div class="gd-player"><span class="gd-x">✕</span><strong>${esc(gC(13).titolo)}</strong><span class="gd-prog"><i></i></span><small>▶ 0:12 / 9:56 · video vero dall'Internet Archive</small></div>`,
+    scena: () => `${gHome()}<div class="gd-player"><span class="gd-x">✕</span><strong>${esc(gC(13).titolo)}</strong><span class="gd-prog"><i></i></span><small>▶ 0:12 / 9:56 · lettore ufficiale di YouTube</small></div>`,
     passi: [
       { testo: '1. Passa il mouse su un titolo', bersaglio: '.gd-card[data-i="1"]', clic: false, azione: P => { P.querySelector('.gd-card[data-i="1"]').classList.add('aperta'); P.querySelector('.gd-ant').classList.add('on'); } },
       { testo: '2. Premi ▶ per riprodurlo', bersaglio: '.gd-ant .gd-play', azione: P => P.querySelector('.gd-player').classList.add('on'), attesa: 1800 },

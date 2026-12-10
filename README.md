@@ -1,41 +1,51 @@
-# Lanterna — il cinema che è di tutti
+# Lanterna — progetto di database (classe 5G Informatica)
 
-**Lanterna** è un'app di streaming con **1.905 film completi in italiano, gratuiti e legali**, presi dai canali YouTube ufficiali di chi ne ha i diritti: Minerva Pictures (Film&Clips), Eagle Pictures (Film&More), Plaion Pictures (Moviedome IT), CG Entertainment, Videa e FilmIsNow. Si guardano dentro Lanterna con il lettore ufficiale di YouTube.
+**Lanterna** è una piattaforma di streaming in stile Netflix con **1.905 film e 4 serie TV (103 episodi) completi in italiano**, gratis e legali: arrivano dai canali YouTube ufficiali di chi ne ha i diritti (Minerva Pictures, Eagle Pictures, Plaion Pictures, CG Entertainment, Videa, FilmIsNow, Yamato Video) e si guardano dentro l'app con il lettore ufficiale di YouTube.
 
-👉 **Apri l'app:** **https://cecoi7.github.io/flusso-streaming/**
+Il progetto è nato come **Flusso** (tema B: piattaforma di streaming) ed è stato rinominato Lanterna quando il catalogo è passato ai film in italiano.
 
-> La parte "da scuola" del progetto (diagramma E/R, schema SQL, documenti, SQL Lab) è nel repository separato
-> **[Cecoi7/flusso-database](https://github.com/Cecoi7/flusso-database)** · online: https://cecoi7.github.io/flusso-database/
+👉 **App online:** https://cecoi7.github.io/flusso-streaming/
+👉 **Account di prova:** `marco.rossi@example.com` · password `lanterna` · PIN del profilo Marco `1234`
 
-## Come si usa
-- All'apertura Lanterna chiede di **accedere**. Account di prova: `marco.rossi@example.com` · password `lanterna` (il profilo di Marco ha il PIN `1234`). Oppure **Registrati** in 4 passi.
-- **Chi vuole guardare Lanterna?** Scegli il profilo. In *Gestisci profili* cambi l'**immagine** (16 avatar o una tua foto), aggiungi profili (anche Bambini, con PIN) o li elimini. L'immagine si cambia anche dal menu del profilo in alto a destra.
-- **🔍 Ricerca** nella barra in alto: i risultati si aggiornano mentre scrivi (titoli, registi, generi, lingue).
-
-## Le funzioni
-| | |
+## Cosa c'è in questo repository
+| Dove | Cosa |
 |---|---|
-| 🏠 **Home** | Banner con anteprima video, *Continua a guardare*, **Top 10 film**, *Nuovi arrivi*, **Per decennio**, **Prossimamente**, una riga per ogni genere, *Top 10 serie*, *Dal mondo* |
-| 🎬 **Film / 📺 Serie TV** | Tutto il catalogo con filtri per **lingua**, **genere** e ordine (più visti, più recenti, A-Z) |
-| 🔥 **Nuovi e popolari** | Prossimamente (con 🔔 *Ricordamelo* e giorni mancanti), Top 10 film, Top 10 serie, Nuovi arrivi |
-| 🧸 **Bambini** | Solo titoli per tutti e 7+, senza horror, thriller o guerra; i profili Bambini vedono solo questi |
-| ➕ **La mia lista** | Le tue liste di titoli, riordinabili |
-| 🎞️ **I miei film** | La tua raccolta personale: file video dal tuo dispositivo o link diretti a file .mp4/.webm, solo nel tuo browser |
-| 🔎 **Dove guardarlo** | Se un film non è su Lanterna, la ricerca ti porta a JustWatch per vedere dove si guarda legalmente |
-| ▶ **Player** | Video vero, riprende da dove eri rimasto, episodio successivo, **💬 Audio e sottotitoli** (sottotitoli veri dall'Internet Archive, in varie lingue) |
-| 🌐 **Lingua** | Ogni profilo sceglie la lingua di Lanterna (Italiano, English, Français, Español, Deutsch): menu, pulsanti, righe, generi e player cambiano davvero |
-| 💳 **Piani** | **Gratis** (1 profilo), **Base** (2), **Standard** (4), **Premium** (5). Il pagamento è simulato; la pubblicità dentro i film è quella di YouTube e non dipende dal piano |
+| `index.html`, `css/`, `js/` | L'app PWA (HTML, CSS e JavaScript puro, senza librerie) |
+| `docs/01-descrizione-tema.md` | Descrizione del tema ed elenco delle entità |
+| `docs/02-entita-attributi.md` | **Entità e attributi** (tipo, chiave, obbligatorio/opzionale), relazioni e cardinalità, vincoli |
+| `docs/er-diagram.svg` / `.png` | **Diagramma E/R** a orbite (13 entità) |
+| `docs/lanterna.ers`, `docs/lanterna-orbite.erschema` | Lo stesso schema per l'editor buildER |
+| `docs/schema.sql` | Schema logico MySQL: 17 tabelle con chiavi primarie, esterne e vincoli |
+| `docs/Lanterna-progetto.pdf` | **Documento PDF** del progetto (E/R, entità, relazioni, schermate) |
+| `presentazione.html` | Presentazione per la classe (si apre nel browser, frecce per scorrere) |
+| `docs/copione-video.md`, `docs/log-settimanali.md` | Copione del video tutorial e log del venerdì |
 
-## Da dove vengono i film
-- **Video:** solo canali YouTube ufficiali delle case di distribuzione, che permettono di incorporare i loro film in altri siti. Lanterna usa il lettore ufficiale di YouTube (youtube-nocookie.com).
-- **Lingua:** solo film con l'audio in italiano (anche film stranieri doppiati).
-- **Niente siti pirata** e niente film di RaiPlay: RaiPlay non permette di mostrare i suoi film fuori dal proprio sito.
-- Il catalogo (`js/youtube.js`) è generato automaticamente dall'elenco dei video dei canali: titolo, durata, visualizzazioni, descrizione.
+## Il modello
+- **13 entità:** UTENTE, PROFILO (*debole*), PIANO, ABBONAMENTO, PAGAMENTO, CONTENUTO → FILM | SERIE (*generalizzazione totale ed esclusiva*), EPISODIO, GENERE, PERSONA, PLAYLIST, RIPRODUZIONE.
+- **4 relazioni N:M:** CLASSIFICATO (contenuto–genere), PARTECIPA (persona–contenuto, con ruolo), CONTIENE (playlist–contenuto, con posizione), VALUTA (profilo–contenuto, con voto).
+- Nello schema logico diventano **17 tabelle** (`docs/schema.sql`).
+
+## L'app mostra i dati secondo le entità
+| Pagina | Entità e relazioni che usa |
+|---|---|
+| Accesso, registrazione, **Account** | UTENTE, ABBONAMENTO, PIANO, PAGAMENTO |
+| **Chi vuole guardare?** | PROFILO (entità debole); quanti profili si possono creare dipende da PIANO.profili_max |
+| **Home**, **Film**, **Serie TV**, **Nuovi e popolari** | CONTENUTO, FILM, SERIE, GENERE (CLASSIFICATO), VALUTA per la Top 10 |
+| **Dettaglio** di un titolo | CONTENUTO + sottoclasse, EPISODIO (COMPOSTA_DA), PERSONA (PARTECIPA), VALUTA |
+| **Pagina di un attore** | PERSONA e tutti i suoi titoli (PARTECIPA) |
+| **Lettore** | RIPRODUZIONE: salva i secondi guardati; "Continua a guardare" riparte da lì |
+| **La mia lista** | PLAYLIST, CONTIENE |
+| **Cerca** | ricerca per titolo, persona, genere, canale, episodio |
+| **Database**, **SQL Lab**, **Statistiche**, **Schema E/R** | le 17 tabelle con i dati veri; un motore SQL scritto da zero (`js/sql.js`) con 15 query d'esempio; grafici calcolati con le query |
+
+Le pagine del database si aprono dal menu del profilo (**Database e SQL**) o dal fondo della pagina.
+
+## Da dove vengono i dati
+- **Film** (`js/youtube.js`) e **serie** (`js/serie.js`): generati dall'elenco dei video dei canali ufficiali. Solo video con audio in italiano e che il canale permette di mostrare in altri siti.
+- **Persone** (`js/collega.js`): ricavate dai nomi di registi e attori scritti dai canali; ogni nome diventa una riga di PERSONA e ogni coppia persona–titolo una riga di PARTECIPA.
+- **Utenti, profili, abbonamenti, pagamenti, voti e playlist d'esempio** (`js/data.js`): inventati.
+- Quello che fa chi usa l'app (account nuovi, profili, voti, liste, riproduzioni) viene salvato nel **browser** (localStorage): resta dopo la chiusura, ma solo su quel dispositivo, perché l'app non ha un server.
+- Niente siti pirata: la pubblicità che a volte parte dentro un film è quella di YouTube, che ripaga i canali.
 
 ## Tecnica
-PWA in HTML, CSS e JavaScript puro (nessuna libreria): si installa come un'app e funziona anche offline (i video richiedono internet). Account, profili, liste, voti e cronologia sono salvati nel browser.
-
-Progetto scolastico · classe 5G Informatica.
-
-## Stile
-Nero e rosso come le grandi app di streaming. Nome **Lanterna**, dalla lanterna magica, l'antenata del proiettore. Animazioni proprie: intro con la lampada che si accende, alone di luce che segue il mouse nelle pagine di accesso, bordo di luce che gira intorno al piano scelto, riflesso sulla card dell'abbonamento.
+PWA installabile su telefono e computer (manifest + service worker), funziona anche offline tranne i video. Nessuna libreria esterna.

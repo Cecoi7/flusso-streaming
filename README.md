@@ -17,8 +17,10 @@ Il progetto è nato come **Flusso** (tema B: piattaforma di streaming) ed è sta
 | `docs/lanterna.ers`, `docs/lanterna-orbite.erschema` | Lo stesso schema per l'editor buildER |
 | `docs/schema.sql` | Schema logico MySQL: 17 tabelle con chiavi primarie, esterne e vincoli |
 | `docs/Lanterna-progetto.pdf` | **Documento PDF** del progetto (E/R, entità, relazioni, schermate) |
+| `docs/Lanterna-video-tutorial.mp4` | **Video tutorial** (3 min 55 s): cosa fa l'app, come si usa, com'è fatto il diagramma E/R |
 | `presentazione.html` | Presentazione per la classe (si apre nel browser, frecce per scorrere) |
 | `docs/copione-video.md`, `docs/log-settimanali.md` | Copione del video tutorial e log del venerdì |
+| `docs/domande-presentazione.md` | Ripasso: domande possibili sul modello e sull'app, con le risposte |
 
 ## Il modello
 - **13 entità:** UTENTE, PROFILO (*debole*), PIANO, ABBONAMENTO, PAGAMENTO, CONTENUTO → FILM | SERIE (*generalizzazione totale ed esclusiva*), EPISODIO, GENERE, PERSONA, PLAYLIST, RIPRODUZIONE.

@@ -34,6 +34,7 @@ Il progetto è nato come **Flusso** (tema B: piattaforma di streaming) ed è sta
 | **Dettaglio** di un titolo | CONTENUTO + sottoclasse, EPISODIO (COMPOSTA_DA), PERSONA (PARTECIPA), VALUTA |
 | **Pagina di un attore** | PERSONA e tutti i suoi titoli (PARTECIPA) |
 | **Lettore** | RIPRODUZIONE: salva i secondi guardati; "Continua a guardare" riparte da lì |
+| **Esclusivi** | CONTENUTO.esclusivo: 20 classici dell'Internet Archive solo per Standard e Premium, senza pubblicità |
 | **La mia lista** | PLAYLIST, CONTIENE |
 | **Cerca** | ricerca per titolo, persona, genere, canale, episodio |
 | **Database**, **SQL Lab**, **Statistiche**, **Schema E/R** | le 17 tabelle con i dati veri; un motore SQL scritto da zero (`js/sql.js`) con 15 query d'esempio; grafici calcolati con le query |
@@ -41,6 +42,7 @@ Il progetto è nato come **Flusso** (tema B: piattaforma di streaming) ed è sta
 Le pagine del database si aprono dal menu del profilo (**Database e SQL**) o dal fondo della pagina.
 
 ## Da dove vengono i dati
+- **Esclusivi** (`js/esclusivi.js`): 17 film e 3 serie di pubblico dominio della prima versione (Flusso), in streaming dall'Internet Archive con il lettore di Lanterna, senza pubblicità; solo per i piani Standard e Premium.
 - **Film** (`js/youtube.js`) e **serie** (`js/serie.js`): generati dall'elenco dei video dei canali ufficiali. Solo video con audio in italiano e che il canale permette di mostrare in altri siti.
 - **Persone** (`js/collega.js`): ricavate dai nomi di registi e attori scritti dai canali; ogni nome diventa una riga di PERSONA e ogni coppia persona–titolo una riga di PARTECIPA.
 - **Utenti, profili, abbonamenti, pagamenti, voti e playlist d'esempio** (`js/data.js`): inventati.

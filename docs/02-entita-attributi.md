@@ -82,15 +82,16 @@ esattamente un FILM o una SERIE.
 | classificazione_eta | ENUM('T','7+','12+','14+','18+') | | Obbl. | |
 | lingua_originale | CHAR(2) | | Obbl. | |
 | data_aggiunta | DATE | | Obbl. | quando è entrato nel catalogo |
-| canale | VARCHAR(60) | | Obbl. | canale YouTube ufficiale che pubblica il titolo (es. Film&Clips in Italiano) |
-| copertina | VARCHAR(255) | | Opz. | indirizzo dell'immagine del titolo (anteprima di YouTube) |
+| canale | VARCHAR(60) | | Obbl. | da dove arriva il video: il canale YouTube ufficiale (es. Film&Clips in Italiano) o "Internet Archive" per gli esclusivi |
+| copertina | VARCHAR(255) | | Opz. | indirizzo dell'immagine del titolo (anteprima di YouTube o locandina) |
+| esclusivo | BOOLEAN | | Obbl. | TRUE = si guarda solo con i piani Standard e Premium, senza pubblicità (i classici dell'Internet Archive) |
 
 ### 7. FILM (sottotipo di CONTENUTO)
 | Attributo | Tipo | Chiave | Obbl./Opz. | Note |
 |---|---|---|---|---|
 | durata_min | SMALLINT | | Obbl. | |
 | paese_produzione | CHAR(2) | | Opz. | |
-| id_video | CHAR(11) | UNIQUE | Obbl. | codice del video su YouTube: l'indirizzo è youtube.com/watch?v={id_video} |
+| id_video | VARCHAR(200) | UNIQUE | Obbl. | codice del video su YouTube (youtube.com/watch?v={id_video}); per gli esclusivi il percorso del file su archive.org |
 
 ### 8. SERIE (sottotipo di CONTENUTO)
 | Attributo | Tipo | Chiave | Obbl./Opz. | Note |
@@ -114,7 +115,7 @@ unica **all'interno della stessa serie**.
 | titolo | VARCHAR(120) | | Obbl. | |
 | durata_min | SMALLINT | | Obbl. | |
 | trama | TEXT | | Opz. | |
-| id_video | CHAR(11) | UNIQUE | Obbl. | codice del video dell'episodio su YouTube |
+| id_video | VARCHAR(200) | UNIQUE | Obbl. | codice del video dell'episodio su YouTube (o percorso su archive.org) |
 
 ## 10. GENERE
 | Attributo | Tipo | Chiave | Obbl./Opz. | Note |
@@ -194,3 +195,4 @@ PARTECIPA, CONTIENE, VALUTA e RIPRODUCE restano collegate a un'unica tabella CON
 5. VALUTA.voto è compreso tra 1 e 5.
 6. Un utente ha al massimo tanti profili quanti ne permette il piano del suo abbonamento attivo (PIANO.profili_max).
 7. Le riproduzioni contemporanee di un utente non superano PIANO.schermi_max.
+8. Un contenuto con esclusivo = TRUE si può riprodurre solo se l'abbonamento attivo è di un piano Standard o Premium.

@@ -233,6 +233,9 @@
 <text class="at" x="2263" y="1515">canale</text>
 <circle class="ao" cx="2250" cy="1544" r="7"/>
 <text class="at" x="2263" y="1549">copertina<tspan class="opt"> (0,1)</tspan></text>
+<line class="al" x1="2140" y1="1588" x2="2250" y2="1578"/>
+<circle class="ao" cx="2250" cy="1578" r="7"/>
+<text class="at" x="2263" y="1583">esclusivo</text>
 <circle class="ai" cx="1167" cy="707" r="7"/>
 <text class="at" x="1180" y="712" style="font-weight:700;text-decoration:underline">id_utente</text>
 <circle class="ao" cx="1167" cy="741" r="7"/>

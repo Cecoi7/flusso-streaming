@@ -11,7 +11,7 @@ const COLONNE = {
   piano: ['id_piano', 'nome', 'prezzo_mensile', 'qualita_max', 'schermi_max', 'profili_max', 'download'],
   abbonamento: ['id_abbonamento', 'id_utente', 'id_piano', 'data_inizio', 'data_fine', 'stato', 'rinnovo_auto'],
   pagamento: ['id_pagamento', 'id_abbonamento', 'data_ora', 'importo', 'metodo', 'esito', 'codice_transazione'],
-  contenuto: ['id_contenuto', 'tipo', 'titolo', 'anno_uscita', 'trama', 'classificazione_eta', 'lingua_originale', 'data_aggiunta', 'canale', 'copertina'],
+  contenuto: ['id_contenuto', 'tipo', 'titolo', 'anno_uscita', 'trama', 'classificazione_eta', 'lingua_originale', 'data_aggiunta', 'canale', 'copertina', 'esclusivo'],
   film: ['id_contenuto', 'durata_min', 'paese_produzione', 'id_video'],
   serie: ['id_contenuto', 'stato'],
   episodio: ['id_episodio', 'id_serie', 'n_stagione', 'n_episodio', 'titolo', 'durata_min', 'trama', 'id_video'],
@@ -98,6 +98,12 @@ JOIN genere g ON g.id_genere = cl.id_genere
 GROUP BY g.nome
 HAVING COUNT(*) >= 10
 ORDER BY titoli DESC;`, d: 'GROUP BY crea un gruppo per genere, COUNT(*) conta le righe di ogni gruppo e HAVING filtra i gruppi (WHERE invece filtra le singole righe).' },
+  { t: 'Gli esclusivi senza pubblicità', c: 'WHERE su BOOLEAN · LEFT JOIN', s: `-- i classici dell'Internet Archive: solo per i piani Standard e Premium
+SELECT c.titolo, c.anno_uscita, c.tipo, f.durata_min
+FROM contenuto c
+LEFT JOIN film f ON f.id_contenuto = c.id_contenuto
+WHERE c.esclusivo = TRUE
+ORDER BY c.anno_uscita;`, d: 'L\'attributo <i>esclusivo</i> di CONTENUTO dice quali titoli si guardano solo con i piani Standard e Premium. Sono film e serie di pubblico dominio dell\'Internet Archive, che Lanterna riproduce con il suo lettore: senza pubblicità.' },
   { t: 'Titoli per canale YouTube', c: 'GROUP BY · SUM · CASE', s: `SELECT canale,
        COUNT(*) AS titoli,
        SUM(CASE WHEN tipo = 'serie' THEN 1 ELSE 0 END) AS serie

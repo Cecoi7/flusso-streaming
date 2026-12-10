@@ -28,6 +28,7 @@
     });
   };
   for (const c of DB.contenuto) {
+    if (c.esclusivo === undefined) c.esclusivo = false;
     aggiungi(c, c.regista, 'regista', 2);
     aggiungi(c, c.attori, 'attore', 6);
   }

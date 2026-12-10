@@ -619,6 +619,18 @@
     "cardinality": "(0,1)"
    },
    {
+    "id": "CONTENUTO__esclusivo",
+    "type": "attribute",
+    "label": "esclusivo",
+    "x": 2240,
+    "y": 1564,
+    "width": 150,
+    "height": 28,
+    "isIdentifier": false,
+    "isCompositeInternal": false,
+    "isMultivalued": false
+   },
+   {
     "id": "UTENTE__id_utente",
     "type": "attribute",
     "label": "id_utente",
@@ -1504,6 +1516,14 @@
     "id": "attribute-CONTENUTO__copertina-CONTENUTO-1",
     "type": "attribute",
     "sourceId": "CONTENUTO__copertina",
+    "targetId": "CONTENUTO",
+    "label": "",
+    "lineStyle": "solid"
+   },
+   {
+    "id": "attribute-CONTENUTO__esclusivo-CONTENUTO-1",
+    "type": "attribute",
+    "sourceId": "CONTENUTO__esclusivo",
     "targetId": "CONTENUTO",
     "label": "",
     "lineStyle": "solid"

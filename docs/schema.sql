@@ -70,14 +70,15 @@ CREATE TABLE contenuto (
   lingua_originale    CHAR(2)      NOT NULL,
   data_aggiunta       DATE         NOT NULL,
   canale              VARCHAR(60)  NOT NULL, -- canale YouTube ufficiale che pubblica il titolo
-  copertina           VARCHAR(255) NULL      -- URL dell'immagine (anteprima di YouTube)
+  copertina           VARCHAR(255) NULL,     -- URL dell'immagine (anteprima di YouTube o locandina)
+  esclusivo           BOOLEAN      NOT NULL DEFAULT FALSE -- TRUE: solo piani Standard e Premium, senza pubblicità
 );
 
 CREATE TABLE film (
   id_contenuto     INT PRIMARY KEY,
   durata_min       SMALLINT NOT NULL,
   paese_produzione CHAR(2)  NULL,
-  id_video         CHAR(11)     NOT NULL UNIQUE, -- codice del video su YouTube (youtube.com/watch?v=...)
+  id_video         VARCHAR(200) NOT NULL UNIQUE, -- codice YouTube (youtube.com/watch?v=...) o percorso su archive.org
   FOREIGN KEY (id_contenuto) REFERENCES contenuto(id_contenuto) ON DELETE CASCADE
 );
 
@@ -97,7 +98,7 @@ CREATE TABLE episodio (
   titolo      VARCHAR(120) NOT NULL,
   durata_min  SMALLINT NOT NULL,
   trama       TEXT     NULL,
-  id_video    CHAR(11)     NOT NULL UNIQUE, -- codice del video dell'episodio su YouTube
+  id_video    VARCHAR(200) NOT NULL UNIQUE, -- codice YouTube o percorso su archive.org
   UNIQUE (id_serie, n_stagione, n_episodio),
   FOREIGN KEY (id_serie) REFERENCES serie(id_contenuto) ON DELETE CASCADE
 );

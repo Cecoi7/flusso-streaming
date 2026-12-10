@@ -338,3 +338,9 @@ body.ospite:has(.reg) .top { background: linear-gradient(180deg, rgba(0,0,0,.85)
 .hero-bg .foto.banner-nitido { animation: carrellata 22s ease-out both; will-change: transform; }
 .ant-img .foto.yt-img:not(.sfocata) { animation: carrellata 9s ease-out both; }
 @media (prefers-reduced-motion: reduce) { .hero-bg .foto.banner-nitido, .ant-img .foto.yt-img { animation: none; } }
+
+/* ESCLUSIVI dei piani Standard e Premium: bollino oro in alto a sinistra (lucchetto se il piano non li comprende) */
+.bollino-esc { position: absolute; left: 6px; bottom: 26px; z-index: 3; padding: 2px 6px; border-radius: 3px; font-size: 10px; font-weight: 800; letter-spacing: .08em;
+  color: #1a1200; background: linear-gradient(135deg, #ffd76a, #e3a52a); box-shadow: 0 2px 8px rgba(0,0,0,.5); pointer-events: none; }
+.bollino-esc.chiuso { color: #fff; background: rgba(20,20,20,.88); border: 1px solid #e3a52a; }
+.riga-esc .riga-h h2 { background: linear-gradient(90deg, #ffd76a, #fff 70%); -webkit-background-clip: text; background-clip: text; color: transparent; }

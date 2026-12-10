@@ -77,7 +77,11 @@ const perBambini = c => {
   return _perBambini.get(c.id_contenuto);
 };
 // Catalogo: solo film in italiano dai canali YouTube ufficiali (i vecchi film dell'Internet Archive sono stati tolti)
-const inCatalogo = c => !!c.youtube;
+const inCatalogo = c => !!c.youtube || !!c.esclusivo;
+// ESCLUSIVI (classici dell'Internet Archive, senza pubblicità): si guardano solo con i piani Standard e Premium
+const PIANI_ESCLUSIVI = [2, 3];
+const puoEsclusivi = () => { const p = profiloCorr(); const pi = p && pianoAttivo(p.id_utente); return !!pi && PIANI_ESCLUSIVI.includes(pi.id_piano); };
+const bloccato = c => !!c.esclusivo && !puoEsclusivi();
 const visibile = c => { if (!inCatalogo(c)) return false; const p = profiloCorr(); return !p || p.tipo !== 'bambino' || perBambini(c); };
 // "Prossimamente": titoli con data di aggiunta futura → si vedono nella pagina Nuovi e popolari ma non si possono ancora guardare
 const OGGI = (() => { const d = new Date(); return new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); })();
@@ -200,6 +204,7 @@ function card(c, opz = {}) {
       ${vetrina(c)}
       <span class="riflesso" aria-hidden="true"></span>
       ${bollinoTop(c)}
+      ${c.esclusivo ? `<span class="bollino-esc${bloccato(c) ? ' chiuso' : ''}" title="Esclusivo Standard e Premium, senza pubblicità">${bloccato(c) ? '🔒 ' : ''}ESCLUSIVO</span>` : ''}
       ${prossimamente(c) ? `<span class="badge-pross">${fmtGiorno(c.data_aggiunta)}</span>` : nuovo(c) ? '<span class="badge-nuovo">Nuovo</span>' : ''}
       ${opz.perc != null ? `<span class="barra"><i style="width:${opz.perc}%"></i></span>` : ''}
       <span class="eta eta-${c.classificazione_eta.replace('+', '')}">${c.classificazione_eta}</span>
@@ -347,6 +352,7 @@ pagine.home = () => {
   const top = cat.map(c => ({ c, m: media(c) })).filter(x => x.m).sort((a, b) => b.m.m - a.m.m || b.m.n - a.m.n).slice(0, 10).map(x => x.c);
   const topFilm = topDieci('film'), topSerie = topDieci('serie');
   const novita = [...cat].sort((a, b) => b.data_aggiunta.localeCompare(a.data_aggiunta)).slice(0, 16);
+  const esclusivi = cat.filter(c => c.esclusivo);
   const generiDiCat = generiIndice(cat);
   const generiVisibili = DB.genere.filter(g => (generiDiCat[g.id_genere] || []).length);
   const hero = heroLista()[heroIdx % heroLista().length];
@@ -387,6 +393,7 @@ pagine.home = () => {
     ${typeof mieiFilm === 'function' && mieiFilm().length ? riga(T('miei'), mieiFilm().map(cardMio).join(''), '', `<a class="vedi" href="#/miei">${T('vedi_tutto')}</a>`) : ''}
     ${riga(T('top_film'), topFilm.map((c, i) => poster(c, i + 1)).join(''), 'riga-top', `<a class="vedi" href="#/novita/top-film">${T('nuovi_popolari')}</a>`)}
     ${riga(T('nuovi'), novita.map(c => card(c)).join(''))}
+    ${esclusivi.length ? riga(puoEsclusivi() ? 'Esclusivi del tuo piano · senza pubblicità' : 'Esclusivi Standard e Premium · senza pubblicità', esclusivi.map(c => card(c)).join(''), 'riga-esc', puoEsclusivi() ? '' : '<a class="vedi" href="#/account">Passa a Standard</a>') : ''}
     ${italianiYt.length ? riga(T('ita_yt'), italianiYt.slice(0, 30).map(c => card(c)).join(''), '', `<a class="vedi" href="#/italiani">${T('vedi_tutti', italianiYt.length)}</a>`) : ''}
     <section class="riga riga-decenni"><div class="riga-h"><h2>${T('per_decennio')}</h2><span class="muted small">${T('decennio_sotto')}</span></div>${strisciaDecenni(cat)}</section>
     ${arrivo.length ? riga(T('prossimamente'), arrivo.map(c => card(c, { dett: T('dal', fmtGiorno(c.data_aggiunta)) })).join(''), 'riga-pross', `<a class="vedi" href="#/novita/arrivo">${T('ricordamelo_l')}</a>`) : ''}
@@ -522,7 +529,7 @@ pagine.c = (id) => {
       <p class="trama">${esc(c.trama || '')}</p>
       <div class="scheda">${scheda.map(([k, v]) => `<div><small>${k}</small><b>${esc(v)}</b></div>`).join('')}</div>
       ${c.youtube ? `<p class="fonte">▶ ${c.tipo === 'serie' ? 'Serie completa' : 'Film completo'} gratuito dal canale YouTube ufficiale <b>${esc(c.canale || 'Minerva Pictures')}</b>, si guarda qui su Lanterna.</p>`
-        : `<p class="fonte">🎞️ Internet Archive · <a href="${paginaArchivio(c)}" target="_blank" rel="noopener">archive.org ↗</a> · ${c.anno_uscita >= 2005 ? 'Creative Commons' : 'pubblico dominio'}</p>`}
+        : `<p class="fonte">${c.esclusivo ? `<b>Esclusivo dei piani Standard e Premium, senza pubblicità</b>${bloccato(c) ? ' · <a href="#/account">cambia piano per guardarlo</a>' : ''} · ` : ''}Internet Archive · <a href="${paginaArchivio(c)}" target="_blank" rel="noopener">archive.org ↗</a> · ${c.anno_uscita >= 2005 ? 'Creative Commons' : 'pubblico dominio'}</p>`}
     </div>
     <div class="det-lato">
       ${['regista', 'attore'].filter(r => cast.some(x => x.ruolo === r)).map(r => `<p><span class="muted">${ruoli[r]}:</span> ${perRuolo(r)}</p>`).join('')}
@@ -809,6 +816,7 @@ function apriPlayer(id, s, e, da = 0) {
   if (prossimamente(c)) return toast(T('in_arrivo', fmtGiorno(c.data_aggiunta)));
   let ep = null;
   if (c.tipo === 'serie') ep = DB.episodio.find(x => x.id_serie === c.id_contenuto && x.n_stagione === +(s || 1) && x.n_episodio === +(e || 1));
+  if (bloccato(c)) { toast('Esclusivo dei piani Standard e Premium: cambia piano nella pagina Account'); location.hash = '#/account'; return; }
   if (c.youtube) return apriYoutube(c, ep, da);
   const url = videoDi(c, ep);
   if (!url) return toast('Video non disponibile');

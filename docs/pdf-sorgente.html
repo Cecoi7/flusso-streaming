@@ -24,6 +24,10 @@ figcaption { font-size: 9pt; color: #555; margin-top: 1.5mm; }
 .mob figure { margin: 0; width: 70mm; }
 .mob img { width: 100%; border: 1px solid #ccc; border-radius: 4px; }
 .break { page-break-before: always; }
+.rel { margin: 0 0 2.2mm; font-size: 9.5pt; page-break-inside: avoid; }
+.rel .fk { font-size: 8.5pt; color: #555; margin-left: 5mm; }
+pre.sql { font: 7.4pt/1.32 Consolas, monospace; background: #f7f7f7; border: 1px solid #ddd; padding: 3mm; white-space: pre-wrap; }
+.spieg { page-break-before: always; }
 </style></head><body>
 <section class="cover">
   <div class="logo">LANTERNA</div>
@@ -93,6 +97,13 @@ lontana dal catalogo (utenti, abbonamenti, piani, pagamenti). Colori: rosso = ca
 <p>Notazione: rettangolo = entità; doppio rettangolo = entità debole; rombo = relazione (rosa = N:M, doppio = identificante);
 pallino nero = identificatore; pallino arancione = identificatore parziale; (min,max) = cardinalità. POSSIEDE ha cardinalità (1,N): il massimo di profili per utente (PIANO.profili_max) è un vincolo esterno.</p>
 <img src="er-diagram.png"></section>
+<section class="spieg"><h2>Come si legge il diagramma</h2>
+<p><b>Il catalogo (rosso).</b> Al centro c'è CONTENUTO, cioè qualsiasi titolo del catalogo. È una <b>generalizzazione</b>: ogni contenuto è <i>o</i> un FILM <i>o</i> una SERIE (totale ed esclusiva). Gli attributi comuni (titolo, anno, trama, età, canale, esclusivo) stanno nel padre; il film ha la durata e il codice del video, la serie ha lo stato e si compone di EPISODI (COMPOSTA_DA, 1:N: una serie ha almeno un episodio, un episodio appartiene a una sola serie). Un contenuto ha uno o più GENERI e un genere raccoglie tanti contenuti (CLASSIFICATO, <b>N:M</b>); le PERSONE partecipano ai contenuti come attori o registi (PARTECIPA, <b>N:M</b>, con l'attributo <i>ruolo</i>).</p>
+<p><b>Gli utenti e le attività (blu).</b> Un UTENTE è l'account che paga. Dentro l'account ci sono i PROFILI: PROFILO è un'<b>entità debole</b>, perché il nome del profilo ("Marco") basta solo dentro il suo account; per riconoscerlo serve anche l'utente (relazione identificante POSSIEDE). Il profilo è il centro delle attività: crea PLAYLIST (CREA, 1:N), che contengono più contenuti in un certo ordine (CONTIENE, <b>N:M</b>, con <i>posizione</i>); dà un voto da 1 a 5 ai contenuti (VALUTA, <b>N:M</b>, con <i>voto</i> e <i>data</i>); fa le RIPRODUZIONI, ognuna di un solo contenuto e, se è una serie, di un solo episodio (RIF_EPISODIO, opzionale 0,1). La riproduzione è un'entità e non una relazione perché lo stesso profilo può guardare più volte lo stesso titolo.</p>
+<p><b>Gli abbonamenti (verde).</b> L'utente SOTTOSCRIVE nel tempo uno o più ABBONAMENTI; ognuno è di un PIANO (RIF_PIANO) e viene pagato con più PAGAMENTI mensili (SALDATO_DA). Il piano decide prezzo, qualità, schermi, numero di profili e se si vedono gli esclusivi.</p>
+<p><b>Leggere le cardinalità.</b> La coppia (min,max) vicino a un'entità dice a quante istanze della relazione partecipa <i>ogni</i> istanza di quell'entità. Esempio: UTENTE (1,N) — POSSIEDE — (1,1) PROFILO significa che un utente ha almeno un profilo e anche più di uno, mentre ogni profilo appartiene a esattamente un utente.</p>
+</section>
+
 
 <h1 class="break">4. Relazioni e cardinalità</h1>
 <table><thead><tr><th>Relazione</th><th>Entità coinvolte</th><th>Cardinalità</th><th>Tipo</th><th>Attributi</th><th>Significato</th></tr></thead><tbody><tr><td>POSSIEDE</td><td>UTENTE (1,N) — PROFILO (1,1)</td><td>1:N</td><td><b>identificante</b></td><td>—</td><td>un utente ha almeno 1 profilo (al massimo PIANO.profili_max, vincolo esterno); il profilo appartiene a un solo utente</td></tr><tr><td>SOTTOSCRIVE</td><td>UTENTE (0,N) — ABBONAMENTO (1,1)</td><td>1:N</td><td></td><td>—</td><td>storico degli abbonamenti dell'utente</td></tr><tr><td>RIF_PIANO</td><td>PIANO (0,N) — ABBONAMENTO (1,1)</td><td>1:N</td><td></td><td>—</td><td>ogni abbonamento è di un piano</td></tr><tr><td>SALDATO_DA</td><td>ABBONAMENTO (0,N) — PAGAMENTO (1,1)</td><td>1:N</td><td></td><td>—</td><td>i pagamenti mensili</td></tr><tr><td>COMPOSTA_DA</td><td>SERIE (1,N) — EPISODIO (1,1)</td><td>1:N</td><td></td><td>—</td><td>episodi della serie</td></tr><tr><td>CLASSIFICATO</td><td>CONTENUTO (1,N) — GENERE (0,N)</td><td><b>N:M</b></td><td></td><td>—</td><td>un contenuto ha uno o più generi</td></tr><tr><td>PARTECIPA</td><td>PERSONA (1,N) — CONTENUTO (0,N)</td><td><b>N:M</b></td><td></td><td>ruolo, personaggio (opz.)</td><td>cast e regia</td></tr><tr><td>CONTIENE</td><td>PLAYLIST (0,N) — CONTENUTO (0,N)</td><td><b>N:M</b></td><td></td><td>posizione, data_aggiunta</td><td>contenuti in playlist, in ordine</td></tr><tr><td>VALUTA</td><td>PROFILO (0,N) — CONTENUTO (0,N)</td><td><b>N:M</b></td><td></td><td>voto (1–5), data</td><td>recensioni a stelle</td></tr><tr><td>CREA</td><td>PROFILO (0,N) — PLAYLIST (1,1)</td><td>1:N</td><td></td><td>—</td><td>il profilo proprietario</td></tr><tr><td>EFFETTUA</td><td>PROFILO (0,N) — RIPRODUZIONE (1,1)</td><td>1:N</td><td></td><td>—</td><td>chi ha riprodotto</td></tr><tr><td>RIPRODUCE</td><td>CONTENUTO (0,N) — RIPRODUZIONE (1,1)</td><td>1:N</td><td></td><td>—</td><td>cosa è stato riprodotto</td></tr><tr><td>RIF_EPISODIO</td><td>EPISODIO (0,N) — RIPRODUZIONE (0,1)</td><td>1:N</td><td></td><td>—</td><td>solo se il contenuto è una serie</td></tr></tbody></table>
@@ -101,30 +112,222 @@ pallino nero = identificatore; pallino arancione = identificatore parziale; (min
 <p><b>Ristrutturazione scelta</b> (per lo schema logico): <i>accorpamento delle figlie nel padre è scartato</i> perché FILM e SERIE hanno attributi diversi; si mantengono <b>due tabelle figlie collegate al padre</b> con la stessa chiave (<code>id_contenuto</code> è PK e FK). Così le relazioni CLASSIFICATO, PARTECIPA, CONTIENE, VALUTA e RIPRODUCE restano collegate a un'unica tabella CONTENUTO.</p>
 <h3>Vincoli che il diagramma non esprime</h3>
 <ol><li>Un utente ha <b>al massimo un abbonamento con stato = 'attivo'</b>.</li><li>RIF_EPISODIO è presente <b>solo se</b> il contenuto riprodotto è una SERIE, e l'episodio deve appartenere a quella serie.</li><li>Un profilo con tipo = 'bambino' può riprodurre solo contenuti con classificazione T o 7+.</li><li>In CONTIENE la coppia (playlist, posizione) è unica.</li><li>VALUTA.voto è compreso tra 1 e 5.</li><li>Un utente ha al massimo tanti profili quanti ne permette il piano del suo abbonamento attivo (PIANO.profili_max).</li><li>Le riproduzioni contemporanee di un utente non superano PIANO.schermi_max.</li><li>Un contenuto con esclusivo = TRUE si può riprodurre solo con un abbonamento attivo Standard o Premium.</li></ol>
-<h2>Schema logico (sintesi)</h2>
-<p>Dal diagramma si ottengono 17 tabelle (13 entità + 4 relazioni N:M). Le relazioni 1:N diventano chiavi esterne nella tabella
-dal lato N; le entità deboli prendono la chiave del proprietario; le N:M diventano tabelle con chiave composta. Lo schema completo
-in SQL è nel file <code>docs/schema.sql</code>.</p>
-<table><thead><tr><th>Tabella</th><th>Chiave primaria</th><th>Chiavi esterne</th></tr></thead><tbody>
-<tr><td>utente</td><td>id_utente</td><td>—</td></tr>
-<tr><td>profilo</td><td>id_utente, nome_profilo</td><td>id_utente → utente</td></tr>
-<tr><td>piano</td><td>id_piano</td><td>—</td></tr>
-<tr><td>abbonamento</td><td>id_abbonamento</td><td>id_utente → utente, id_piano → piano</td></tr>
-<tr><td>pagamento</td><td>id_pagamento</td><td>id_abbonamento → abbonamento</td></tr>
-<tr><td>contenuto</td><td>id_contenuto</td><td>— (attributo discriminatore <i>tipo</i>)</td></tr>
-<tr><td>film / serie</td><td>id_contenuto</td><td>id_contenuto → contenuto</td></tr>
-<tr><td>episodio</td><td>id_episodio</td><td>id_serie → serie (UNIQUE id_serie, n_stagione, n_episodio)</td></tr>
-<tr><td>genere</td><td>id_genere</td><td>—</td></tr>
-<tr><td>persona</td><td>id_persona</td><td>—</td></tr>
-<tr><td>playlist</td><td>id_playlist</td><td>(id_utente, nome_profilo) → profilo</td></tr>
-<tr><td>riproduzione</td><td>id_riproduzione</td><td>(id_utente, nome_profilo) → profilo, id_contenuto → contenuto, id_episodio → episodio</td></tr>
-<tr><td>classificato</td><td>id_contenuto, id_genere</td><td>→ contenuto, → genere</td></tr>
-<tr><td>partecipa</td><td>id_persona, id_contenuto, ruolo</td><td>→ persona, → contenuto</td></tr>
-<tr><td>contiene</td><td>id_playlist, id_contenuto</td><td>→ playlist, → contenuto</td></tr>
-<tr><td>valuta</td><td>id_utente, nome_profilo, id_contenuto</td><td>→ profilo, → contenuto</td></tr>
-</tbody></table>
+<h1 class="break">5. Schema logico</h1>
+<p>Lo schema logico è la traduzione del diagramma E/R in <b>tabelle</b>. Si ottengono 17 tabelle: 13 per le entità e 4 per le relazioni N:M.</p>
+<h3>Regole usate per la traduzione</h3>
+<ol>
+<li><b>Ogni entità diventa una tabella</b>; l'identificatore diventa la chiave primaria.</li>
+<li><b>Relazioni 1:N</b> (POSSIEDE, SOTTOSCRIVE, RIF_PIANO, SALDATO_DA, COMPOSTA_DA, CREA, EFFETTUA, RIPRODUCE, RIF_EPISODIO): la chiave dell'entità dal lato 1 finisce come <b>chiave esterna</b> nella tabella dal lato N. Se la partecipazione è (0,1) la chiave esterna può essere NULL (es. <i>riproduzione.id_episodio</i>).</li>
+<li><b>Entità debole</b> PROFILO: la sua chiave è la chiave del proprietario più la chiave parziale, cioè (id_utente, nome_profilo). Chi si collega a un profilo (playlist, riproduzione, valuta) usa una chiave esterna di <b>due colonne</b>.</li>
+<li><b>Relazioni N:M</b> (CLASSIFICATO, PARTECIPA, CONTIENE, VALUTA): diventano una tabella propria con le chiavi delle due entità, che insieme formano la chiave primaria; gli attributi della relazione (voto, posizione, ruolo…) vanno in questa tabella.</li>
+<li><b>Generalizzazione</b> CONTENUTO → FILM / SERIE: resta la tabella padre con l'attributo discriminatore <i>tipo</i>, e le due figlie usano la stessa chiave <i>id_contenuto</i>, che è insieme chiave primaria ed esterna.</li>
+</ol>
+<p>Notazione: <u>sottolineato</u> = chiave primaria · <i>corsivo</i> = chiave esterna · * = attributo opzionale (può essere NULL).</p>
+<div class="rel"><b>UTENTE</b>(<u>id_utente</u>, email, password_hash, nome, cognome, data_nascita, paese, telefono*, data_registrazione)<div class="fk">Chiavi esterne: —</div></div><div class="rel"><b>PROFILO</b>(<u><i>id_utente</i></u>, <u>nome_profilo</u>, avatar*, tipo, lingua, pin*)<div class="fk">Chiavi esterne: id_utente → utente</div></div><div class="rel"><b>PIANO</b>(<u>id_piano</u>, nome, prezzo_mensile, qualita_max, schermi_max, download, profili_max)<div class="fk">Chiavi esterne: —</div></div><div class="rel"><b>ABBONAMENTO</b>(<u>id_abbonamento</u>, <i>id_utente</i>, <i>id_piano</i>, data_inizio, data_fine*, stato, rinnovo_auto)<div class="fk">Chiavi esterne: id_utente → utente; id_piano → piano</div></div><div class="rel"><b>PAGAMENTO</b>(<u>id_pagamento</u>, <i>id_abbonamento</i>, data_ora, importo, metodo, esito, codice_transazione*)<div class="fk">Chiavi esterne: id_abbonamento → abbonamento</div></div><div class="rel"><b>CONTENUTO</b>(<u>id_contenuto</u>, tipo, titolo, anno_uscita*, trama*, classificazione_eta, lingua_originale, data_aggiunta, canale, copertina*, esclusivo)<div class="fk">Chiavi esterne: —</div></div><div class="rel"><b>FILM</b>(<u><i>id_contenuto</i></u>, durata_min, paese_produzione*, id_video)<div class="fk">Chiavi esterne: id_contenuto → contenuto</div></div><div class="rel"><b>SERIE</b>(<u><i>id_contenuto</i></u>, stato)<div class="fk">Chiavi esterne: id_contenuto → contenuto</div></div><div class="rel"><b>EPISODIO</b>(<u>id_episodio</u>, <i>id_serie</i>, n_stagione, n_episodio, titolo, durata_min, trama*, id_video)<div class="fk">Chiavi esterne: id_serie → serie · UNIQUE (id_serie, n_stagione, n_episodio)</div></div><div class="rel"><b>GENERE</b>(<u>id_genere</u>, nome, ambito)<div class="fk">Chiavi esterne: —</div></div><div class="rel"><b>PERSONA</b>(<u>id_persona</u>, nome, cognome*, data_nascita*, nazionalita*)<div class="fk">Chiavi esterne: —</div></div><div class="rel"><b>PLAYLIST</b>(<u>id_playlist</u>, <i>id_utente</i>, <i>nome_profilo</i>, nome, descrizione*, pubblica, data_creazione)<div class="fk">Chiavi esterne: id_utente, nome_profilo → profilo</div></div><div class="rel"><b>RIPRODUZIONE</b>(<u>id_riproduzione</u>, <i>id_utente</i>, <i>nome_profilo</i>, <i>id_contenuto</i>, <i>id_episodio</i>*, data_ora_inizio, secondi_riprodotti, completata, dispositivo)<div class="fk">Chiavi esterne: id_utente, nome_profilo → profilo; id_contenuto → contenuto; id_episodio → episodio</div></div><div class="rel"><b>CLASSIFICATO</b>(<u><i>id_contenuto</i></u>, <u><i>id_genere</i></u>)<div class="fk">Chiavi esterne: id_contenuto → contenuto; id_genere → genere</div></div><div class="rel"><b>PARTECIPA</b>(<u><i>id_persona</i></u>, <u><i>id_contenuto</i></u>, <u>ruolo</u>, personaggio*)<div class="fk">Chiavi esterne: id_persona → persona; id_contenuto → contenuto</div></div><div class="rel"><b>CONTIENE</b>(<u><i>id_playlist</i></u>, <u><i>id_contenuto</i></u>, posizione, data_aggiunta)<div class="fk">Chiavi esterne: id_playlist → playlist; id_contenuto → contenuto · UNIQUE (id_playlist, posizione)</div></div><div class="rel"><b>VALUTA</b>(<u><i>id_utente</i></u>, <u><i>nome_profilo</i></u>, <u><i>id_contenuto</i></u>, voto, data)<div class="fk">Chiavi esterne: id_utente, nome_profilo → profilo; id_contenuto → contenuto</div></div>
 
-<h1 class="break">5. L'app PWA</h1>
+<h1 class="break">6. Codice SQL</h1>
+<p>Il codice che crea il database (MySQL 8), file <code>docs/schema.sql</code> nel repository. <code>PRIMARY KEY</code> e <code>FOREIGN KEY</code> realizzano le chiavi dello schema logico; <code>NOT NULL</code> gli attributi obbligatori; <code>UNIQUE</code> e <code>CHECK</code> alcuni vincoli del capitolo 4; <code>ON DELETE CASCADE</code> cancella i profili, le playlist e i voti quando si cancella l'utente.</p>
+<pre class="sql">-- Lanterna — schema logico (MySQL 8)
+-- Traduzione del diagramma E/R. La generalizzazione CONTENUTO -&gt; FILM/SERIE
+-- è ristrutturata con tabelle figlie che condividono la chiave del padre.
+
+CREATE TABLE utente (
+  id_utente          INT AUTO_INCREMENT PRIMARY KEY,
+  email              VARCHAR(100) NOT NULL UNIQUE,
+  password_hash      CHAR(60)     NOT NULL,
+  nome               VARCHAR(50)  NOT NULL,
+  cognome            VARCHAR(50)  NOT NULL,
+  data_nascita       DATE         NOT NULL,
+  paese              CHAR(2)      NOT NULL,
+  telefono           VARCHAR(20)  NULL,
+  data_registrazione DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+-- Entità debole: chiave = chiave del proprietario + chiave parziale
+CREATE TABLE profilo (
+  id_utente    INT          NOT NULL,
+  nome_profilo VARCHAR(30)  NOT NULL,
+  avatar       VARCHAR(30)  NULL,
+  tipo         ENUM(&#x27;standard&#x27;,&#x27;bambino&#x27;) NOT NULL DEFAULT &#x27;standard&#x27;,
+  lingua       CHAR(2)      NOT NULL DEFAULT &#x27;it&#x27;,
+  pin          CHAR(4)      NULL,
+  PRIMARY KEY (id_utente, nome_profilo),
+  FOREIGN KEY (id_utente) REFERENCES utente(id_utente) ON DELETE CASCADE
+);
+
+CREATE TABLE piano (
+  id_piano       INT PRIMARY KEY,
+  nome           VARCHAR(30)  NOT NULL UNIQUE,
+  prezzo_mensile DECIMAL(5,2) NOT NULL,
+  qualita_max    ENUM(&#x27;SD&#x27;,&#x27;HD&#x27;,&#x27;4K&#x27;) NOT NULL,
+  schermi_max    TINYINT      NOT NULL,
+  download       BOOLEAN      NOT NULL,
+  profili_max    TINYINT      NOT NULL CHECK (profili_max BETWEEN 1 AND 5)  -- profili permessi all&#x27;account
+);
+
+CREATE TABLE abbonamento (
+  id_abbonamento INT AUTO_INCREMENT PRIMARY KEY,
+  id_utente      INT  NOT NULL,
+  id_piano       INT  NOT NULL,
+  data_inizio    DATE NOT NULL,
+  data_fine      DATE NULL,
+  stato          ENUM(&#x27;attivo&#x27;,&#x27;sospeso&#x27;,&#x27;cancellato&#x27;,&#x27;scaduto&#x27;) NOT NULL,
+  rinnovo_auto   BOOLEAN NOT NULL DEFAULT TRUE,
+  FOREIGN KEY (id_utente) REFERENCES utente(id_utente),
+  FOREIGN KEY (id_piano)  REFERENCES piano(id_piano)
+);
+
+CREATE TABLE pagamento (
+  id_pagamento       INT AUTO_INCREMENT PRIMARY KEY,
+  id_abbonamento     INT          NOT NULL,
+  data_ora           DATETIME     NOT NULL,
+  importo            DECIMAL(6,2) NOT NULL,
+  metodo             ENUM(&#x27;carta&#x27;,&#x27;paypal&#x27;,&#x27;giftcard&#x27;) NOT NULL,
+  esito              ENUM(&#x27;ok&#x27;,&#x27;rifiutato&#x27;,&#x27;rimborsato&#x27;) NOT NULL,
+  codice_transazione VARCHAR(40)  NULL UNIQUE,
+  FOREIGN KEY (id_abbonamento) REFERENCES abbonamento(id_abbonamento)
+);
+
+-- Superclasse della generalizzazione
+CREATE TABLE contenuto (
+  id_contenuto        INT AUTO_INCREMENT PRIMARY KEY,
+  tipo                ENUM(&#x27;film&#x27;,&#x27;serie&#x27;) NOT NULL, -- discriminatore (t,e)
+  titolo              VARCHAR(120) NOT NULL,
+  anno_uscita         YEAR         NULL,
+  trama               TEXT         NULL,
+  classificazione_eta ENUM(&#x27;T&#x27;,&#x27;7+&#x27;,&#x27;12+&#x27;,&#x27;14+&#x27;,&#x27;18+&#x27;) NOT NULL,
+  lingua_originale    CHAR(2)      NOT NULL,
+  data_aggiunta       DATE         NOT NULL,
+  canale              VARCHAR(60)  NOT NULL, -- canale YouTube ufficiale che pubblica il titolo
+  copertina           VARCHAR(255) NULL,     -- URL dell&#x27;immagine (anteprima di YouTube o locandina)
+  esclusivo           BOOLEAN      NOT NULL DEFAULT FALSE -- TRUE: solo piani Standard e Premium, senza pubblicità
+);
+
+CREATE TABLE film (
+  id_contenuto     INT PRIMARY KEY,
+  durata_min       SMALLINT NOT NULL,
+  paese_produzione CHAR(2)  NULL,
+  id_video         VARCHAR(200) NOT NULL UNIQUE, -- codice YouTube (youtube.com/watch?v=...) o percorso su archive.org
+  FOREIGN KEY (id_contenuto) REFERENCES contenuto(id_contenuto) ON DELETE CASCADE
+);
+
+CREATE TABLE serie (
+  id_contenuto INT PRIMARY KEY,
+  stato        ENUM(&#x27;in corso&#x27;,&#x27;conclusa&#x27;) NOT NULL,
+  -- num_stagioni è derivato: SELECT MAX(n_stagione) FROM episodio WHERE ...
+  FOREIGN KEY (id_contenuto) REFERENCES contenuto(id_contenuto) ON DELETE CASCADE
+);
+
+-- COMPOSTA_DA (1:N): la chiave della serie finisce in episodio
+CREATE TABLE episodio (
+  id_episodio INT AUTO_INCREMENT PRIMARY KEY,
+  id_serie    INT      NOT NULL,
+  n_stagione  TINYINT  NOT NULL,
+  n_episodio  TINYINT  NOT NULL,
+  titolo      VARCHAR(120) NOT NULL,
+  durata_min  SMALLINT NOT NULL,
+  trama       TEXT     NULL,
+  id_video    VARCHAR(200) NOT NULL UNIQUE, -- codice YouTube o percorso su archive.org
+  UNIQUE (id_serie, n_stagione, n_episodio),
+  FOREIGN KEY (id_serie) REFERENCES serie(id_contenuto) ON DELETE CASCADE
+);
+
+CREATE TABLE genere (
+  id_genere INT PRIMARY KEY,
+  nome      VARCHAR(40) NOT NULL UNIQUE,
+  ambito    ENUM(&#x27;video&#x27;,&#x27;musica&#x27;) NOT NULL
+);
+
+CREATE TABLE persona (
+  id_persona   INT AUTO_INCREMENT PRIMARY KEY,
+  nome         VARCHAR(60) NOT NULL,
+  cognome      VARCHAR(60) NULL,
+  data_nascita DATE        NULL,
+  nazionalita  CHAR(2)     NULL
+);
+
+CREATE TABLE playlist (
+  id_playlist    INT AUTO_INCREMENT PRIMARY KEY,
+  id_utente      INT         NOT NULL,
+  nome_profilo   VARCHAR(30) NOT NULL,
+  nome           VARCHAR(60) NOT NULL,
+  descrizione    VARCHAR(255) NULL,
+  pubblica       BOOLEAN     NOT NULL DEFAULT FALSE,
+  data_creazione DATE        NOT NULL,
+  FOREIGN KEY (id_utente, nome_profilo) REFERENCES profilo(id_utente, nome_profilo) ON DELETE CASCADE
+);
+
+CREATE TABLE riproduzione (
+  id_riproduzione    INT AUTO_INCREMENT PRIMARY KEY,
+  id_utente          INT         NOT NULL,
+  nome_profilo       VARCHAR(30) NOT NULL,
+  id_contenuto       INT         NOT NULL,
+  id_episodio        INT         NULL,  -- RIF_EPISODIO (0,1): solo per le serie
+  data_ora_inizio    DATETIME    NOT NULL,
+  secondi_riprodotti INT         NOT NULL DEFAULT 0,
+  completata         BOOLEAN     NOT NULL DEFAULT FALSE,
+  dispositivo        ENUM(&#x27;tv&#x27;,&#x27;smartphone&#x27;,&#x27;pc&#x27;,&#x27;tablet&#x27;) NOT NULL,
+  FOREIGN KEY (id_utente, nome_profilo) REFERENCES profilo(id_utente, nome_profilo),
+  FOREIGN KEY (id_contenuto) REFERENCES contenuto(id_contenuto),
+  FOREIGN KEY (id_episodio) REFERENCES episodio(id_episodio)
+);
+
+-- ===== Relazioni N:M =====
+
+CREATE TABLE classificato (              -- CONTENUTO N:M GENERE
+  id_contenuto INT NOT NULL,
+  id_genere    INT NOT NULL,
+  PRIMARY KEY (id_contenuto, id_genere),
+  FOREIGN KEY (id_contenuto) REFERENCES contenuto(id_contenuto) ON DELETE CASCADE,
+  FOREIGN KEY (id_genere)    REFERENCES genere(id_genere)
+);
+
+CREATE TABLE partecipa (                 -- PERSONA N:M CONTENUTO
+  id_persona   INT NOT NULL,
+  id_contenuto INT NOT NULL,
+  ruolo        ENUM(&#x27;attore&#x27;,&#x27;regista&#x27;,&#x27;artista&#x27;,&#x27;compositore&#x27;) NOT NULL,
+  personaggio  VARCHAR(80) NULL,
+  PRIMARY KEY (id_persona, id_contenuto, ruolo),
+  FOREIGN KEY (id_persona)   REFERENCES persona(id_persona),
+  FOREIGN KEY (id_contenuto) REFERENCES contenuto(id_contenuto) ON DELETE CASCADE
+);
+
+CREATE TABLE contiene (                  -- PLAYLIST N:M CONTENUTO
+  id_playlist   INT NOT NULL,
+  id_contenuto  INT NOT NULL,
+  posizione     SMALLINT NOT NULL,
+  data_aggiunta DATE NOT NULL,
+  PRIMARY KEY (id_playlist, id_contenuto),
+  UNIQUE (id_playlist, posizione),
+  FOREIGN KEY (id_playlist)  REFERENCES playlist(id_playlist) ON DELETE CASCADE,
+  FOREIGN KEY (id_contenuto) REFERENCES contenuto(id_contenuto)
+);
+
+CREATE TABLE valuta (                    -- PROFILO N:M CONTENUTO
+  id_utente    INT         NOT NULL,
+  nome_profilo VARCHAR(30) NOT NULL,
+  id_contenuto INT         NOT NULL,
+  voto         TINYINT     NOT NULL CHECK (voto BETWEEN 1 AND 5),
+  data         DATE        NOT NULL,
+  PRIMARY KEY (id_utente, nome_profilo, id_contenuto),
+  FOREIGN KEY (id_utente, nome_profilo) REFERENCES profilo(id_utente, nome_profilo) ON DELETE CASCADE,
+  FOREIGN KEY (id_contenuto) REFERENCES contenuto(id_contenuto)
+);
+
+-- Esempi di query
+-- 1) Catalogo dei film western
+-- SELECT c.titolo, f.durata_min FROM contenuto c JOIN film f USING(id_contenuto)
+--   JOIN classificato cl USING(id_contenuto) JOIN genere g USING(id_genere)
+--   WHERE g.nome = &#x27;Western&#x27;;
+-- 2) Media voti per contenuto
+-- SELECT c.titolo, ROUND(AVG(v.voto),1) media, COUNT(*) n FROM contenuto c
+--   JOIN valuta v USING(id_contenuto) GROUP BY c.id_contenuto ORDER BY media DESC;
+-- 3) &quot;Continua a guardare&quot; di un profilo
+-- SELECT c.titolo, r.secondi_riprodotti FROM riproduzione r JOIN contenuto c USING(id_contenuto)
+--   WHERE r.id_utente = 1 AND r.nome_profilo = &#x27;Marco&#x27; AND r.completata = FALSE
+--   ORDER BY r.data_ora_inizio DESC;</pre>
+
+<h1 class="break">7. L'app PWA</h1>
 <p>L'app è scritta in HTML, CSS e JavaScript senza librerie. I dati sono nei file <code>js/data.js</code>, <code>js/youtube.js</code>, <code>js/serie.js</code> e <code>js/collega.js</code>: <b>un array per ogni tabella</b>
 dello schema logico, collegati tramite le chiavi esterne. Le pagine uniscono le tabelle come farebbe una <code>JOIN</code> (per esempio la
 media dei voti è calcolata dalla tabella <i>valuta</i>). Le azioni dell'utente (riproduzioni, voti, playlist) aggiungono righe salvate nel browser.</p>

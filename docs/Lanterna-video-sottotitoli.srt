@@ -1,0 +1,219 @@
+1
+00:00:04,850 --> 00:00:09,505
+Ciao, questo è Lanterna, il mio progetto di database per la 5G.
+
+2
+00:00:09,585 --> 00:00:16,306
+È una piattaforma di streaming con quasi 2.000 film e 4 serie TV in italiano, gratis e legali,
+
+3
+00:00:16,386 --> 00:00:21,041
+presi dai canali YouTube ufficiali delle case di distribuzione.
+
+4
+00:00:21,121 --> 00:00:27,109
+Ho progettato il database con il modello Entità/Relazioni e poi ho costruito un'app
+
+5
+00:00:27,189 --> 00:00:29,710
+installabile che usa quei dati.
+
+6
+00:00:32,790 --> 00:00:35,290
+Partiamo dal diagramma E/R.
+
+7
+00:00:35,370 --> 00:00:37,722
+Il database ha 13 entità.
+
+8
+00:00:37,802 --> 00:00:41,407
+Al centro c'è CONTENUTO, cioè il catalogo.
+
+9
+00:00:41,487 --> 00:00:45,166
+È una generalizzazione totale ed esclusiva:
+
+10
+00:00:45,246 --> 00:00:48,851
+ogni contenuto è un FILM oppure una SERIE.
+
+11
+00:00:48,931 --> 00:00:54,305
+Gli attributi comuni stanno nel padre, come titolo, anno e canale;
+
+12
+00:00:54,385 --> 00:00:58,949
+quelli specifici nelle figlie, come la durata del film.
+
+13
+00:00:59,029 --> 00:01:02,265
+La serie è composta dai suoi EPISODI.
+
+14
+00:01:02,345 --> 00:01:08,530
+Il database non contiene i video, ma il loro codice, nell'attributo id_video.
+
+15
+00:01:08,910 --> 00:01:11,816
+Ci sono 4 relazioni molti a molti:
+
+16
+00:01:11,896 --> 00:01:15,016
+CLASSIFICATO, tra contenuto e genere;
+
+17
+00:01:15,096 --> 00:01:19,068
+PARTECIPA, tra persona e contenuto, con il ruolo;
+
+18
+00:01:19,148 --> 00:01:23,405
+CONTIENE, tra playlist e contenuto, con la posizione;
+
+19
+00:01:23,485 --> 00:01:27,813
+VALUTA, tra profilo e contenuto, con il voto da 1 a 5.
+
+20
+00:01:27,893 --> 00:01:34,141
+Poi c'è l'UTENTE, che sottoscrive gli ABBONAMENTI a un PIANO e li paga ogni mese.
+
+21
+00:01:34,221 --> 00:01:37,198
+Dentro l'account ci sono i PROFILI:
+
+22
+00:01:37,278 --> 00:01:44,023
+il profilo è l'entità debole, perché si identifica con l'utente più il nome del profilo.
+
+23
+00:01:44,103 --> 00:01:50,280
+Infine la RIPRODUZIONE registra chi ha guardato cosa, quando e fino a che punto.
+
+24
+00:01:53,360 --> 00:01:54,863
+Adesso l'app.
+
+25
+00:01:54,943 --> 00:01:57,955
+Dopo l'accesso scelgo il profilo.
+
+26
+00:01:58,035 --> 00:02:02,403
+Quanti profili si possono creare dipende dal piano:
+
+27
+00:02:02,483 --> 00:02:06,550
+1 con il piano Gratis, fino a 5 con il Premium.
+
+28
+00:02:06,930 --> 00:02:13,464
+Nella home c'è il banner, poi «Continua a guardare», che viene dalla tabella RIPRODUZIONE,
+
+29
+00:02:13,544 --> 00:02:16,164
+la Top 10 e le righe per genere.
+
+30
+00:02:16,244 --> 00:02:20,618
+Con i piani Standard e Premium si sbloccano gli esclusivi:
+
+31
+00:02:20,698 --> 00:02:24,600
+i classici dell'Internet Archive, senza pubblicità.
+
+32
+00:02:24,980 --> 00:02:27,536
+Questa è la scheda di una serie:
+
+33
+00:02:27,616 --> 00:02:31,820
+le stagioni e gli episodi, cioè la relazione COMPOSTA_DA,
+
+34
+00:02:31,900 --> 00:02:35,510
+con il segno «visto» sugli episodi già guardati.
+
+35
+00:02:35,890 --> 00:02:40,350
+Premo un episodio e parte il video vero, dentro Lanterna.
+
+36
+00:02:40,430 --> 00:02:46,076
+Ogni 10 secondi l'app salva nella tabella RIPRODUZIONE il punto raggiunto,
+
+37
+00:02:46,156 --> 00:02:49,499
+così «Continua a guardare» riparte da lì.
+
+38
+00:02:49,579 --> 00:02:53,270
+Alla fine parte da solo l'episodio successivo.
+
+39
+00:02:53,650 --> 00:02:59,627
+Nella scheda di un film ci sono le scene, che fanno partire il film da quel punto,
+
+40
+00:02:59,707 --> 00:03:02,252
+e le persone con il loro ruolo.
+
+41
+00:03:02,332 --> 00:03:07,300
+Tocco un attore e vedo tutti i suoi film: è la relazione PARTECIPA.
+
+42
+00:03:07,680 --> 00:03:15,990
+La ricerca trova i titoli per nome, attore, regista, genere o canale, mentre scrivo.
+
+43
+00:03:16,370 --> 00:03:20,823
+Nell'account ci sono i dati dell'utente, il piano attivo,
+
+44
+00:03:20,903 --> 00:03:24,380
+lo storico degli abbonamenti e i pagamenti.
+
+45
+00:03:27,460 --> 00:03:32,614
+Nella sezione Database si vedono le 17 tabelle dello schema logico,
+
+46
+00:03:32,694 --> 00:03:37,150
+con le chiavi primarie ed esterne e i dati veri dell'app.
+
+47
+00:03:37,530 --> 00:03:40,726
+Nel SQL Lab posso scrivere query vere.
+
+48
+00:03:40,806 --> 00:03:44,500
+Il motore l'ho scritto da zero in JavaScript:
+
+49
+00:03:44,580 --> 00:03:51,409
+legge la query, ne costruisce la struttura e la esegue sulle tabelle, con JOIN, GROUP BY,
+
+50
+00:03:51,489 --> 00:03:53,260
+HAVING e subquery.
+
+51
+00:03:53,340 --> 00:03:59,100
+Qui cerco tutti i film di un attore, e qui gli esclusivi senza pubblicità.
+
+52
+00:03:59,480 --> 00:04:05,360
+Nelle statistiche ogni numero e ogni grafico è il risultato di una query.
+
+53
+00:04:05,740 --> 00:04:10,956
+Lanterna è una PWA: si installa su telefono e computer.
+
+54
+00:04:11,036 --> 00:04:16,420
+Il codice, il diagramma E/R e i documenti sono su GitHub.
+
+55
+00:04:16,500 --> 00:04:19,110
+Grazie per l'attenzione!

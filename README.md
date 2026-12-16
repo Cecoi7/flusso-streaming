@@ -16,10 +16,11 @@ Il progetto è nato come **Flusso** (tema B: piattaforma di streaming) ed è sta
 | `docs/er-diagram.svg` / `.png` | **Diagramma E/R** a orbite (13 entità) |
 | `docs/lanterna.ers`, `docs/lanterna-orbite.erschema` | Lo stesso schema per l'editor buildER |
 | `docs/schema.sql` | Schema logico MySQL: 17 tabelle con chiavi primarie, esterne e vincoli |
-| `docs/Lanterna-progetto.pdf` | **Documento PDF** del progetto (E/R, entità, relazioni, schermate) |
-| `docs/Lanterna-video-tutorial.mp4` | **Video tutorial** (3 min 55 s): cosa fa l'app, come si usa, com'è fatto il diagramma E/R |
+| `docs/Lanterna-progetto.pdf` | **Documento PDF** del progetto: E/R e come si legge, entità e attributi, relazioni e cardinalità, schema logico, codice SQL, schermate |
+| `docs/Lanterna-video-sottotitoli.mp4` | **Video tutorial** (4 min 25 s) muto con i sottotitoli, da doppiare: cosa fa l'app, come si usa, com'è fatto il diagramma E/R. Sottotitoli anche in `.srt` |
+| `docs/Lanterna-video-tutorial.mp4` | Lo stesso tutorial con voce sintetica (3 min 55 s) |
 | `presentazione.html` | Presentazione per la classe (si apre nel browser, frecce per scorrere) |
-| `docs/copione-video.md`, `docs/log-settimanali.md` | Copione del video tutorial e log del venerdì |
+| `docs/copione-video.md`, `docs/log-settimanali.md` | Copione del video con i tempi di ogni frase, e log del venerdì |
 | `docs/domande-presentazione.md` | Ripasso: domande possibili sul modello e sull'app, con le risposte |
 
 ## Il modello

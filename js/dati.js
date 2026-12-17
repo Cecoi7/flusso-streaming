@@ -334,13 +334,13 @@ pagine.er = () => pagina(`${datiNav('er')}<h1>Diagramma E/R</h1>
     <div><b>1</b><small>generalizzazione (t,e)</small></div><div><b>1</b><small>entità debole (PROFILO)</small></div>
   </div>
   <div class="er-guida">
-    <div><span class="er-pallino centro"></span><b>Centro</b><small>CONTENUTO, il cuore del catalogo</small></div>
-    <div><span class="er-pallino a1"></span><b>Anello 1</b><small>relazioni dirette di CONTENUTO</small></div>
-    <div><span class="er-pallino a2"></span><b>Anello 2</b><small>entità collegate (generi, persone, playlist…)</small></div>
-    <div><span class="er-pallino a3"></span><b>Anelli 3-5</b><small>utenti, abbonamenti e pagamenti, più lontani</small></div>
+    <div><span class="er-pallino a3"></span><b>A sinistra</b><small>abbonamenti: piano, abbonamento, pagamento</small></div>
+    <div><span class="er-pallino a2"></span><b>Al centro</b><small>utente, profilo, riproduzione, episodio</small></div>
+    <div><span class="er-pallino centro"></span><b>A destra</b><small>catalogo: contenuto, film, serie, generi, persone</small></div>
+    <div><span class="er-pallino a1"></span><b>buildER</b><small>disegnato ed esportato con l'editor buildER</small></div>
   </div>
   <div class="er-vista" aria-label="Diagramma E/R: trascina per spostare, rotellina o pulsanti per lo zoom">
-    <div class="er-tela"><img src="docs/er-diagram.svg" alt="Diagramma E/R di Lanterna a orbite" draggable="false"></div>
+    <div class="er-tela"><img src="docs/er-diagram.svg" alt="Diagramma E/R di Lanterna fatto con buildER" draggable="false"></div>
     <div class="er-comandi">
       <button data-er="meno" aria-label="Riduci">−</button><span class="er-zoom-val">100%</span><button data-er="piu" aria-label="Ingrandisci">+</button>
       <button data-er="adatta" aria-label="Adatta allo schermo">⤢</button>
@@ -348,7 +348,7 @@ pagine.er = () => pagina(`${datiNav('er')}<h1>Diagramma E/R</h1>
     </div>
     <p class="er-suggerimento">Trascina per spostarti · rotellina o doppio clic per lo zoom</p>
   </div>
-  <p class="nota">In buildER: <i>Importa schema .erschema</i> → <code>docs/lanterna-orbite.erschema</code> (stessa disposizione a orbite).</p>
+  <p class="nota">In buildER: <i>Importa schema .erschema</i> → <code>docs/lanterna.erschema</code> (è il progetto da cui è esportato questo diagramma).</p>
   <div class="acc-griglia">
   <section class="box"><h2>Entità</h2><ul class="lista-er">
     ${Object.entries(DB.meta).filter(([, m]) => !m.tipo.startsWith('Relazione')).map(([k, m]) => `<li><a href="#/db/${k}"><b>${k.toUpperCase()}</b></a> <small>${m.tipo} · PK (${m.pk.join(', ')})</small></li>`).join('')}

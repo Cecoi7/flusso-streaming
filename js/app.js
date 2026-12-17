@@ -87,7 +87,10 @@ const visibile = c => { if (!inCatalogo(c)) return false; const p = profiloCorr(
 const OGGI = (() => { const d = new Date(); return new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); })();
 const prossimamente = c => c.data_aggiunta > OGGI;
 const nuovo = c => !prossimamente(c) && (Date.parse(OGGI) - Date.parse(c.data_aggiunta)) / 864e5 <= 30;
-const catalogo = () => DB.contenuto.filter(c => visibile(c) && !prossimamente(c));
+// video che YouTube non lascia vedere fuori dal suo sito: si nascondono dal catalogo
+const YT_BLOCCATI_NOTI = ['H0fWuHCc9wA', '8dgEhY5n_9w', 'DhHw_V79EY8'];
+const ytBloccato = c => !!c.youtube && (YT_BLOCCATI_NOTI.includes(c.youtube) || (stato.ytBloccati || []).includes(c.youtube));
+const catalogo = () => DB.contenuto.filter(c => visibile(c) && !prossimamente(c) && !ytBloccato(c));
 const inArrivo = () => DB.contenuto.filter(c => visibile(c) && prossimamente(c)).sort((a, b) => a.data_aggiunta.localeCompare(b.data_aggiunta));
 const fmtGiorno = d => new Date(d + 'T12:00').toLocaleDateString('it-IT', { day: 'numeric', month: 'short' });
 // Lingue: audio originale e sottotitoli (dal catalogo dell'Internet Archive)
@@ -919,7 +922,7 @@ function salvaRiproduzione() {
   return { id: nuovoId, secondi };
 }
 // Film dai canali ufficiali su YouTube: si guardano qui dentro, con il lettore ufficiale di YouTube
-// (youtube-nocookie.com: niente cookie di profilazione finché non si preme play)
+// (lettore ufficiale di YouTube; se YouTube rifiuta il video, videoBloccato() lo spiega e offre il link)
 function apriYoutube(c, ep = null, da = 0) {
   document.querySelectorAll('.hero-video').forEach(v => v.pause());
   // il video: quello dell'episodio (EPISODIO.id_video) oppure quello del film (FILM.id_video)
@@ -930,13 +933,15 @@ function apriYoutube(c, ep = null, da = 0) {
   const el = document.createElement('div');
   el.className = 'player vero yt'; el.id = 'player';
   el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Riproduzione di ' + c.titolo);
-  el.innerHTML = `<iframe class="yt-frame" src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(vid)}?autoplay=1&rel=0&playsinline=1&modestbranding=1&hl=it&enablejsapi=1&origin=${encodeURIComponent(location.origin)}${+da ? '&start=' + Math.round(+da) : ''}"
+  el.innerHTML = `<iframe class="yt-frame" src="https://www.youtube.com/embed/${encodeURIComponent(vid)}?autoplay=1&rel=0&playsinline=1&modestbranding=1&hl=it&enablejsapi=1&origin=${encodeURIComponent(location.origin)}${+da ? '&start=' + Math.round(+da) : ''}"
       title="${esc(c.titolo)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
     <div class="pl-top">
       <button class="pl-indietro" data-azione="pl-chiudi" aria-label="${T('chiudi_player')}">‹</button>
       <div class="pl-titolo"><b>${esc(c.titolo)}</b><small>${ep ? `S${ep.n_stagione}:E${ep.n_episodio} «${esc(ep.titolo)}»` : esc(infoBreve(c))} · dal canale ufficiale ${esc(c.canale || 'Minerva Pictures')}</small></div>
       ${prossimo ? `<button class="btn grigio piccolo-g pl-prossimo-yt" data-azione="pl-prossimo">${T('ep_successivo')} ›</button>` : ''}
+      <a class="btn grigio piccolo-g pl-su-yt" href="https://www.youtube.com/watch?v=${encodeURIComponent(vid)}${+da ? '&t=' + Math.round(+da) : ''}" target="_blank" rel="noopener">Non parte? Guarda su YouTube ↗</a>
     </div>`;
+  player.vid = vid;
   document.body.appendChild(el); document.body.classList.add('no-scroll');
   el.querySelector('.pl-indietro').focus();
   // la RIPRODUZIONE nasce subito (così resta anche se si chiude la scheda) e poi si aggiorna con i secondi veri
@@ -973,6 +978,7 @@ function salvaRiproduzioneYt() {
 window.addEventListener('message', e => {
   if (!player?.yt || !['https://www.youtube-nocookie.com', 'https://www.youtube.com'].includes(e.origin)) return;
   let d; try { d = typeof e.data === 'string' ? JSON.parse(e.data) : e.data; } catch (err) { return; }
+  if (d && d.event === 'onError') return videoBloccato(d.info);
   const info = d && d.event === 'infoDelivery' && d.info; if (!info) return;
   if (typeof info.currentTime === 'number' && info.currentTime > player.max) player.max = info.currentTime;
   if (typeof info.duration === 'number' && info.duration > 0) player.durata = info.duration;
@@ -981,6 +987,18 @@ window.addEventListener('message', e => {
     if (player.prossimo) avantiEpisodio();
   }
 });
+// YouTube ha rifiutato il video (codici 100, 101, 150, 152, 153): lo si dice chiaro e si offre un'alternativa
+function videoBloccato(codice) {
+  const el = $('#player'); if (!el || el.querySelector('.pl-errore')) return;
+  const vid = player.vid, rimosso = +codice === 100;
+  if (vid && !player.ep) { stato.ytBloccati = [...new Set([...(stato.ytBloccati || []), vid])]; salva(); }
+  if (player.rec) { stato.riproduzione = stato.riproduzione.filter(r => r !== player.rec); player.rec = null; salva(); }
+  el.insertAdjacentHTML('beforeend', `<div class="pl-errore" role="alert">
+    <h2>${rimosso ? 'Questo film è stato tolto da YouTube' : 'YouTube non lascia vedere questo film fuori dal suo sito'}</h2>
+    <p>${rimosso ? 'Il canale lo ha rimosso.' : 'Il canale ha bloccato la visione su altri siti. Su YouTube invece si vede.'} L'ho tolto dal catalogo di Lanterna.</p>
+    <div class="pl-errore-btn">${rimosso ? '' : `<a class="btn bianco" href="https://www.youtube.com/watch?v=${encodeURIComponent(vid)}" target="_blank" rel="noopener">Guarda su YouTube ↗</a>`}
+      <button class="btn grigio" data-azione="pl-chiudi">Scegli un altro film</button></div></div>`);
+}
 function chiudiPlayer(poi) {
   if (!player) return;
   const v = $('#pl-video');
@@ -1398,7 +1416,7 @@ function apriAnteprima(src) {
     const inizio = Math.round((sotto(c)?.durata_min || 90) * 60 * 0.15);
     f.className = 'ant-video ant-yt'; f.tabIndex = -1; f.setAttribute('aria-hidden', 'true'); f.title = 'Anteprima';
     f.allow = 'autoplay; encrypted-media';
-    f.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(c.youtube)}?autoplay=1&mute=1&controls=0&modestbranding=1&rel=0&playsinline=1&iv_load_policy=3&disablekb=1&fs=0&start=${inizio}`;
+    f.src = `https://www.youtube.com/embed/${encodeURIComponent(c.youtube)}?autoplay=1&mute=1&controls=0&modestbranding=1&rel=0&playsinline=1&iv_load_policy=3&disablekb=1&fs=0&start=${inizio}`;
     f.addEventListener('load', () => setTimeout(() => f.classList.add('on'), 900), { once: true });
     el.querySelector('.ant-img').appendChild(f);
   }, 700);
@@ -1522,7 +1540,7 @@ function avviaVideoSfondo() {
       yt.classList.add('caricato');
       const f = document.createElement('iframe');
       f.className = 'hero-video hero-yt-frame'; f.tabIndex = -1; f.title = 'Anteprima'; f.allow = 'autoplay; encrypted-media';
-      f.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(yt.dataset.yt)}?autoplay=1&mute=1&controls=0&modestbranding=1&rel=0&playsinline=1&iv_load_policy=3&disablekb=1&fs=0&enablejsapi=1&start=${yt.dataset.start}&origin=${encodeURIComponent(location.origin)}`;
+      f.src = `https://www.youtube.com/embed/${encodeURIComponent(yt.dataset.yt)}?autoplay=1&mute=1&controls=0&modestbranding=1&rel=0&playsinline=1&iv_load_policy=3&disablekb=1&fs=0&enablejsapi=1&start=${yt.dataset.start}&origin=${encodeURIComponent(location.origin)}`;
       f.addEventListener('load', () => setTimeout(() => {
         if (!f.isConnected) return;
         f.classList.add('on');

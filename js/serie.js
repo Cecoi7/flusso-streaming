@@ -1,5 +1,5 @@
 // Lanterna — SERIE TV complete doppiate in italiano, dai canali YouTube ufficiali (Minerva Pictures: Film&Clips; Yamato Video).
-// Ogni serie è un CONTENUTO di tipo 'serie' (sottotipo SERIE della generalizzazione) con i suoi EPISODI (relazione COMPOSTA_DA).
+// Ogni serie è un CONTENUTO di tipo 'serie' (collegato a SERIE con la relazione È_UNA_SERIE) con i suoi EPISODI (relazione COMPOSTA_DA).
 // id_video = codice del video su YouTube (youtube.com/watch?v=...). File generato automaticamente.
 [
 [9001, "vRAljOrQaRc", "Avventure ad High River", 2000, "Dopo un guaio con la legge, Caitlin, una ragazza di città ribelle e viziata, viene mandata a vivere da lontani parenti in un ranch del Montana. Tra cavalli, lavoro nei campi e nuovi amici impara a fidarsi degli altri.", "7+", "en", "Film&Clips in Italiano", "", 17574, "Lindsay Felton, Ken Tremblett, Cynthia Belliveau, Jeremy Foley", "conclusa", [1, 8]],

@@ -69,9 +69,10 @@ Singolo addebito relativo a un abbonamento.
 | esito | ENUM('ok','rifiutato','rimborsato') | | Obbl. | |
 | codice_transazione | VARCHAR(40) | UNIQUE | Opz. | assente se il pagamento è rifiutato |
 
-## 6. CONTENUTO — *superclasse della generalizzazione*
-Qualsiasi elemento del catalogo. Generalizzazione **totale ed esclusiva** (t, e): ogni contenuto è
-esattamente un FILM o una SERIE.
+## 6. CONTENUTO
+Qualsiasi elemento del catalogo. Ogni contenuto è un film oppure una serie: i dati propri del film
+stanno nell'entità FILM, quelli della serie nell'entità SERIE, collegate a CONTENUTO dalle relazioni
+1:1 È_UN_FILM ed È_UNA_SERIE.
 
 | Attributo | Tipo | Chiave | Obbl./Opz. | Note |
 |---|---|---|---|---|
@@ -86,14 +87,18 @@ esattamente un FILM o una SERIE.
 | copertina | VARCHAR(255) | | Opz. | indirizzo dell'immagine del titolo (anteprima di YouTube o locandina) |
 | esclusivo | BOOLEAN | | Obbl. | TRUE = si guarda solo con i piani Standard e Premium, senza pubblicità (i classici dell'Internet Archive) |
 
-### 7. FILM (sottotipo di CONTENUTO)
+### 7. FILM — *entità debole*
+I dati che hanno solo i film. Non ha una chiave propria: si identifica con il CONTENUTO a cui è collegato
+(relazione È_UN_FILM, identificatore esterno).
 | Attributo | Tipo | Chiave | Obbl./Opz. | Note |
 |---|---|---|---|---|
 | durata_min | SMALLINT | | Obbl. | |
 | paese_produzione | CHAR(2) | | Opz. | |
 | id_video | VARCHAR(200) | UNIQUE | Obbl. | codice del video su YouTube (youtube.com/watch?v={id_video}); per gli esclusivi il percorso del file su archive.org |
 
-### 8. SERIE (sottotipo di CONTENUTO)
+### 8. SERIE — *entità debole*
+I dati che hanno solo le serie. Si identifica con il CONTENUTO a cui è collegata (relazione È_UNA_SERIE,
+identificatore esterno).
 | Attributo | Tipo | Chiave | Obbl./Opz. | Note |
 |---|---|---|---|---|
 | stato | ENUM('in corso','conclusa') | | Obbl. | |
@@ -103,9 +108,8 @@ esattamente un FILM o una SERIE.
 Episodio di una serie. Ha un codice proprio (`id_episodio`); la coppia (n_stagione, n_episodio) è
 unica **all'interno della stessa serie**.
 
-> Perché non è un'entità debole? SERIE è una figlia della generalizzazione e non ha un identificatore
-> proprio (lo eredita da CONTENUTO): l'editor buildER non permette di "importare" un identificatore da
-> un'entità figlia, quindi EPISODIO ha un identificatore interno.
+> Perché non è un'entità debole? Ha già un codice suo, id_episodio, che basta a riconoscerla. La serie
+> a cui appartiene si trova con la relazione COMPOSTA_DA.
 
 | Attributo | Tipo | Chiave | Obbl./Opz. | Note |
 |---|---|---|---|---|
@@ -165,6 +169,8 @@ Ogni volta che un profilo guarda un film o un episodio. L'app la inserisce quand
 | SOTTOSCRIVE | UTENTE (0,N) — ABBONAMENTO (1,1) | 1:N | | — | storico degli abbonamenti dell'utente |
 | RIF_PIANO | PIANO (0,N) — ABBONAMENTO (1,1) | 1:N | | — | ogni abbonamento è di un piano |
 | SALDATO_DA | ABBONAMENTO (0,N) — PAGAMENTO (1,1) | 1:N | | — | i pagamenti mensili |
+| È_UN_FILM | CONTENUTO (0,1) — FILM (1,1) | 1:1 | **identificante** | — | i dati propri di un contenuto che è un film |
+| È_UNA_SERIE | CONTENUTO (0,1) — SERIE (1,1) | 1:1 | **identificante** | — | i dati propri di un contenuto che è una serie |
 | COMPOSTA_DA | SERIE (1,N) — EPISODIO (1,1) | 1:N | | — | episodi della serie |
 | CLASSIFICATO | CONTENUTO (1,N) — GENERE (0,N) | **N:M** | | — | un contenuto ha uno o più generi |
 | PARTECIPA | PERSONA (1,N) — CONTENUTO (0,N) | **N:M** | | ruolo, personaggio (opz.) | cast e regia |
@@ -175,15 +181,15 @@ Ogni volta che un profilo guarda un film o un episodio. L'app la inserisce quand
 | RIPRODUCE | CONTENUTO (0,N) — RIPRODUZIONE (1,1) | 1:N | | — | cosa è stato riprodotto |
 | RIF_EPISODIO | EPISODIO (0,N) — RIPRODUZIONE (0,1) | 1:N | | — | solo se il contenuto è una serie |
 
-## Generalizzazione
+## FILM e SERIE
 
-CONTENUTO ⟶ { FILM, SERIE } — **totale** (non esistono contenuti "generici") ed
-**esclusiva** (un contenuto non può essere sia film sia serie).
+Il diagramma usa solo entità, relazioni e attributi. CONTENUTO contiene i dati comuni a tutti i titoli
+(titolo, anno, trama, canale…). I dati che ha solo un film (durata, id_video) stanno in FILM; quelli che ha
+solo una serie (stato) stanno in SERIE. Le due relazioni 1:1 È_UN_FILM ed È_UNA_SERIE le collegano a CONTENUTO.
 
-**Ristrutturazione scelta** (per lo schema logico): *accorpamento delle figlie nel padre è scartato*
-perché FILM e SERIE hanno attributi diversi; si mantengono **due tabelle figlie collegate
-al padre** con la stessa chiave (`id_contenuto` è PK e FK). Così le relazioni CLASSIFICATO,
-PARTECIPA, CONTIENE, VALUTA e RIPRODUCE restano collegate a un'unica tabella CONTENUTO.
+Nello schema logico FILM e SERIE diventano due tabelle con chiave `id_contenuto`, che è insieme chiave
+primaria e chiave esterna verso CONTENUTO. Così le relazioni CLASSIFICATO, PARTECIPA, CONTIENE, VALUTA e
+RIPRODUCE restano collegate a un'unica tabella CONTENUTO.
 
 ## Vincoli che il diagramma non esprime
 
@@ -195,4 +201,5 @@ PARTECIPA, CONTIENE, VALUTA e RIPRODUCE restano collegate a un'unica tabella CON
 5. VALUTA.voto è compreso tra 1 e 5.
 6. Un utente ha al massimo tanti profili quanti ne permette il piano del suo abbonamento attivo (PIANO.profili_max).
 7. Le riproduzioni contemporanee di un utente non superano PIANO.schermi_max.
-8. Un contenuto con esclusivo = TRUE si può riprodurre solo se l'abbonamento attivo è di un piano Standard o Premium.
+8. Ogni contenuto è collegato a un FILM oppure a una SERIE, mai a tutti e due (È_UN_FILM ed È_UNA_SERIE sono alternative).
+9. Un contenuto con esclusivo = TRUE si può riprodurre solo se l'abbonamento attivo è di un piano Standard o Premium.

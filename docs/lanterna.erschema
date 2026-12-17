@@ -4,10 +4,10 @@
  "savedAt": "2026-11-26T09:37:05.330698+00:00",
  "diagram": {
   "meta": {
-   "name": "Lanterna - schema a orbite",
+   "name": "Lanterna - diagramma E/R",
    "version": 1
   },
-  "notes": "CONTENUTO al centro; anelli: 1 relazioni dirette, 2 entità collegate, 3-5 entità più lontane.",
+  "notes": "A sinistra gli abbonamenti, al centro utenti e attività, a destra il catalogo. FILM e SERIE sono collegati a CONTENUTO da due relazioni 1:1.",
   "nodes": [
    {
     "id": "CONTENUTO",
@@ -43,6 +43,16 @@
       "id": "participation-04c00c2c-6136-4042-8898-f401ee22bbb7",
       "relationshipId": "VALUTA",
       "cardinality": "(0,N)"
+     },
+     {
+      "id": "participation-È_UN_FILM-CONTENUTO",
+      "relationshipId": "È_UN_FILM",
+      "cardinality": "(0,1)"
+     },
+     {
+      "id": "participation-È_UNA_SERIE-CONTENUTO",
+      "relationshipId": "È_UNA_SERIE",
+      "cardinality": "(0,1)"
      }
     ],
     "internalIdentifiers": [
@@ -62,8 +72,28 @@
     "y": 2318.0,
     "width": 140,
     "height": 64,
-    "isWeak": false,
-    "relationshipParticipations": []
+    "isWeak": true,
+    "relationshipParticipations": [
+     {
+      "id": "participation-È_UN_FILM-FILM",
+      "relationshipId": "È_UN_FILM",
+      "cardinality": "(1,1)"
+     }
+    ],
+    "externalIdentifiers": [
+     {
+      "id": "externalIdentifier-FILM-1",
+      "importedParts": [
+       {
+        "id": "externalIdentifierPart-FILM-1-1",
+        "relationshipId": "È_UN_FILM",
+        "sourceEntityId": "CONTENUTO",
+        "importedIdentifierId": "internalIdentifier-ers-CONTENUTO-1"
+       }
+      ],
+      "localAttributeIds": []
+     }
+    ]
    },
    {
     "id": "SERIE",
@@ -73,12 +103,31 @@
     "y": 2318.0,
     "width": 140,
     "height": 64,
-    "isWeak": false,
+    "isWeak": true,
     "relationshipParticipations": [
      {
       "id": "participation-800ad6a4-c960-4630-ad18-9b0f475318ac",
       "relationshipId": "COMPOSTA_DA",
       "cardinality": "(1,N)"
+     },
+     {
+      "id": "participation-È_UNA_SERIE-SERIE",
+      "relationshipId": "È_UNA_SERIE",
+      "cardinality": "(1,1)"
+     }
+    ],
+    "externalIdentifiers": [
+     {
+      "id": "externalIdentifier-SERIE-1",
+      "importedParts": [
+       {
+        "id": "externalIdentifierPart-SERIE-1-1",
+        "relationshipId": "È_UNA_SERIE",
+        "sourceEntityId": "CONTENUTO",
+        "importedIdentifierId": "internalIdentifier-ers-CONTENUTO-1"
+       }
+      ],
+      "localAttributeIds": []
      }
     ]
    },
@@ -1445,6 +1494,24 @@
     "isIdentifier": false,
     "isCompositeInternal": false,
     "isMultivalued": false
+   },
+   {
+    "id": "È_UN_FILM",
+    "type": "relationship",
+    "label": "È_UN_FILM",
+    "x": 1835.0,
+    "y": 1911.0,
+    "width": 130,
+    "height": 78
+   },
+   {
+    "id": "È_UNA_SERIE",
+    "type": "relationship",
+    "label": "È_UNA_SERIE",
+    "x": 1535.0,
+    "y": 1911.0,
+    "width": 130,
+    "height": 78
    }
   ],
   "edges": [
@@ -2299,40 +2366,43 @@
     "participationId": "participation-4e699585-e240-4e66-a532-0112a7ade37f"
    },
    {
-    "id": "inheritance-FILM-CONTENUTO-1",
-    "type": "inheritance",
-    "sourceId": "FILM",
+    "id": "connector-È_UN_FILM-CONTENUTO-1",
+    "type": "connector",
+    "sourceId": "È_UN_FILM",
     "targetId": "CONTENUTO",
     "label": "",
     "lineStyle": "solid",
-    "isaDisjointness": "disjoint",
-    "isaCompleteness": "total",
-    "generalizationGroupId": "TIPO_CONTENUTO"
+    "participationId": "participation-È_UN_FILM-CONTENUTO"
    },
    {
-    "id": "inheritance-SERIE-CONTENUTO-1",
-    "type": "inheritance",
-    "sourceId": "SERIE",
+    "id": "connector-È_UN_FILM-FILM-1",
+    "type": "connector",
+    "sourceId": "È_UN_FILM",
+    "targetId": "FILM",
+    "label": "",
+    "lineStyle": "solid",
+    "participationId": "participation-È_UN_FILM-FILM"
+   },
+   {
+    "id": "connector-È_UNA_SERIE-CONTENUTO-1",
+    "type": "connector",
+    "sourceId": "È_UNA_SERIE",
     "targetId": "CONTENUTO",
     "label": "",
     "lineStyle": "solid",
-    "isaDisjointness": "disjoint",
-    "isaCompleteness": "total",
-    "generalizationGroupId": "TIPO_CONTENUTO"
+    "participationId": "participation-È_UNA_SERIE-CONTENUTO"
+   },
+   {
+    "id": "connector-È_UNA_SERIE-SERIE-1",
+    "type": "connector",
+    "sourceId": "È_UNA_SERIE",
+    "targetId": "SERIE",
+    "label": "",
+    "lineStyle": "solid",
+    "participationId": "participation-È_UNA_SERIE-SERIE"
    }
   ],
-  "generalizationGroups": [
-   {
-    "id": "TIPO_CONTENUTO",
-    "supertypeId": "CONTENUTO",
-    "subtypeIds": [
-     "FILM",
-     "SERIE"
-    ],
-    "isaCompleteness": "total",
-    "isaDisjointness": "disjoint"
-   }
-  ]
+  "generalizationGroups": []
  },
  "view": {
   "current": "er",

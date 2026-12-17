@@ -87,7 +87,7 @@ DB.genere = [
 //   js/youtube.js -> CONTENUTO (tipo 'film') + FILM + CLASSIFICATO  (1905 film completi in italiano)
 //   js/serie.js   -> CONTENUTO (tipo 'serie') + SERIE + EPISODIO + CLASSIFICATO  (4 serie, 103 episodi)
 //   js/collega.js -> PERSONA + PARTECIPA (registi e attori di ogni titolo)
-// CONTENUTO è la superclasse della generalizzazione; "tipo" è il discriminatore (film | serie).
+// CONTENUTO ha i dati comuni; "tipo" dice se è un film o una serie (FILM e SERIE sono collegate con È_UN_FILM ed È_UNA_SERIE).
 // FILM ed EPISODIO hanno id_video: il codice del video sul canale YouTube ufficiale (youtube.com/watch?v=id_video).
 DB.contenuto = [];
 DB.film = [];
@@ -158,9 +158,9 @@ DB.meta = {
   piano: { tipo: 'Entità', pk: ['id_piano'], fk: [] },
   abbonamento: { tipo: 'Entità', pk: ['id_abbonamento'], fk: ['id_utente', 'id_piano'] },
   pagamento: { tipo: 'Entità', pk: ['id_pagamento'], fk: ['id_abbonamento'] },
-  contenuto: { tipo: 'Entità (superclasse)', pk: ['id_contenuto'], fk: [] },
-  film: { tipo: 'Sottotipo di CONTENUTO', pk: ['id_contenuto'], fk: ['id_contenuto'] },
-  serie: { tipo: 'Sottotipo di CONTENUTO', pk: ['id_contenuto'], fk: ['id_contenuto'] },
+  contenuto: { tipo: 'Entità', pk: ['id_contenuto'], fk: [] },
+  film: { tipo: 'Entità debole (È_UN_FILM)', pk: ['id_contenuto'], fk: ['id_contenuto'] },
+  serie: { tipo: 'Entità debole (È_UNA_SERIE)', pk: ['id_contenuto'], fk: ['id_contenuto'] },
   episodio: { tipo: 'Entità', pk: ['id_episodio'], fk: ['id_serie'] },
   genere: { tipo: 'Entità', pk: ['id_genere'], fk: [] },
   persona: { tipo: 'Entità', pk: ['id_persona'], fk: [] },

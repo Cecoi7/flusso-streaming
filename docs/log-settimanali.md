@@ -13,3 +13,6 @@ Ho cambiato il catalogo: ora sono 1.905 film completi in italiano presi dai cana
 
 **Mercoledì 9/12**
 Ho rimesso le serie TV (4 serie, 103 episodi doppiati in italiano), così la generalizzazione FILM / SERIE e la relazione COMPOSTA_DA si vedono nell'app. Ho creato PERSONA e PARTECIPA dai nomi di registi e attori (3.614 persone), con una pagina per ogni attore. Ho portato dentro l'app le pagine Database, SQL Lab, Statistiche e Schema E/R. Ho corretto la RIPRODUZIONE: ora salva i secondi guardati davvero e "Continua a guardare" riparte dal punto giusto. Ho aggiornato diagramma E/R, schema SQL, documenti e PDF.
+
+**Giovedì 17/12**
+Ho tolto la generalizzazione CONTENUTO → FILM / SERIE, così il diagramma usa solo entità, relazioni e attributi. FILM e SERIE sono diventate entità deboli, collegate a CONTENUTO con due relazioni 1:1 (È_UN_FILM ed È_UNA_SERIE) da cui prendono la chiave id_contenuto. Le tabelle dello schema logico non cambiano. Ho rifatto il diagramma in buildER e ho aggiornato documenti, PDF, presentazione e video.

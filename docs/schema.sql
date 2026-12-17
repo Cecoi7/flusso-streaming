@@ -1,6 +1,6 @@
 -- Lanterna — schema logico (MySQL 8)
--- Traduzione del diagramma E/R. La generalizzazione CONTENUTO -> FILM/SERIE
--- è ristrutturata con tabelle figlie che condividono la chiave del padre.
+-- Traduzione del diagramma E/R. FILM e SERIE sono collegate a CONTENUTO dalle relazioni 1:1
+-- È_UN_FILM ed È_UNA_SERIE: la loro chiave id_contenuto è insieme chiave primaria ed esterna.
 
 CREATE TABLE utente (
   id_utente          INT AUTO_INCREMENT PRIMARY KEY,
@@ -59,10 +59,10 @@ CREATE TABLE pagamento (
   FOREIGN KEY (id_abbonamento) REFERENCES abbonamento(id_abbonamento)
 );
 
--- Superclasse della generalizzazione
+-- Catalogo: i dati comuni a film e serie
 CREATE TABLE contenuto (
   id_contenuto        INT AUTO_INCREMENT PRIMARY KEY,
-  tipo                ENUM('film','serie') NOT NULL, -- discriminatore (t,e)
+  tipo                ENUM('film','serie') NOT NULL, -- dice se il contenuto è un film o una serie
   titolo              VARCHAR(120) NOT NULL,
   anno_uscita         YEAR         NULL,
   trama               TEXT         NULL,

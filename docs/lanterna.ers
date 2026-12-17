@@ -62,10 +62,12 @@ entity CONTENUTO {
 entity FILM {
     durata_min,
     paese_produzione (zero..one),
-    id_video
+    id_video,
+    identifier(È_UN_FILM)
 }
 entity SERIE {
-    stato
+    stato,
+    identifier(È_UNA_SERIE)
 }
 entity EPISODIO {
     id_episodio,
@@ -171,8 +173,11 @@ relationship VALUTA (
     data
 }
 
-/* Generalizations */
-generalization TIPO_CONTENUTO (t, e) CONTENUTO {
-    FILM,
-    SERIE
-}
+relationship È_UN_FILM (
+    CONTENUTO: zero..one,
+    FILM: one..one
+)
+relationship È_UNA_SERIE (
+    CONTENUTO: zero..one,
+    SERIE: one..one
+)

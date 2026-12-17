@@ -62,13 +62,13 @@ const ESEMPI_SQL = [
 FROM contenuto
 WHERE tipo = 'film' AND anno_uscita IS NOT NULL
 ORDER BY anno_uscita DESC
-LIMIT 20;`, d: 'La query più semplice: filtra con WHERE, ordina con ORDER BY e tiene le prime 20 righe con LIMIT. Il campo <i>tipo</i> è il discriminatore della generalizzazione.' },
-  { t: 'Film con la loro durata', c: 'Generalizzazione · JOIN', s: `-- padre (contenuto) + figlia (film): stessa chiave id_contenuto
+LIMIT 20;`, d: 'La query più semplice: filtra con WHERE, ordina con ORDER BY e tiene le prime 20 righe con LIMIT. Il campo <i>tipo</i> dice se il contenuto è un film o una serie.' },
+  { t: 'Film con la loro durata', c: '1:1 È_UN_FILM · JOIN', s: `-- contenuto + film: stessa chiave id_contenuto
 SELECT c.titolo, f.durata_min, c.anno_uscita
 FROM contenuto c
 JOIN film f ON f.id_contenuto = c.id_contenuto
 ORDER BY f.durata_min DESC
-LIMIT 20;`, d: 'La generalizzazione è stata ristrutturata con tabelle figlie: per leggere un film si unisce la riga del padre con quella della figlia sulla stessa chiave.' },
+LIMIT 20;`, d: 'La relazione 1:1 È_UN_FILM diventa la chiave id_contenuto della tabella film: per leggere un film si unisce la riga di contenuto con quella di film sulla stessa chiave.' },
   { t: 'Gli episodi di una serie', c: '1:N COMPOSTA_DA · JOIN', s: `SELECT e.n_stagione AS st, e.n_episodio AS ep, e.titolo, e.durata_min
 FROM episodio e
 JOIN contenuto c ON c.id_contenuto = e.id_serie
@@ -110,7 +110,7 @@ ORDER BY c.anno_uscita;`, d: 'L\'attributo <i>esclusivo</i> di CONTENUTO dice qu
 FROM contenuto
 GROUP BY canale
 ORDER BY titoli DESC;`, d: 'Ogni titolo viene dal canale YouTube ufficiale di chi ne ha i diritti (attributo <i>canale</i> di CONTENUTO). CASE WHEN dentro SUM conta solo le serie.' },
-  { t: 'Dove si trova ogni video', c: 'CONCAT · generalizzazione', s: `-- il database non contiene i video, solo il loro codice su YouTube
+  { t: 'Dove si trova ogni video', c: 'CONCAT · È_UN_FILM', s: `-- il database non contiene i video, solo il loro codice su YouTube
 SELECT c.titolo,
        CONCAT('https://www.youtube.com/watch?v=', f.id_video) AS indirizzo
 FROM contenuto c
@@ -331,7 +331,7 @@ document.addEventListener('mousemove', ev => {
 pagine.er = () => pagina(`${datiNav('er')}<h1>Diagramma E/R</h1>
   <div class="stat">
     <div><b>13</b><small>entità</small></div><div><b>4</b><small>relazioni N:M</small></div>
-    <div><b>1</b><small>generalizzazione (t,e)</small></div><div><b>1</b><small>entità debole (PROFILO)</small></div>
+    <div><b>15</b><small>relazioni in tutto</small></div><div><b>3</b><small>entità deboli (PROFILO, FILM, SERIE)</small></div>
   </div>
   <div class="er-guida">
     <div><span class="er-pallino a3"></span><b>A sinistra</b><small>abbonamenti: piano, abbonamento, pagamento</small></div>
@@ -367,7 +367,8 @@ pagine.er = () => pagina(`${datiNav('er')}<h1>Diagramma E/R</h1>
     <li class="nm"><b>PARTECIPA</b> PERSONA (1,N) — CONTENUTO (0,N) <small>N:M · ruolo, personaggio</small></li>
     <li class="nm"><b>CONTIENE</b> PLAYLIST (0,N) — CONTENUTO (0,N) <small>N:M · posizione, data_aggiunta</small></li>
     <li class="nm"><b>VALUTA</b> PROFILO (0,N) — CONTENUTO (0,N) <small>N:M · voto, data</small></li>
-    <li><b>Generalizzazione</b> CONTENUTO → FILM | SERIE <small>totale, esclusiva</small></li>
+    <li><b>È_UN_FILM</b> CONTENUTO (0,1) — FILM (1,1) <small>1:1 · identifica FILM</small></li>
+    <li><b>È_UNA_SERIE</b> CONTENUTO (0,1) — SERIE (1,1) <small>1:1 · identifica SERIE</small></li>
   </ul></section></div>`);
 
 function preparaSchema() {

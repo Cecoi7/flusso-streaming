@@ -44,9 +44,9 @@ Ogni profilo può:
 | 3 | PIANO | Tipo di abbonamento offerto (prezzo, qualità, schermi) |
 | 4 | ABBONAMENTO | Sottoscrizione di un piano da parte di un utente in un periodo |
 | 5 | PAGAMENTO | Singolo addebito relativo a un abbonamento |
-| 6 | CONTENUTO | Elemento del catalogo (superclasse della **generalizzazione**) |
-| 7 | FILM | Sottotipo di contenuto |
-| 8 | SERIE | Sottotipo di contenuto, composta da episodi |
+| 6 | CONTENUTO | Elemento del catalogo, con i dati comuni a film e serie |
+| 7 | FILM | Dati propri di un film (entità **debole**, legata a CONTENUTO da È_UN_FILM) |
+| 8 | SERIE | Dati propri di una serie, composta da episodi (entità **debole**, legata a CONTENUTO da È_UNA_SERIE) |
 | 9 | EPISODIO | Episodio di una serie (stagione, numero, titolo, durata) |
 | 10 | GENERE | Genere di un contenuto (Horror, Commedia, Fantascienza…) |
 | 11 | PERSONA | Attore o regista |
@@ -58,5 +58,5 @@ Requisiti richiesti e come sono soddisfatti:
 - **Almeno 10 entità** → 13 entità.
 - **Almeno 2 relazioni N:M** → 4: CLASSIFICATO (contenuto–genere), PARTECIPA (persona–contenuto),
   CONTIENE (playlist–contenuto), VALUTA (profilo–contenuto).
-- **1 generalizzazione** → CONTENUTO ⟶ FILM / SERIE (totale ed esclusiva).
-- **1 entità debole** → PROFILO (dipende da UTENTE: è identificato da utente + nome del profilo).
+- **Entità deboli** → PROFILO (identificato da utente + nome del profilo), FILM e SERIE (identificati dal contenuto a cui sono collegati).
+- **Solo entità, relazioni e attributi**: film e serie non sono una generalizzazione, ma due entità collegate a CONTENUTO con le relazioni 1:1 È_UN_FILM ed È_UNA_SERIE.

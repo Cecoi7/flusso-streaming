@@ -23,7 +23,7 @@ Il progetto è nato come **Flusso** (tema B: piattaforma di streaming) ed è sta
 | `docs/domande-presentazione.md` | Ripasso: domande possibili sul modello e sull'app, con le risposte |
 
 ## Il modello
-- **13 entità:** UTENTE, PROFILO (*debole*), PIANO, ABBONAMENTO, PAGAMENTO, CONTENUTO → FILM | SERIE (*generalizzazione totale ed esclusiva*), EPISODIO, GENERE, PERSONA, PLAYLIST, RIPRODUZIONE.
+- **13 entità:** UTENTE, PROFILO (*debole*), PIANO, ABBONAMENTO, PAGAMENTO, CONTENUTO, FILM e SERIE (*deboli*, collegati a CONTENUTO dalle relazioni 1:1 È_UN_FILM ed È_UNA_SERIE), EPISODIO, GENERE, PERSONA, PLAYLIST, RIPRODUZIONE.
 - **4 relazioni N:M:** CLASSIFICATO (contenuto–genere), PARTECIPA (persona–contenuto, con ruolo), CONTIENE (playlist–contenuto, con posizione), VALUTA (profilo–contenuto, con voto).
 - Nello schema logico diventano **17 tabelle** (`docs/schema.sql`).
 
@@ -33,7 +33,7 @@ Il progetto è nato come **Flusso** (tema B: piattaforma di streaming) ed è sta
 | Accesso, registrazione, **Account** | UTENTE, ABBONAMENTO, PIANO, PAGAMENTO |
 | **Chi vuole guardare?** | PROFILO (entità debole); quanti profili si possono creare dipende da PIANO.profili_max |
 | **Home**, **Film**, **Serie TV**, **Nuovi e popolari** | CONTENUTO, FILM, SERIE, GENERE (CLASSIFICATO), VALUTA per la Top 10 |
-| **Dettaglio** di un titolo | CONTENUTO + sottoclasse, EPISODIO (COMPOSTA_DA), PERSONA (PARTECIPA), VALUTA |
+| **Dettaglio** di un titolo | CONTENUTO + FILM o SERIE, EPISODIO (COMPOSTA_DA), PERSONA (PARTECIPA), VALUTA |
 | **Pagina di un attore** | PERSONA e tutti i suoi titoli (PARTECIPA) |
 | **Lettore** | RIPRODUZIONE: salva i secondi guardati; "Continua a guardare" riparte da lì |
 | **Esclusivi** | CONTENUTO.esclusivo: 20 classici dell'Internet Archive solo per Standard e Premium, senza pubblicità |

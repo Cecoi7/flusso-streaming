@@ -6,14 +6,15 @@ Domande che il prof può fare, con una risposta breve da dire a voce.
 **Quante entità ci sono e quali?**
 13: UTENTE, PROFILO, PIANO, ABBONAMENTO, PAGAMENTO, CONTENUTO, FILM, SERIE, EPISODIO, GENERE, PERSONA, PLAYLIST, RIPRODUZIONE.
 
-**Qual è l'entità debole e perché?**
-PROFILO. Non ha una chiave sua: si identifica con id_utente (preso da UTENTE con la relazione identificante POSSIEDE) più nome_profilo. Così due account diversi possono avere entrambi un profilo "Marco".
+**Quali sono le entità deboli e perché?**
+PROFILO: non ha una chiave sua, si identifica con id_utente (preso da UTENTE con la relazione identificante POSSIEDE) più nome_profilo. Così due account diversi possono avere entrambi un profilo "Marco".
+FILM e SERIE: non hanno una chiave propria, si riconoscono dal CONTENUTO a cui sono collegati (relazioni 1:1 È_UN_FILM ed È_UNA_SERIE).
 
-**Com'è fatta la generalizzazione?**
-CONTENUTO è il padre, FILM e SERIE le figlie. È totale (ogni contenuto è un film o una serie) ed esclusiva (non può essere tutte e due). Nel padre ci sono gli attributi comuni (titolo, anno, canale, esclusivo), nelle figlie quelli propri (FILM: durata_min, id_video; SERIE: stato).
+**Come hai collegato film e serie al catalogo?**
+Senza generalizzazione: il diagramma usa solo entità, relazioni e attributi. In CONTENUTO ci sono i dati comuni (titolo, anno, canale, esclusivo). I dati che ha solo un film (durata_min, id_video) stanno in FILM, quelli di una serie (stato) in SERIE. Due relazioni 1:1, È_UN_FILM ed È_UNA_SERIE, le collegano a CONTENUTO. Un contenuto è collegato a un film oppure a una serie, mai a tutti e due: è un vincolo scritto a parte.
 
-**Come hai tradotto la generalizzazione nello schema logico?**
-Ho tenuto la tabella del padre e due tabelle figlie con la stessa chiave id_contenuto (PK e FK). Non ho accorpato tutto nel padre perché film e serie hanno attributi diversi, e così le relazioni (CLASSIFICATO, PARTECIPA, CONTIENE, VALUTA, RIPRODUCE) restano collegate a una tabella sola.
+**Come hai tradotto È_UN_FILM ed È_UNA_SERIE nello schema logico?**
+Le tabelle film e serie hanno come chiave id_contenuto, che è insieme chiave primaria e chiave esterna verso contenuto. Non ho messo tutto in contenuto perché film e serie hanno attributi diversi, e così le relazioni (CLASSIFICATO, PARTECIPA, CONTIENE, VALUTA, RIPRODUCE) restano collegate a una tabella sola.
 
 **Quali sono le relazioni N:M e che attributi hanno?**
 - CLASSIFICATO: contenuto–genere, senza attributi.
@@ -23,7 +24,7 @@ Ho tenuto la tabella del padre e due tabelle figlie con la stessa chiave id_cont
 Nello schema logico ognuna diventa una tabella con le chiavi delle due entità.
 
 **Perché EPISODIO non è un'entità debole?**
-Perché SERIE è una figlia della generalizzazione e non ha un identificatore suo (lo eredita da CONTENUTO). Ho dato a EPISODIO un codice proprio, id_episodio, e ho messo il vincolo UNIQUE (id_serie, n_stagione, n_episodio).
+Perché ha già un codice suo, id_episodio, che basta a riconoscerlo. La serie si trova con COMPOSTA_DA. Ho messo anche il vincolo UNIQUE (id_serie, n_stagione, n_episodio).
 
 **Che cardinalità ha RIF_EPISODIO e perché?**
 RIPRODUZIONE (0,1): una riproduzione ha un episodio solo se il contenuto è una serie; per i film non c'è. Per questo nelle query serve il LEFT JOIN.
@@ -60,5 +61,5 @@ Un sito che si installa come un'app: ha un manifest (nome, icone, colori) e un s
 1. Leggi il testo e sottolinea i nomi (entità) e i verbi (relazioni).
 2. Per ogni entità scrivi la chiave e 3–4 attributi, segnando gli opzionali (0,1).
 3. Per ogni relazione scrivi le due cardinalità (min,max) chiedendoti "un X quanti Y può avere, almeno e al massimo?".
-4. Cerca se c'è un'entità senza chiave propria (debole) e una "è un tipo di" (generalizzazione).
+4. Cerca se c'è un'entità senza chiave propria: è un'entità debole, con il doppio rettangolo.
 5. Le N:M con dati propri (voto, quantità, data) hanno attributi sulla relazione.

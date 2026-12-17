@@ -193,7 +193,7 @@ h2 { font-size: clamp(28px, 4vw, 52px); line-height: 1.08; margin: 8px 0 18px; f
 </section>
 
 <!-- 3 -->
-<section class="slide" data-titolo="Entità e attributi" data-voce="Queste sono le quattordici entità. Toccandone una vedi i suoi attributi. Il pallino pieno indica l'identificatore, cioè la chiave primaria. Gli attributi con zero uno sono opzionali. I colori indicano tre aree: rosso il catalogo, blu gli utenti e le loro attività, verde gli abbonamenti.">
+<section class="slide" data-titolo="Entità e attributi" data-voce="Queste sono le tredici entità. Toccandone una vedi i suoi attributi. Il pallino pieno indica l'identificatore, cioè la chiave primaria. Gli attributi con zero uno sono opzionali. I colori indicano tre aree: rosso il catalogo, blu gli utenti e le loro attività, verde gli abbonamenti.">
   <div class="kicker entra">2 · Entità e attributi</div>
   <h2 class="entra">13 entità — tocca per vedere gli attributi</h2>
   <div class="ent-layout entra">
@@ -203,14 +203,14 @@ h2 { font-size: clamp(28px, 4vw, 52px); line-height: 1.08; margin: 8px 0 18px; f
 </section>
 
 <!-- 4 -->
-<section class="slide" data-titolo="Requisiti" data-voce="La consegna chiedeva almeno dieci entità, due relazioni molti a molti, una generalizzazione e un'entità debole. Lanterna li supera tutti: tredici entità, quattro relazioni molti a molti, la generalizzazione del contenuto in film e serie, e il profilo come entità debole.">
+<section class="slide" data-titolo="Requisiti" data-voce="La consegna chiedeva almeno dieci entità e due relazioni molti a molti. Lanterna ne ha tredici e quattro. In più ci sono tre entità deboli: il profilo, il film e la serie. Il diagramma usa solo entità, relazioni e attributi.">
   <div class="kicker entra">3 · Requisiti della consegna</div>
   <h2 class="entra">Tutti i requisiti sono rispettati</h2>
   <div class="griglia entra">
     <div class="carta ok"><span class="big">13</span><b>entità</b><small>richieste almeno 10</small></div>
     <div class="carta ok"><span class="big">4</span><b>relazioni N:M</b><small>richieste almeno 2: CLASSIFICATO, PARTECIPA, CONTIENE, VALUTA</small></div>
-    <div class="carta ok"><span class="big">1</span><b>generalizzazione</b><small>CONTENUTO → FILM, SERIE (totale ed esclusiva)</small></div>
-    <div class="carta ok"><span class="big">1</span><b>entità debole</b><small>PROFILO, identificato da utente + nome del profilo</small></div>
+    <div class="carta ok"><span class="big">3</span><b>entità deboli</b><small>PROFILO (utente + nome), FILM e SERIE (identificati dal contenuto)</small></div>
+    <div class="carta ok"><span class="big">15</span><b>relazioni</b><small>solo entità, relazioni e attributi, senza generalizzazioni</small></div>
   </div>
 </section>
 
@@ -233,19 +233,22 @@ h2 { font-size: clamp(28px, 4vw, 52px); line-height: 1.08; margin: 8px 0 18px; f
 </section>
 
 <!-- 7 -->
-<section class="slide" data-titolo="Generalizzazione ed entità debole" data-voce="Due concetti importanti. La generalizzazione: ogni contenuto è o un film o una serie. È totale, perché non esistono contenuti generici, ed esclusiva, perché un contenuto non può essere due cose insieme. Gli attributi comuni stanno nel padre, quelli specifici nei figli. L'entità debole è il profilo: da solo non basta a identificarsi, perché due account diversi possono avere entrambi un profilo Marco. Quindi la sua chiave è l'utente più il nome del profilo.">
+<section class="slide" data-titolo="Film, serie ed entità debole" data-voce="Due concetti importanti. Primo: film e serie. Tutti i dati comuni, come titolo e anno, stanno in CONTENUTO. I dati che ha solo un film stanno in FILM, quelli che ha solo una serie in SERIE. Le collegano due relazioni uno a uno: è un film ed è una serie. Secondo: l'entità debole. Il profilo da solo non basta a identificarsi, perché due account diversi possono avere entrambi un profilo Marco. Quindi la sua chiave è l'utente più il nome del profilo.">
   <div class="kicker entra">6 · Due concetti chiave</div>
-  <h2 class="entra">Generalizzazione ed entità debole</h2>
+  <h2 class="entra">Film, serie ed entità debole</h2>
   <div class="due entra">
-    <div class="concetto"><h3>Generalizzazione (t, e)</h3>
-      <p>Ogni CONTENUTO è <b>esattamente uno</b> fra FILM e SERIE: <b>totale</b> (non esistono contenuti "generici") ed <b>esclusiva</b> (non può essere due cose insieme).</p>
-      <p class="muted">Attributi comuni nel padre (titolo, anno…), specifici nelle figlie (durata_min e id_video del film, stato della serie).</p>
+    <div class="concetto"><h3>CONTENUTO, FILM e SERIE</h3>
+      <p>I dati comuni (titolo, anno, trama…) stanno in <b>CONTENUTO</b>. Quelli che ha solo un film stanno in <b>FILM</b>, quelli di una serie in <b>SERIE</b>.</p>
+      <p class="muted">Le collegano due relazioni <b>1:1</b>, È_UN_FILM ed È_UNA_SERIE. FILM e SERIE sono entità deboli: si riconoscono dal contenuto a cui sono legate.</p>
       <div class="mini-schema"><svg viewBox="0 0 420 170" font-family="Segoe UI, Arial" font-size="14" font-weight="700">
-        <rect x="150" y="8" width="120" height="40" rx="3" fill="#fde8e9" stroke="#c1121f" stroke-width="2.5"/><text x="210" y="33" text-anchor="middle" fill="#c1121f">CONTENUTO</text>
-        <path d="M210 52 L210 92 M110 92 L310 92 M110 92 L110 118 M310 92 L310 118" stroke="#c1121f" stroke-width="2.5" fill="none"/>
-        <polygon points="210,50 201,66 219,66" fill="#c1121f"/><text x="225" y="80" fill="#c1121f" font-size="13">(t, e)</text>
-        <g fill="#fde8e9" stroke="#c1121f" stroke-width="2.5"><rect x="60" y="118" width="100" height="40" rx="3"/><rect x="260" y="118" width="100" height="40" rx="3"/></g>
-        <g fill="#c1121f" text-anchor="middle"><text x="110" y="143">FILM</text><text x="310" y="143">SERIE</text></g>
+        <rect x="150" y="6" width="120" height="38" rx="3" fill="#fde8e9" stroke="#c1121f" stroke-width="2.5"/><text x="210" y="30" text-anchor="middle" fill="#c1121f">CONTENUTO</text>
+        <path d="M185 44 L110 66 M235 44 L310 66 M110 102 L110 120 M310 102 L310 120" stroke="#4b5563" stroke-width="2.5" fill="none"/>
+        <g fill="#fff" stroke="#7f1d1d" stroke-width="2.5"><polygon points="45,84 110,66 175,84 110,102"/><polygon points="245,84 310,66 375,84 310,102"/></g>
+        <g fill="#7f1d1d" text-anchor="middle" font-size="11"><text x="110" y="88">È_UN_FILM</text><text x="310" y="88">È_UNA_SERIE</text></g>
+        <g fill="#fde8e9" stroke="#c1121f" stroke-width="2.5"><rect x="60" y="120" width="100" height="44" rx="3"/><rect x="260" y="120" width="100" height="44" rx="3"/></g>
+        <g fill="none" stroke="#c1121f" stroke-width="2"><rect x="66" y="126" width="88" height="32" rx="2"/><rect x="266" y="126" width="88" height="32" rx="2"/></g>
+        <g fill="#c1121f" text-anchor="middle"><text x="110" y="147">FILM</text><text x="310" y="147">SERIE</text></g>
+        <g fill="#1e3a8a" font-size="11"><text x="118" y="116">(1,1)</text><text x="318" y="116">(1,1)</text><text x="120" y="54">(0,1)</text><text x="268" y="54">(0,1)</text></g>
       </svg></div>
     </div>
     <div class="concetto"><h3>Entità debole: PROFILO</h3>
@@ -267,14 +270,14 @@ h2 { font-size: clamp(28px, 4vw, 52px); line-height: 1.08; margin: 8px 0 18px; f
 </section>
 
 <!-- 8 -->
-<section class="slide" data-titolo="Dallo schema al database" data-voce="Dallo schema concettuale si passa allo schema logico, cioè alle tabelle. Le quattordici entità e le quattro relazioni molti a molti diventano diciotto tabelle. Le relazioni uno a molti diventano chiavi esterne nella tabella dal lato molti. Le entità deboli prendono la chiave del proprietario. La generalizzazione è stata ristrutturata con tre tabelle figlie che hanno la stessa chiave del padre. Lo script SQL completo è nel file schema punto sql.">
+<section class="slide" data-titolo="Dallo schema al database" data-voce="Dallo schema concettuale si passa allo schema logico, cioè alle tabelle. Le tredici entità e le quattro relazioni molti a molti diventano diciassette tabelle. Le relazioni uno a molti diventano chiavi esterne nella tabella dal lato molti. Le entità deboli prendono la chiave del proprietario. Le relazioni uno a uno è un film ed è una serie diventano la chiave delle tabelle film e serie, che è la stessa del contenuto. Lo script SQL completo è nel file schema punto sql.">
   <div class="kicker entra">7 · Schema logico</div>
   <h2 class="entra">Dallo schema E/R alle tabelle</h2>
   <div class="griglia entra">
     <div class="carta"><span class="big">17</span><b>tabelle</b><small>13 entità + 4 relazioni N:M</small></div>
     <div class="carta"><b>Relazioni 1:N</b><small>diventano una chiave esterna nella tabella dal lato N (es. <code>abbonamento.id_utente</code>).</small></div>
     <div class="carta"><b>Relazioni N:M</b><small>diventano tabelle con chiave composta (es. <code>valuta(id_utente, nome_profilo, id_contenuto)</code> + voto).</small></div>
-    <div class="carta"><b>Generalizzazione</b><small>tabelle figlie film e serie con la stessa chiave del padre <code>contenuto</code>.</small></div>
+    <div class="carta"><b>Relazioni 1:1 È_UN_FILM, È_UNA_SERIE</b><small>le tabelle film e serie hanno come chiave <code>id_contenuto</code>, che è anche chiave esterna verso <code>contenuto</code>.</small></div>
   </div>
   <p class="muted entra" style="margin-top:14px">Script completo: <code>docs/schema.sql</code> · Tabelle visibili nell'app, pagina <b>Database</b>.</p>
 </section>
@@ -351,9 +354,9 @@ h2 { font-size: clamp(28px, 4vw, 52px); line-height: 1.08; margin: 8px 0 18px; f
 <script>
 // ===== Dati (dal progetto) =====
 const ENT = [
-  ['CONTENUTO', 'cat', 'superclasse del catalogo', ['id_contenuto*', 'titolo', 'anno_uscita?', 'trama?', 'classificazione_eta', 'lingua_originale', 'data_aggiunta', 'canale', 'copertina?']],
-  ['FILM', 'cat', 'sottotipo di CONTENUTO', ['durata_min', 'paese_produzione?', 'id_video']],
-  ['SERIE', 'cat', 'sottotipo di CONTENUTO', ['stato', 'num_stagioni (derivato)']],
+  ['CONTENUTO', 'cat', 'il catalogo, dati comuni', ['id_contenuto*', 'titolo', 'anno_uscita?', 'trama?', 'classificazione_eta', 'lingua_originale', 'data_aggiunta', 'canale', 'copertina?']],
+  ['FILM', 'cat', 'entità debole, legata da È_UN_FILM', ['durata_min', 'paese_produzione?', 'id_video']],
+  ['SERIE', 'cat', 'entità debole, legata da È_UNA_SERIE', ['stato', 'num_stagioni (derivato)']],
   ['EPISODIO', 'cat', 'episodio di una serie', ['id_episodio*', 'n_stagione', 'n_episodio', 'titolo', 'durata_min', 'trama?', 'id_video']],
   ['GENERE', 'cat', 'es. Horror, Cinema muto', ['id_genere*', 'nome', 'ambito']],
   ['PERSONA', 'cat', 'attori e registi reali', ['id_persona*', 'nome', 'cognome?', 'data_nascita?', 'nazionalita?']],
@@ -371,6 +374,8 @@ const REL = [
   ['SALDATO_DA', 'ABBONAMENTO', '(0,N)', 'PAGAMENTO', '(1,1)', '', 'Ogni abbonamento ha i suoi pagamenti mensili; ogni pagamento riguarda un solo abbonamento.'],
   ['CREA', 'PROFILO', '(0,N)', 'PLAYLIST', '(1,1)', '', 'Un profilo può creare quante playlist vuole (anche nessuna); ogni playlist ha un solo proprietario.'],
   ['RIPRODUCE', 'CONTENUTO', '(0,N)', 'RIPRODUZIONE', '(1,1)', '', 'Ogni riproduzione riguarda un solo contenuto; un contenuto può non essere mai stato visto.'],
+  ['È_UN_FILM', 'CONTENUTO', '(0,1)', 'FILM', '(1,1)', '', '<b>Uno a uno</b>: un contenuto può essere un film; ogni film è un solo contenuto e da lui prende la chiave.'],
+  ['È_UNA_SERIE', 'CONTENUTO', '(0,1)', 'SERIE', '(1,1)', '', '<b>Uno a uno</b>: un contenuto può essere una serie; ogni serie è un solo contenuto e da lui prende la chiave.'],
   ['COMPOSTA_DA', 'SERIE', '(1,N)', 'EPISODIO', '(1,1)', '', 'Una serie ha almeno un episodio; ogni episodio appartiene a una sola serie.'],
   ['VALUTA', 'PROFILO', '(0,N)', 'CONTENUTO', '(0,N)', 'voto, data', '<b>Molti a molti</b>: un profilo vota molti contenuti e un contenuto riceve voti da molti profili. Il voto (1-5) è un attributo della relazione: diventa la tabella <code>valuta</code>.'],
   ['CONTIENE', 'PLAYLIST', '(0,N)', 'CONTENUTO', '(0,N)', 'posizione, data_aggiunta', '<b>Molti a molti</b>: una playlist contiene molti contenuti e un contenuto può stare in molte playlist. La posizione dice l\'ordine.'],
@@ -379,12 +384,12 @@ const REL = [
 ];
 const DOMANDE = [
   ['Perché PROFILO è un\'entità debole?', 'Perché il nome del profilo da solo non lo identifica: due utenti diversi possono avere entrambi un profilo "Marco". La chiave è id_utente + nome_profilo, presa tramite la relazione identificante POSSIEDE.'],
-  ['Perché EPISODIO non è debole?', 'SERIE è figlia della generalizzazione e non ha un identificatore proprio (lo eredita da CONTENUTO), quindi EPISODIO ha un codice id_episodio; la coppia stagione-numero è unica dentro la stessa serie.'],
-  ['Cosa vuol dire (t, e)?', 'Totale: ogni contenuto è per forza un film o una serie. Esclusiva: non può essere due di questi insieme.'],
+  ['Perché EPISODIO non è debole?', 'Perché ha già un codice suo, id_episodio, che basta a riconoscerlo. La serie a cui appartiene si trova con COMPOSTA_DA; la coppia stagione-numero è unica dentro la stessa serie.'],
+  ['Perché FILM e SERIE sono entità deboli?', 'Perché non hanno una chiave propria: si riconoscono dal contenuto a cui sono collegati con le relazioni 1:1 È_UN_FILM ed È_UNA_SERIE.'],
   ['Come si traduce una relazione N:M?', 'Diventa una tabella nuova con le chiavi delle due entità come chiave composta, più gli attributi della relazione (es. valuta con il voto).'],
   ['Cos\'è un attributo derivato?', 'Un valore che si calcola da altri dati: num_stagioni di una SERIE è il massimo n_stagione dei suoi episodi.'],
   ['Perché RIF_EPISODIO è (0,1)?', 'Perché una riproduzione indica un episodio solo se il contenuto è una serie; per i film resta vuota.'],
-  ['Come hai ristrutturato la generalizzazione?', 'Con tabelle figlie (film e serie) che hanno come chiave primaria e chiave esterna id_contenuto del padre.'],
+  ['Come si traduce una relazione 1:1 identificante?', 'La tabella dell\'entità debole prende la chiave dell\'altra: film e serie hanno come chiave id_contenuto, che è insieme chiave primaria ed esterna.'],
   ['Come funziona il motore SQL?', 'Tre fasi: il tokenizer divide la query in parole (SELECT, nomi, numeri…), il parser costruisce l\'albero della query, l\'esecutore fa i JOIN con cicli annidati, poi WHERE, GROUP BY, HAVING, ORDER BY e LIMIT, in quest\'ordine.'],
   ['Differenza tra WHERE e HAVING?', 'WHERE filtra le singole righe prima di raggruppare; HAVING filtra i gruppi dopo il GROUP BY, quindi può usare COUNT, SUM, AVG…'],
   ['Cosa rende l\'app una PWA?', 'Il manifest (nome, icone, colori) la rende installabile; il service worker salva i file in cache così funziona anche offline.'],
